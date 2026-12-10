@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>La fe de los Mártires</title>
+  <!-- Icono vacío: evita que el navegador pida favicon.ico y muestre un error en la consola -->
+  <link rel="icon" href="data:,">
   <style>
     /* Página oscura; el juego ocupa toda la ventana y conserva su proporción */
     html, body {
@@ -27,8 +29,9 @@
 </head>
 <body>
   <div id="juego"></div>
-  <!-- Phaser, guardado en el repositorio (sin CDN) -->
+  <!-- Phaser e inkjs (con su compilador), guardados en el repositorio (sin CDN) -->
   <script src="lib/phaser.min.js"></script>
+  <script src="lib/ink-full.js"></script>
   <!-- Código del juego en módulos ES -->
   <script type="module" src="src/main.js"></script>
 </body>

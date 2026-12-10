@@ -16,5 +16,6 @@ contenido de este repositorio sin autorización previa y por escrito del autor.
 Este proyecto no es de código abierto.
 
 Los recursos de terceros incluidos en el repositorio conservan sus propias
-licencias, indicadas en CREDITOS.md. Entre ellos está el motor Phaser
-(lib/phaser.min.js), distribuido por sus autores bajo la licencia MIT.
+licencias, indicadas en CREDITOS.md: el motor Phaser (lib/phaser.min.js) y
+inkjs (lib/ink-full.js), bajo la licencia MIT, y la fuente Ark Pixel
+(assets/fuentes/), bajo la SIL Open Font License 1.1.

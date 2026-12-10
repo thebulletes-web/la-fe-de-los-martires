@@ -1,11 +1,14 @@
 // Punto de entrada: configuración de Phaser para "La fe de los Mártires".
-// Phaser se carga antes como script clásico (lib/phaser.min.js) y queda en window.Phaser.
+// Phaser e inkjs se cargan antes como scripts clásicos (lib/) y quedan en
+// window.Phaser y window.inkjs.
 
+import { cargarFuente } from './fuente.js';
 import { Arranque } from './scenes/Arranque.js';
 import { Bosque } from './scenes/Bosque.js';
+import { Dialogo } from './scenes/Dialogo.js';
 
 // Versión del juego que se muestra en pantalla
-export const VERSION = 'v0.1';
+export const VERSION = 'v0.2';
 
 // Resolución interna: todo se dibuja a 480×270 y luego se escala a la ventana
 const ANCHO = 480;
@@ -31,7 +34,9 @@ const configuracion = {
     // Deja la versión disponible para todas las escenas
     preBoot: (juego) => juego.registry.set('version', VERSION),
   },
-  scene: [Arranque, Bosque],
+  scene: [Arranque, Bosque, Dialogo],
 };
 
+// La fuente pixel debe estar lista antes de dibujar cualquier texto
+await cargarFuente();
 new Phaser.Game(configuracion);

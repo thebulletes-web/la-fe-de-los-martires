@@ -7,7 +7,8 @@
 //   ~  agua    (bloquea el paso)
 //   .  suelo de bosque
 //   *  flores plateadas (decorativas, se pueden pisar)
-//   A  punto de inicio de Arastor (sobre suelo)
+//   A  punto de inicio del Pacbel (sobre suelo)
+//   G  el gran Tigre rojo, sentado (sobre suelo; ocupa unas 2 baldosas de ancho)
 
 export const MAPA_BOSQUE = {
   nombre: 'Bosque del prólogo',
@@ -18,6 +19,7 @@ export const MAPA_BOSQUE = {
     '.': 'suelo',
     '*': 'flor',
     'A': 'inicio',
+    'G': 'tigre',
   },
 
   filas: [
@@ -37,13 +39,13 @@ export const MAPA_BOSQUE = {
   "TT.......*.T..................T......*~~~~~~~*.....TTTTT.TTT",
   "TTT*............................*.....*...*...*....TTTTT.TTT",
   "TTT.......................*.........T..*...*........TTT*.TTT",
-  "TTT...T.............*.T............TTT...........*...T....TT",
-  "TT............*....TTTTTTT........TTTTT....*..............TT",
-  "TT......*.........TTTTTTTTT........TTT....................TT",
-  "TT*.......T......TTTTTTTTTTT...*....T.......T.............TT",
-  "TT.....TTTTTTT....TTTTTTTTT...........................*T..TT",
-  "TTT...TTTTTTTTT....TTTTTTT......................*........TTT",
-  "TTT...TTTTTTTTT.......T...................*.....T........TTT",
+  "TTT...T.............*.T............TTT..............TTTT.TTT",
+  "TT............*....TTTTTTT........TTTTT....*.......TT......T",
+  "TT......*.........TTTTTTTTT........TTT.............T...*...T",
+  "TT*.......T......TTTTTTTTTTT...*....T.......T............G.T",
+  "TT.....TTTTTTT....TTTTTTTTT........................T.......T",
+  "TTT...TTTTTTTTT....TTTTTTT.........................TT..*...T",
+  "TTT...TTTTTTTTT.......T...................*.........TTTTTTTT",
   "TTT...TTTTTTTTT................T....*........TTTTTTT.....TTT",
   "TT...TTTTTTTTTTT...........TTTTTTTTT........TTTTTTTTT.....TT",
   "TT....TTTTTTTTT.........*TTTTTTTTTTTTT.....TTTTTTTTTTT....TT",

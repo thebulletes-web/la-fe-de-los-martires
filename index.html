@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La fe de los Mártires</title>
+  <style>
+    /* Página oscura; el juego ocupa toda la ventana y conserva su proporción */
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #0b0a0f;
+      overflow: hidden;
+    }
+    #juego {
+      width: 100%;
+      height: 100%;
+    }
+    /* Píxeles nítidos al escalar */
+    canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+  </style>
+</head>
+<body>
+  <div id="juego"></div>
+  <!-- Phaser, guardado en el repositorio (sin CDN) -->
+  <script src="lib/phaser.min.js"></script>
+  <!-- Código del juego en módulos ES -->
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

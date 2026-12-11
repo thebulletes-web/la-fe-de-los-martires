@@ -2,7 +2,14 @@
 //
 // El Pacbel lo recorre de Oeste a Este: un camino bajo junto al lago y otro alto
 // sobre raíces y rocas, que se separan y se vuelven a unir, hasta un claro amplio
-// al Este (donde en P4b estará el Tigre).
+// al Este, donde espera el Tigre (letra T de data/bosque.js).
+//
+// El encuentro con el Tigre es una prueba, sin combate:
+// - Prudencia: si el Pacbel corre o hace el impulso cerca, el Tigre se incorpora y
+//   gruñe; hay que alejarse un poco y volver caminando.
+// - Calma: sentarse frente a él (flecha abajo) o hablarle de pie (E) empieza la
+//   conversación de data/dialogos/tigre.ink; cuál de las dos fue, se guarda.
+// - Al terminar, el Tigre se va hacia el Este y deja una brasa de su melena.
 //
 // Orden de dibujo, de atrás hacia delante:
 //   capas del fondo (data/capas.js) · suelo y decorados (data/bosque.js) · el Pacbel ·
@@ -26,6 +33,10 @@ import { Ambiente } from '../ambiente.js';
 import { Luces } from '../luces.js';
 import { Particulas } from '../particulas.js';
 import { Sonido } from '../sonido.js';
+import { Tigre } from '../tigre.js';
+import { TIGRE } from '../../data/tigre.js';
+import { estado, conversacionTerminada, marcarConversacion, tieneObjeto, guardarObjeto } from '../estado.js';
+import { PROFUNDIDAD } from '../escenario.js';
 
 const M = MOVIMIENTO;
 
@@ -33,8 +44,8 @@ const M = MOVIMIENTO;
 const TIEMPO_PARA_OCULTAR_AYUDA = 4000;
 const PROFUNDIDAD_INTERFAZ = 10000;
 
-// Distancia máxima (px, de pies a pies) para poder hablar con alguien
-const DISTANCIA_PARA_HABLAR = 30;
+// Nombre del objeto que deja el Tigre (provisional; en P7 abrirá una entrada de las Crónicas)
+const OBJETO_BRASA = 'brasa_de_su_melena';
 
 export class Bosque extends Phaser.Scene {
   constructor() {
@@ -60,16 +71,26 @@ export class Bosque extends Phaser.Scene {
 
     // Sonido: empieza con la primera tecla
     this.sonido = new Sonido(this, 'bosque', E.agua);
-    this.pacbel.alPisar = (material) => this.sonido.paso(material);
-    this.pacbel.alAterrizar = (material) => this.sonido.aterrizaje(material);
+    // En el agua del lago, cada paso deja ondas en la superficie (a la altura de las rodillas)
+    const ondas = (material, x, y) => { if (material === 'agua') this.particulas.polvo('onda', x, E.superficieAgua(x, y), 1); };
+    this.pacbel.alPisar = (material, x, y) => { this.sonido.paso(material); ondas(material, x, y); };
+    this.pacbel.alAterrizar = (material, x, y) => { this.sonido.aterrizaje(material); ondas(material, x, y); };
     this.pacbel.alPolvo = (tipo, x, y, dir) => this.particulas.polvo(tipo, x, y, dir);
 
     this.controles = new Controles(this);
 
-    // Personajes con los que se puede hablar: { x, y, dialogo }. En esta versión no hay
-    // ninguno; en P4b el Tigre esperará en la casilla T de data/bosque.js.
-    this.conversaciones = [];
     this.enConversacion = false;
+
+    // El Tigre, sentado en la casilla T, si el Pacbel aún no habló con él
+    this.tigre = null;
+    this.brasa = null;
+    if (E.tigre) {
+      const suelo = E.superficieDebajo(E.tigre.x, E.tigre.y - 16);
+      this.lugarTigre = { x: E.tigre.x, y: suelo };
+      if (!conversacionTerminada('tigre')) this.tigre = new Tigre(this, E.tigre.x, suelo, encima);
+      else if (!tieneObjeto(OBJETO_BRASA)) this.crearBrasa();
+    }
+    this.esperaDialogo = null;
 
     // Cámara: empieza centrada en el Pacbel
     this.adelanto = 0;
@@ -135,27 +156,117 @@ export class Bosque extends Phaser.Scene {
     for (const camara of [this.cameras.main, this.camaraEncima]) camara.setScroll(x, y);
   }
 
-  // ---------- Conversaciones ----------
+  // ---------- El Tigre ----------
 
+  // ¿Se le puede hablar ahora? Tranquilo, cerca y con el Pacbel en el suelo
+  puedeHablarConTigre() {
+    const t = this.tigre;
+    return !!t && t.tranquilo && !this.enConversacion && this.pacbel.enSuelo && t.distanciaA(this.pacbel.pies) <= TIGRE.distanciaHablar;
+  }
+
+  // E (o el botón de hablar): de pie, guardando la distancia; sentado, en calma
   hablar() {
-    const pies = this.pacbel.pies;
-    const cerca = this.conversaciones.find((c) => Math.hypot(c.x - pies.x, c.y - pies.y) < DISTANCIA_PARA_HABLAR);
-    if (!cerca) return;
+    if (!this.puedeHablarConTigre()) return;
+    this.hablarConTigre(this.pacbel.sentado ? 'sentarse' : 'distancia');
+  }
+
+  hablarConTigre(acercamiento) {
     this.enConversacion = true;
+    this.esperaDialogo?.remove();
+    this.esperaDialogo = null;
+    estado.variables.acercamiento = acercamiento;
+    this.pacbel.mirarHacia(this.tigre.x);
+    this.retirarAyuda();
     this.scene.launch('Dialogo', {
-      dialogo: cerca.dialogo,
+      dialogo: 'tigre',
+      // Las marcas de tigre.ink mueven a los personajes
+      alEtiqueta: (marca) => {
+        if (marca === 'tigre_bostezo') this.tigre?.bostezar();
+        if (marca === 'pacbel_sentarse') this.pacbel.sentarse();
+      },
       alTerminar: () => {
+        marcarConversacion('tigre');
         this.enConversacion = false;
-        cerca.alTerminar?.();
+        this.tigre.partir(() => {
+          this.tigre = null;
+          this.crearBrasa();
+        });
       },
     });
+  }
+
+  // Cada fotograma: barrera, prudencia, sentarse frente a él y su partida
+  actualizarTigre(dt) {
+    const t = this.tigre;
+    if (!t) return;
+    const p = this.pacbel;
+    // No se le atraviesa: el Pacbel se queda delante (o detrás, si llegara por el otro lado)
+    if (t.presente) {
+      if (p.x < t.x) p.limitarX(0, t.x - TIGRE.distanciaMinima);
+      else p.limitarX(t.x + TIGRE.distanciaMinima + 20, this.escenario.anchoPx);
+    }
+    if (!this.enConversacion) t.vigilar(p, this.sonido);
+    t.actualizar(dt, p, this.sonido, !this.enConversacion && p.enSuelo && !p.sentado);
+
+    // Sentado frente a él, tranquilo y cerca: tras un momento empieza la conversación
+    const cerca = t.distanciaA(p.pies) <= TIGRE.distanciaSentarse;
+    if (!this.enConversacion && t.tranquilo && cerca && p.estaSentado && !this.esperaDialogo) {
+      this.esperaDialogo = this.time.delayedCall(TIGRE.esperaTrasSentarse, () => {
+        this.esperaDialogo = null;
+        if (this.tigre?.tranquilo && this.pacbel.estaSentado && !this.enConversacion) this.hablarConTigre('sentarse');
+      });
+    }
+    if (!p.sentado && this.esperaDialogo) { this.esperaDialogo.remove(); this.esperaDialogo = null; }
+  }
+
+  // ---------- La brasa que deja el Tigre (provisional) ----------
+
+  crearBrasa() {
+    if (!this.lugarTigre || tieneObjeto(OBJETO_BRASA)) return;
+    const { x, y } = this.lugarTigre;
+    const B = TIGRE.brasa;
+    const figura = this.add.sprite(x, y + 1, 'tigre', 'brasa_0').setOrigin(0.5, 1).setDepth(PROFUNDIDAD.decorados + 1).play('brasa_tigre');
+    const halo = this.ponerEncima(this.add.image(x, y - 6, 'luz_suave').setBlendMode(Phaser.BlendModes.ADD).setTint(B.color).setDisplaySize(44, 44).setAlpha(0));
+    this.tweens.add({ targets: halo, alpha: B.intensidad, duration: 1400 });
+    this.tweens.add({ targets: halo, scale: halo.scale * 1.25, duration: 1300, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    figura.setAlpha(0);
+    this.tweens.add({ targets: figura, alpha: 1, duration: 1400 });
+    this.brasa = { x, y, figura, halo };
+  }
+
+  actualizarBrasa() {
+    const b = this.brasa;
+    if (!b || this.enConversacion) return;
+    const p = this.pacbel.pies;
+    if (Math.abs(p.x - b.x) > TIGRE.brasa.distanciaTocar || Math.abs(p.y - b.y) > 20) return;
+    // Al tocarla: un destello cálido, la guarda y el narrador dice una línea
+    this.brasa = null;
+    guardarObjeto(OBJETO_BRASA);
+    this.destelloCalido(b.x, b.y - 8);
+    this.tweens.add({ targets: b.figura, alpha: 0, y: b.y - 10, duration: 500, onComplete: () => b.figura.destroy() });
+    this.tweens.add({ targets: b.halo, alpha: 0, duration: 900, onComplete: () => b.halo.destroy() });
+    this.enConversacion = true;
+    this.pacbel.mirarHacia(b.x);
+    this.scene.launch('Dialogo', {
+      dialogo: 'tigre',
+      nudo: 'brasa',
+      alEtiqueta: (marca) => { if (marca === 'destello') this.destelloCalido(this.pacbel.x, this.pacbel.y - 14, 0.5); },
+      alTerminar: () => { this.enConversacion = false; },
+    });
+  }
+
+  destelloCalido(x, y, fuerza = 1) {
+    const luz = this.ponerEncima(this.add.image(x, y, 'luz_suave').setBlendMode(Phaser.BlendModes.ADD)
+      .setTint(TIGRE.brasa.color).setDisplaySize(30, 30).setAlpha(0.9 * fuerza).setDepth(4));
+    this.tweens.add({ targets: luz, scale: luz.scale * 5, alpha: 0, duration: 900, ease: 'Cubic.Out', onComplete: () => luz.destroy() });
   }
 
   // ---------- Textos ----------
 
   crearTextos() {
-    // Ayuda de controles, abajo y pequeña; se oculta tras unos segundos moviéndose
-    this.ayuda = this.textoInterfaz(ANCHO / 2, ALTO - 5, 'Flechas: caminar · Shift: correr · Espacio: saltar · X: impulso', 0xe8e6df, 0.5, 1, 0.9);
+    // Ayuda de controles, abajo y pequeña; se oculta tras unos segundos moviéndose.
+    // Con controles táctiles no hace falta: los botones están a la vista.
+    this.ayuda = this.controles.tactil ? null : this.textoInterfaz(ANCHO / 2, ALTO - 5, 'Flechas: caminar · Shift: correr · Espacio: saltar · X: impulso', 0xe8e6df, 0.5, 1, 0.9);
     this.tiempoMoviendose = 0;
     // Versión, en la esquina superior derecha, discreta
     this.textoInterfaz(ANCHO - 4, 3, this.registry.get('version'), 0xd8d6cf, 1, 0, 0.75);
@@ -167,6 +278,12 @@ export class Bosque extends Phaser.Scene {
       .setScrollFactor(0, 0, true)
       .setAlpha(alfa)
       .setDepth(PROFUNDIDAD_INTERFAZ)));
+  }
+
+  // La ayuda se retira de golpe (por ejemplo, al empezar una conversación)
+  retirarAyuda() {
+    this.tiempoMoviendose = TIEMPO_PARA_OCULTAR_AYUDA;
+    this.ocultarAyuda(0);
   }
 
   ocultarAyuda(dt) {
@@ -183,7 +300,7 @@ export class Bosque extends Phaser.Scene {
   update(tiempo, delta) {
     // Un tropiezo del navegador no debe convertirse en un salto enorme
     const dt = Math.min(delta, 50);
-    const c = this.controles.actualizar();
+    const c = this.controles.actualizar(dt);
     const recien = this.controles.recien;
 
     if (this.enConversacion) {
@@ -191,8 +308,19 @@ export class Bosque extends Phaser.Scene {
       this.pacbel.actualizar(dt, { eje: 0, correr: false, saltar: false }, {});
     } else {
       this.pacbel.actualizar(dt, c, recien);
+      if (recien.abajo && c.eje === 0) this.pacbel.sentarse();
       if (recien.hablar) this.hablar();
       if (c.eje !== 0) this.ocultarAyuda(dt);
+    }
+    this.actualizarTigre(dt);
+    this.actualizarBrasa();
+
+    // Controles táctiles: ocultos durante un diálogo; el de sentarse, solo cerca del Tigre
+    const tactil = this.controles.tactil;
+    if (tactil) {
+      tactil.mostrar(!this.enConversacion);
+      tactil.mostrarSentarse = !!this.tigre?.tranquilo && this.tigre.distanciaA(this.pacbel.pies) <= TIGRE.distanciaSentarse * 1.3 && !this.pacbel.sentado;
+      tactil.dibujar();
     }
 
     this.colocarCamara(dt);

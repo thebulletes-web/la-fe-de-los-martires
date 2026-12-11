@@ -1,0 +1,1274 @@
+{
+ "frames": {
+  "tigre_sentado_0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 333
+  },
+  "tigre_sentado_1": {
+   "frame": {
+    "x": 131,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 333
+  },
+  "tigre_sentado_2": {
+   "frame": {
+    "x": 262,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 333
+  },
+  "tigre_sentado_3": {
+   "frame": {
+    "x": 393,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 333
+  },
+  "tigre_cola_0": {
+   "frame": {
+    "x": 524,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 100
+  },
+  "tigre_cola_1": {
+   "frame": {
+    "x": 655,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 100
+  },
+  "tigre_cola_2": {
+   "frame": {
+    "x": 786,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 100
+  },
+  "tigre_cola_3": {
+   "frame": {
+    "x": 917,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 100
+  },
+  "tigre_cola_4": {
+   "frame": {
+    "x": 0,
+    "y": 67,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 100
+  },
+  "tigre_cola_5": {
+   "frame": {
+    "x": 131,
+    "y": 67,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 100
+  },
+  "tigre_cola_6": {
+   "frame": {
+    "x": 262,
+    "y": 67,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 100
+  },
+  "tigre_cola_7": {
+   "frame": {
+    "x": 393,
+    "y": 67,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 100
+  },
+  "tigre_melena_0": {
+   "frame": {
+    "x": 524,
+    "y": 67,
+    "w": 128,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 64
+   },
+   "duration": 100
+  },
+  "tigre_melena_1": {
+   "frame": {
+    "x": 653,
+    "y": 67,
+    "w": 128,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 64
+   },
+   "duration": 100
+  },
+  "tigre_melena_2": {
+   "frame": {
+    "x": 782,
+    "y": 67,
+    "w": 128,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 64
+   },
+   "duration": 100
+  },
+  "tigre_melena_3": {
+   "frame": {
+    "x": 911,
+    "y": 67,
+    "w": 128,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 64
+   },
+   "duration": 100
+  },
+  "tigre_melena_4": {
+   "frame": {
+    "x": 0,
+    "y": 134,
+    "w": 128,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 64
+   },
+   "duration": 100
+  },
+  "tigre_melena_5": {
+   "frame": {
+    "x": 129,
+    "y": 134,
+    "w": 128,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 64
+   },
+   "duration": 100
+  },
+  "tigre_melena_6": {
+   "frame": {
+    "x": 258,
+    "y": 134,
+    "w": 128,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 64
+   },
+   "duration": 100
+  },
+  "tigre_melena_7": {
+   "frame": {
+    "x": 387,
+    "y": 134,
+    "w": 128,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 64
+   },
+   "duration": 100
+  },
+  "tigre_cabeza_frente": {
+   "frame": {
+    "x": 516,
+    "y": 134,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   }
+  },
+  "tigre_cabeza_frente_oreja": {
+   "frame": {
+    "x": 647,
+    "y": 134,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   }
+  },
+  "tigre_cabeza_frente_parpadeo": {
+   "frame": {
+    "x": 778,
+    "y": 134,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   }
+  },
+  "tigre_cabeza_perfil": {
+   "frame": {
+    "x": 909,
+    "y": 134,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   }
+  },
+  "tigre_cabeza_perfil_abajo": {
+   "frame": {
+    "x": 0,
+    "y": 201,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   }
+  },
+  "tigre_cabeza_perfil_oreja": {
+   "frame": {
+    "x": 131,
+    "y": 201,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   }
+  },
+  "tigre_cabeza_perfil_parpadeo": {
+   "frame": {
+    "x": 262,
+    "y": 201,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   }
+  },
+  "tigre_cabeza_bostezo": {
+   "frame": {
+    "x": 393,
+    "y": 201,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   }
+  },
+  "tigre_cabeza_grunido": {
+   "frame": {
+    "x": 524,
+    "y": 201,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   }
+  },
+  "tigre_levantarse_0": {
+   "frame": {
+    "x": 655,
+    "y": 201,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 167
+  },
+  "tigre_levantarse_1": {
+   "frame": {
+    "x": 786,
+    "y": 201,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 167
+  },
+  "tigre_levantarse_2": {
+   "frame": {
+    "x": 917,
+    "y": 201,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 167
+  },
+  "tigre_levantarse_3": {
+   "frame": {
+    "x": 0,
+    "y": 268,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 167
+  },
+  "tigre_levantarse_4": {
+   "frame": {
+    "x": 131,
+    "y": 268,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 167
+  },
+  "tigre_de_pie_0": {
+   "frame": {
+    "x": 262,
+    "y": 268,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 125
+  },
+  "tigre_de_pie_1": {
+   "frame": {
+    "x": 393,
+    "y": 268,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 125
+  },
+  "tigre_de_pie_2": {
+   "frame": {
+    "x": 524,
+    "y": 268,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 125
+  },
+  "tigre_de_pie_3": {
+   "frame": {
+    "x": 655,
+    "y": 268,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 125
+  },
+  "tigre_de_pie_4": {
+   "frame": {
+    "x": 786,
+    "y": 268,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 125
+  },
+  "tigre_de_pie_5": {
+   "frame": {
+    "x": 917,
+    "y": 268,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 125
+  },
+  "tigre_alerta_0": {
+   "frame": {
+    "x": 0,
+    "y": 335,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 100
+  },
+  "tigre_alerta_1": {
+   "frame": {
+    "x": 131,
+    "y": 335,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 100
+  },
+  "tigre_alerta_2": {
+   "frame": {
+    "x": 262,
+    "y": 335,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 100
+  },
+  "tigre_alerta_3": {
+   "frame": {
+    "x": 393,
+    "y": 335,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 100
+  },
+  "tigre_alerta_4": {
+   "frame": {
+    "x": 524,
+    "y": 335,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 100
+  },
+  "tigre_alerta_5": {
+   "frame": {
+    "x": 655,
+    "y": 335,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 100
+  },
+  "tigre_caminar_0": {
+   "frame": {
+    "x": 786,
+    "y": 335,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 143
+  },
+  "tigre_caminar_1": {
+   "frame": {
+    "x": 917,
+    "y": 335,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 143
+  },
+  "tigre_caminar_2": {
+   "frame": {
+    "x": 0,
+    "y": 402,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 143
+  },
+  "tigre_caminar_3": {
+   "frame": {
+    "x": 131,
+    "y": 402,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 143
+  },
+  "tigre_caminar_4": {
+   "frame": {
+    "x": 262,
+    "y": 402,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 143
+  },
+  "tigre_caminar_5": {
+   "frame": {
+    "x": 393,
+    "y": 402,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 143
+  },
+  "tigre_caminar_6": {
+   "frame": {
+    "x": 524,
+    "y": 402,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 143
+  },
+  "tigre_caminar_7": {
+   "frame": {
+    "x": 655,
+    "y": 402,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 143
+  },
+  "brasa_0": {
+   "frame": {
+    "x": 786,
+    "y": 402,
+    "w": 11,
+    "h": 13
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 13
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 13
+   },
+   "duration": 200
+  },
+  "brasa_1": {
+   "frame": {
+    "x": 798,
+    "y": 402,
+    "w": 11,
+    "h": 13
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 13
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 13
+   },
+   "duration": 200
+  },
+  "brasa_2": {
+   "frame": {
+    "x": 0,
+    "y": 469,
+    "w": 11,
+    "h": 13
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 13
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 13
+   },
+   "duration": 200
+  },
+  "brasa_3": {
+   "frame": {
+    "x": 12,
+    "y": 469,
+    "w": 11,
+    "h": 13
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 13
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 13
+   },
+   "duration": 200
+  }
+ },
+ "meta": {
+  "app": "pxl",
+  "image": "tigre.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1047,
+   "h": 482
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "tigre_sentado",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   },
+   {
+    "name": "tigre_cola",
+    "from": 4,
+    "to": 11,
+    "direction": "forward"
+   },
+   {
+    "name": "tigre_melena",
+    "from": 12,
+    "to": 19,
+    "direction": "forward"
+   },
+   {
+    "name": "tigre_levantarse",
+    "from": 29,
+    "to": 33,
+    "direction": "forward",
+    "repeat": "1"
+   },
+   {
+    "name": "tigre_de_pie",
+    "from": 34,
+    "to": 39,
+    "direction": "forward"
+   },
+   {
+    "name": "tigre_alerta",
+    "from": 40,
+    "to": 45,
+    "direction": "forward"
+   },
+   {
+    "name": "tigre_caminar",
+    "from": 46,
+    "to": 53,
+    "direction": "forward"
+   },
+   {
+    "name": "brasa",
+    "from": 54,
+    "to": 57,
+    "direction": "forward"
+   }
+  ]
+ }
+}

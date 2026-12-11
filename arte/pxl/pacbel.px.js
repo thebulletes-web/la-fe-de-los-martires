@@ -40,6 +40,7 @@ const BASE = {
   frente: false,    // de frente (cuadro central del giro)
   mano: null,       // { x, y } mano al acomodarse la capucha
   capuchaBaja: 0,   // la capucha baja un píxel al acomodarla
+  manto: 0,         // el borde del manto baja (sentado: se extiende sobre el suelo)
 }
 
 function pacbel(c, pose) {
@@ -66,24 +67,25 @@ function pacbel(c, pose) {
   })
 
   // ---------- Manto ----------
+  const BJ = BAJO + P.manto
   const v = P.vuelo, a = P.alza
   const atras = AX - 6 - v           // punta trasera del borde
   const delante = AX + 5 + P.bordeDelante
-  const yAtras = BAJO - a
-  poly([AX - 5, 14 + b, AX + 3, 14 + b, AX + 3, 19 + b, delante, BAJO, atras, yAtras, AX - 6 - Math.round(v / 2), 24 + b, AX - 7, 18 + b], "m")
+  const yAtras = BJ - a
+  poly([AX - 5, 14 + b, AX + 3, 14 + b, AX + 3, 19 + b, delante, BJ, atras, yAtras, AX - 6 - Math.round(v / 2), 24 + b, AX - 7, 18 + b], "m")
   // luz de la luna desde atrás y arriba
   poly([AX - 5, 14 + b, AX - 1, 14 + b, AX - 2, 19 + b, AX - 4, 26 + b, AX - 6 - Math.round(v / 2), 24 + b, AX - 7, 18 + b], "M")
   // sombra delante y abajo
-  poly([AX + 2, 19 + b, AX + 3, 19 + b, delante, BAJO, AX + 1, BAJO, AX + 1, 25 + b], "h")
+  poly([AX + 2, 19 + b, AX + 3, 19 + b, delante, BJ, AX + 1, BJ, AX + 1, 25 + b], "h")
   // pliegues
-  linea(AX - 1, 21 + b, AX - 2, BAJO - 1, "h")
+  linea(AX - 1, 21 + b, AX - 2, BJ - 1, "h")
   linea(AX - 3, 16 + b, AX - 1, 24 + b, "h")
   linea(AX - 1, 24 + b, AX + 1, 25 + b, "h")
   linea(AX - 4, 26 + b, Math.round((AX - 4 + atras) / 2), yAtras + Math.round(a / 2) - 1, "h")
   // jirones del borde: dientes que se mueven con la ola
   for (let x = atras + 1; x < delante; x++) {
     if ((x + P.ola) % 3 === 0) {
-      const yb = Math.round(BAJO - (a * (delante - x)) / Math.max(1, delante - atras))
+      const yb = Math.round(BJ - (a * (delante - x)) / Math.max(1, delante - atras))
       c.px(x, yb, "_")
     }
   }
@@ -262,6 +264,18 @@ animacion("pacbel_frenar", 12, [
   { inclina: -1, bob: 1, pies: [{ x: -2, y: 0 }, { x: 5, y: 0 }], vuelo: 0, bordeDelante: 2, ola: 1, barba: 1, punta: { x: 2, y: 0 } },
   { inclina: 0, bob: 0, pies: [{ x: -2, y: 0 }, { x: 4, y: 0 }], vuelo: 1, bordeDelante: 1, ola: 2, barba: 1, punta: { x: 1, y: 0 } },
   { bob: 0, pies: [{ x: -2, y: 0 }, { x: 3, y: 0 }], vuelo: 0, bordeDelante: 0, ola: 0, barba: 0, punta: { x: 0, y: 0 } },
+])
+
+// Sentarse (3 cuadros) y sentado (4, respirando): baja el cuerpo y el manto se
+// extiende sobre la hierba; asoma la punta de un pie. Se sienta frente al Tigre.
+const SENTADO = (bob, manto, extra = {}) => ({ bob, manto, pies: [{ x: 6, y: 0 }], vuelo: 2 + manto, bordeDelante: 3 + manto, ola: 0, ...extra })
+animacion("pacbel_sentarse", 8, [
+  { bob: 2, manto: 0, pies: [{ x: -1, y: 0 }, { x: 4, y: 0 }], vuelo: 1, bordeDelante: 1, barba: -1, punta: { x: 0, y: 1 } },
+  SENTADO(5, 1, { barba: -1, punta: { x: 1, y: 1 }, ola: 1 }),
+  SENTADO(7, 2, { punta: { x: 1, y: 0 }, ola: 2 }),
+])
+animacion("pacbel_sentado", 3, [
+  SENTADO(7, 3), SENTADO(7, 3), SENTADO(8, 3, { barba: 0, punta: { x: 0, y: 1 } }), SENTADO(8, 3, { ojo: "cerrado" }),
 ])
 
 // Hoja con todo, para el juego (assets/sprites/pacbel.png y .json)

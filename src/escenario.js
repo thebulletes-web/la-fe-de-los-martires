@@ -101,6 +101,12 @@ export class Escenario {
     return this.letra(tx, ty) === '~' && py - ty * BALDOSA >= BALDOSA - ALTO_AGUA;
   }
 
+  // Fila de la superficie del agua sobre un punto del lecho
+  superficieAgua(px, py) {
+    const ty = Math.floor((py - 1) / BALDOSA);
+    return ty * BALDOSA + (BALDOSA - ALTO_AGUA);
+  }
+
   // Qué se pisa en este punto: 'hierba', 'roca' o 'agua'
   material(px, py) {
     if (this.enAgua(px, py - 1)) return 'agua';
@@ -140,7 +146,15 @@ export class Escenario {
         // bajo el agua no crece hierba: lecho de tierra
         const bajoAgua = this.letra(x, y - 1) === '~';
         const arriba = !bajoAgua && aire(x, y - 1) && !PENDIENTES.includes(this.letra(x, y - 1));
-        const izq = aire(x - 1, y), der = aire(x + 1, y), abajo = aire(x, y + 1);
+        // Junto al escalón de la orilla del lago también se ve el corte de roca
+        const lado = (lx) => aire(lx, y) || this.letra(lx, y) === '_';
+        const izq = lado(x - 1), der = lado(x + 1), abajo = aire(x, y + 1);
+        // Orilla del lago: raíces que asoman sobre el agua desde el borde de la tierra
+        for (const [dx, borde] of [[-1, 0], [1, BALDOSA]]) {
+          if (this.letra(x + dx, y) === '_' && this.letra(x + 2 * dx, y) === '~' && aire(x, y - 1)) {
+            this.raices.push({ x: px + borde - (dx > 0 ? 6 : 10), y: py + 1, v: elegir(x, y, 3), orilla: true });
+          }
+        }
         if (arriba) {
           const lados = `${izq ? '_i' : ''}${der ? (izq ? 'd' : '_d') : ''}`;
           sello(`${letra === 'R' ? 'roca_cima' : 'cima'}${lados}_${v}`, px, py);
@@ -166,7 +180,8 @@ export class Escenario {
     this.lienzo = lienzo;
 
     // Raíces que cuelgan (aparte, para que se puedan mecer un poco)
-    this.raices = this.raices.map(({ x, y, v }) => escena.add.image(x, y, 'escenario', `raiz_${v}`).setOrigin(0, 0).setDepth(PROFUNDIDAD.raices));
+    this.raices = this.raices.map(({ x, y, v, orilla }) => escena.add.image(x, y, 'escenario', `raiz_${v}`).setOrigin(0, 0)
+      .setDepth(orilla ? PROFUNDIDAD.decorados : PROFUNDIDAD.raices));
 
     // Agua del lago, por delante del Pacbel
     this.aguas = this.agua.map(({ x, y }) => escena.add.image(x * BALDOSA, y * BALDOSA + (BALDOSA - ALTO_AGUA) - 2, 'escenario', 'agua_sup')

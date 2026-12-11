@@ -20,6 +20,8 @@
 // - Girar (3 cuadros, de frente en medio) y frenar (4 cuadros en que el manto sigue y se
 //   asienta). Quieto respira y, cada pocos segundos, mira atrás o se acomoda la capucha.
 // - Salto: se agacha, sube, punto alto, cae y se encoge un instante al aterrizar.
+// - Sentarse (flecha abajo o S, quieto en el suelo): baja en 3 cuadros y respira
+//   sentado; al moverse o saltar se levanta.
 //
 // Avisa a la escena con alPisar(material, x, y), alAterrizar(material, x, y, fuerte)
 // y alPolvo(tipo, x, y, dir) para los sonidos y el polvo.
@@ -38,6 +40,7 @@ const PIES_X = [-3, 0, 2];
 
 // Cuadro de la hoja: 34×38; los pies acaban en la fila 37 y el cuerpo es la columna 16
 const CUADRO_ANCHO = 34;
+const CUADRO_SENTARSE = 120;                 // ms de cada cuadro al sentarse y levantarse
 const ORIGEN_Y = 37 / 38;
 
 export class Pacbel {
@@ -77,6 +80,7 @@ export class Pacbel {
     this.numeroVariacion = 0;
     this.cuadroAnterior = null;
     this.ejeAnterior = 0;
+    this.sentado = null;         // null = de pie; { t, bajando } mientras se sienta o está sentado
 
     this.alPisar = null;
     this.alAterrizar = null;
@@ -106,6 +110,12 @@ export class Pacbel {
 
   // dt en milisegundos; c = estado de los controles (src/controles.js)
   actualizar(dt, c, recien) {
+    // Sentado: no se mueve. Moverse o saltar lo levanta (el salto no cuenta: solo se levanta)
+    if (this.sentado) {
+      if (this.sentado.bajando && (c.eje !== 0 || recien.saltar || recien.impulso)) this.levantarse();
+      c = { ...c, eje: 0, saltar: false };
+      recien = {};
+    }
     if (recien.saltar) this.margenSalto = M.margenSalto;
     let pedirImpulso = recien.impulso;
     this.acumulado += dt;
@@ -280,6 +290,43 @@ export class Pacbel {
     this.escena.tweens.add({ targets: silueta, alpha: 0, duration: M.vidaSilueta, onComplete: () => silueta.destroy() });
   }
 
+  // ---------- Sentarse ----------
+
+  get estaSentado() {
+    return !!this.sentado && this.sentado.bajando && this.sentado.t >= 3 * CUADRO_SENTARSE;
+  }
+
+  sentarse() {
+    if (this.sentado?.bajando || !this.enSuelo || this.impulso > 0) return false;
+    this.sentado = { t: 0, bajando: true };
+    this.vx = 0;
+    this.giro = -1;
+    this.frenar = -1;
+    this.variacion = null;
+    return true;
+  }
+
+  levantarse() {
+    if (this.sentado?.bajando) this.sentado = { t: Math.max(0, 3 * CUADRO_SENTARSE - this.sentado.t), bajando: false };
+  }
+
+  // Mira hacia un lado sin moverse (por ejemplo, hacia quien le habla)
+  mirarHacia(x) {
+    const lado = Math.sign(x - this.x);
+    if (lado) { this.mira = lado; this.dir = lado; }
+  }
+
+  // No deja pasar de min a max (un personaje grande que no se atraviesa)
+  limitarX(min, max) {
+    const x = Phaser.Math.Clamp(this.x, min, max);
+    if (x !== this.x) {
+      this.x = x;
+      this.antes.x = Phaser.Math.Clamp(this.antes.x, min, max);
+      this.vx = 0;
+      this.restoX = 0;
+    }
+  }
+
   // ---------- Animación ----------
 
   animar(dt, c) {
@@ -307,6 +354,28 @@ export class Pacbel {
     let nombre;
     let cuadro = 0;
     const avanzar = (t) => t + dt;
+
+    // Sentándose, sentado o levantándose
+    if (this.sentado) {
+      const s = this.sentado;
+      s.t += dt;
+      const bajada = Math.min(2, Math.floor(s.t / CUADRO_SENTARSE));
+      if (s.bajando) {
+        if (s.t < 3 * CUADRO_SENTARSE) { nombre = 'sentarse'; cuadro = bajada; }
+        else { nombre = 'sentado'; cuadro = Math.floor((s.t - 3 * CUADRO_SENTARSE) / M.cuadroSentado) % 4; }
+      } else if (s.t < 3 * CUADRO_SENTARSE) {
+        nombre = 'sentarse';
+        cuadro = 2 - bajada;
+      } else {
+        this.sentado = null;
+      }
+      if (this.sentado) {
+        this.tiempoQuieto = 0;
+        this.cuadroAnterior = { nombre, cuadro };
+        this.figura.setFrame(`pacbel_${nombre}_${cuadro}`);
+        return;
+      }
+    }
 
     if (this.impulso > 0) {
       nombre = 'impulso';

@@ -146,6 +146,8 @@ export class Particulas {
     const [w, h] = datos?.frameSize ?? [24, 12];
     const [ox, oy] = datos?.pivot ?? [w / 2, h - 2];
     p.setOrigin((dir < 0 ? ox : w - ox) / w, oy / h).setFlipX(dir > 0).setPosition(x, y).setVisible(true).play(tipo);
+    // Las ondas van sobre la superficie del agua, por delante de ella
+    if (tipo === 'onda') p.setDepth(PROFUNDIDAD.agua + 1);
   }
 
   // ---------- Cada fotograma ----------

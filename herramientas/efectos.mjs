@@ -1,4 +1,4 @@
-// Vuelve a generar los efectos de polvo (arte/efectos/*.js) con la biblioteca pixelfx.
+// Vuelve a generar los efectos propios (arte/efectos/*.js: polvo, aterrizaje y onda) con la biblioteca pixelfx.
 //
 //   node herramientas/efectos.mjs
 //
@@ -12,7 +12,7 @@ const PIXELFX = 'F:/recursos/pixelfx/pixelfx-main';
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { loadEffect, renderFrames, spriteSheet, save } = await import(pathToFileURL(`${PIXELFX}/tools/lib/fxlib.mjs`).href);
 
-for (const nombre of ['polvo', 'aterrizaje']) {
+for (const nombre of ['polvo', 'aterrizaje', 'onda']) {
   const efecto = await loadEffect(nombre, path.join(RAIZ, 'arte/efectos'));
   const cuadros = renderFrames(efecto, { bg: 'none' });
   const hoja = spriteSheet(efecto, cuadros, nombre);

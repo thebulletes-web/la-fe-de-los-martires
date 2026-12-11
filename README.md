@@ -2,7 +2,7 @@
 
 Videojuego de aventura 2D visto de lado, basado en la novela *La fe de los Mártires* de Lukas Gutiérrez Montoya. Es una aventura de exploración tranquila: sin marcadores, sin números en pantalla y sin menús de más.
 
-**Versión actual: v0.4, «El bosque de lado».** El juego deja la vista desde arriba y pasa a verse de lado, como un juego de plataformas suave. El Pacbel, el más viejo y sabio de los suyos, recorre de Oeste a Este el Bosque de la Frontera Este, de noche: un camino bajo junto al lago y uno alto sobre raíces y rocas, que se separan y se vuelven a juntar, hasta un gran claro al Este. Detrás, siete capas de fondo que se mueven a distinta velocidad: el cielo con la luna, la cordillera Déin Nártex con nieve plateada, el bosque lejano con la copa del Colosal Roble, el bosque medio, árboles grandes y ruinas con musgo, el suelo y, por delante, hierba alta y ramas. En esta versión todavía no hay personajes con quien hablar: el Tigre vuelve en la siguiente (P4b), en el claro del Este.
+**Versión actual: v0.4.1, «El Tigre majestuoso».** El Pacbel, el más viejo y sabio de los suyos, recorre de Oeste a Este el Bosque de la Frontera Este, de noche, visto de lado: un camino bajo junto a dos lagos hundidos, uno alto sobre raíces y rocas, saltos entre rocas y raíces y una subida opcional a un rincón alto con flores del cielo. Detrás, siete capas de fondo con la luna, la cordillera Déin Nártex y la copa del Colosal Roble. En el claro del Este espera el **Tigre**: grande, oscuro, con una melena de fuego que es la única luz cálida del bosque. No se le vence: se le encuentra. Si el Pacbel corre cerca, el Tigre se incorpora y gruñe; hay que alejarse y volver caminando. Sentarse frente a él (flecha abajo) o guardar la distancia y hablarle (E) son las dos maneras de empezar la conversación. Al terminar se levanta, se va hacia el Este entre los árboles y deja una brasa de su melena. En celulares y tabletas hay controles táctiles.
 
 ## Jugar en línea
 
@@ -14,14 +14,24 @@ Controles con teclado:
 - Shift (mantener): correr.
 - Espacio, W o flecha arriba: saltar. Si sueltas pronto, el salto es más bajo.
 - X o K: impulso, un avance corto y rápido. También vale una vez en cada salto, en el aire.
-- E: hablar (en esta versión no hay nadie con quien hablar).
+- E: hablar (cerca del Tigre; un brillo suave sobre él avisa de que se puede).
+- Flecha abajo o S: sentarse (y levantarse al moverse).
 - M: silenciar o devolver el sonido.
 
 Con mando (Xbox, PlayStation u otro que el navegador reconozca):
 
 - Palanca izquierda o cruceta: caminar. Con la palanca a fondo, corre.
 - Gatillo derecho o botón superior derecho (mantener): correr.
-- A (cruz en PlayStation): saltar. X (cuadrado): impulso. B (círculo): hablar.
+- A (cruz en PlayStation): saltar. X (cuadrado): impulso. B (círculo): hablar. Abajo: sentarse.
+
+En celular o tableta (se ven solo en aparatos con pantalla táctil):
+
+- Palanca a la izquierda: caminar. Si la mantienes un momento hacia un lado, corre.
+- Botones a la derecha: saltar (flecha arriba), impulso (doble flecha), hablar (tres puntos) y, solo cerca del Tigre, sentarse (flecha abajo).
+- En el diálogo: toca la caja para seguir y toca una opción para elegirla.
+- Con el primer toque el juego pasa a pantalla completa. Si el aparato está en vertical, pide girarlo.
+
+Partida guardada: el juego recuerda en el navegador si ya hablaste con el Tigre y si recogiste la brasa, y el Tigre no vuelve a aparecer. Para empezar de cero, abre el juego con `?nueva` al final de la dirección (por ejemplo https://thebulletes-web.github.io/la-fe-de-los-martires/?nueva).
 
 El sonido empieza con la primera tecla que pulses (los navegadores no dejan sonar una página antes) y entra poco a poco.
 
@@ -36,6 +46,8 @@ La forma más sencilla, en Visual Studio Code:
 3. Haz clic derecho sobre `index.html` y elige **Open with Live Server**.
 
 El juego se abre en el navegador y se recarga solo cada vez que guardas un archivo.
+
+**Probar los controles táctiles desde el computador.** Añade `?tactil` al final de la dirección (por ejemplo `http://127.0.0.1:5500/?tactil`): aparecen la palanca y los botones y se manejan con el ratón (clic y arrastrar). Para verlo con tamaño de celular, en Chrome o Edge pulsa F12, luego el icono del celular (o Ctrl+Shift+M), elige un modelo y ponlo en horizontal; ahí los toques del ratón cuentan como dedos.
 
 ## Escribir y corregir los diálogos con Inky
 
@@ -100,6 +112,7 @@ Todo el arte nuevo se dibuja con **pxl** (gratuita, licencia MIT, https://github
 | Archivo | Contenido | Sale en |
 | --- | --- | --- |
 | `arte/pxl/pacbel.px.js` | El Pacbel de lado: cabeza dibujada píxel a píxel y cuerpo por poses; todas sus animaciones | `assets/sprites/pacbel.png` y `.json` |
+| `arte/pxl/tigre.px.js` | El Tigre de lado: cuerpo, cabeza, cola y melena por separado (sentado) y animaciones enteras (levantarse, de pie, alerta, caminar); la brasa | `assets/sprites/tigre.png` y `.json` |
 | `arte/pxl/escenario.px.js` | Baldosas del suelo (tierra, roca, cimas, pendientes, escalón, raíz, agua) y decorados | `assets/escenario/escenario.png` y `.json` |
 | `arte/pxl/capas.px.js` | Las capas del fondo y del primer plano | `assets/capas/*.png` |
 | `data/paleta.js` | Los colores: qué color es cada letra, y sus rampas | |
@@ -109,9 +122,10 @@ Para volver a dibujar después de un cambio, con [Node.js](https://nodejs.org) i
 ```
 node herramientas/arte.mjs            (todo)
 node herramientas/arte.mjs pacbel     (solo el Pacbel)
+node herramientas/arte.mjs tigre      (solo el Tigre)
 ```
 
-Luego recarga el juego. La herramienta copia la paleta de `data/paleta.js` al dibujo, construye las imágenes y las deja en su sitio. También funde los píxeles sueltos que no aportan nada.
+Luego recarga el juego. La herramienta copia la paleta de `data/paleta.js` al dibujo, construye las imágenes y las deja en su sitio. También funde los píxeles sueltos que no aportan nada y, al final, repasa la hoja ya terminada (con el contorno puesto) para quitar los píxeles sueltos y las esquinas dobles que quedan, como los del borde del manto del Pacbel; dice cuántos retocó.
 
 **Retocar al Pacbel.**
 
@@ -130,6 +144,36 @@ Luego recarga el juego. La herramienta copia la paleta de `data/paleta.js` al di
 | `pacbel_salto_impulso`, `_subida`, `_alto`, `_caida`, `_aterrizaje` | 1, 2, 1, 2 y 2 (al aterrizar se encoge un instante) |
 | `pacbel_impulso` | 3, con estela de siluetas plateadas |
 | `pacbel_girar`, `pacbel_frenar` | 3 y 4: el manto sigue un momento y se asienta |
+
+**Retocar al Tigre.** Está dibujado mirando a la derecha, con dos poses (`SENTADO` y `DE_PIE`: dónde van cadera, hombro, cabeza, patas y cola). La función `tigre(c, pose, cuadro)` dibuja cola, cuerpo, cabeza y, encima, la melena de fuego. Sentado se arma por capas en el juego (cuerpo que respira, cola, cabeza que gira y melena que arde), para que cada parte vaya a su ritmo. Los colores del Tigre están en `data/paleta.js` (`@ $ % & +` el pelaje, `q r R O Y` el fuego).
+
+| Animación del Tigre | Cuadros |
+| --- | --- |
+| `tigre_sentado` | 4, respirando |
+| `tigre_cola` | 8, el latigazo de la cola |
+| `tigre_melena` | 8, el fuego |
+| `tigre_cabeza_*` | De perfil, de frente (hacia el Pacbel), mirando abajo, oreja, parpadeo, bostezo y gruñido |
+| `tigre_levantarse` | 5, lentos y pesados (al revés, se sienta) |
+| `tigre_de_pie`, `tigre_alerta` | 6 cada una; en alerta la melena arde más y gruñe |
+| `tigre_caminar` | 8, los hombros marcan cada paso |
+
+## El Tigre: `data/tigre.js`
+
+Todo lo que se puede ajustar del Tigre está en ese archivo, con comentarios:
+
+- **Tamaño**: `escala` (1 = el dibujo: ~56 px sentado, ~90×56 de pie). Mejor con números enteros.
+- **Dónde está**: la letra `T` de `data/bosque.js`.
+- **Luz**: `luz` (color, `intensidad` del halo, `suelo` para la mancha en el suelo y los troncos, `pulso` para cuánto late con el fuego, `alerta` para cuánto se aviva al gruñir) y `brasas` (cuántas columnas de brasas suben).
+- **Sonido**: `crepitar` (volumen y distancias en baldosas: a `distanciaPlena` suena entero, a `distanciaSilencio` ya no se oye) y `grunido` (volumen).
+- **La prueba**: `distanciaPrudencia` (correr más cerca lo alerta), `distanciaCalma` y `tiempoCalma` (cuánto alejarse y cuánto esperar para que se calme), `distanciaHablar`, `distanciaSentarse`, `distanciaMinima`.
+- **Ritmos**: respiración, cola, orejas, parpadeo, cuándo gira la cabeza, cómo se va (`velocidadCaminar`, `recorrido`, `desvanecer`).
+- **El brillo de aviso** (`aviso`) y la brasa que deja (`brasa`).
+
+Lo que pasó se guarda en `src/estado.js`: `acercamiento` ("sentarse" o "distancia", también disponible en `tigre.ink`), la conversación hecha y el objeto `brasa_de_su_melena`. Los textos nuevos de `data/dialogos/tigre.ink` (los nudos `sentarse`, `distancia` y `brasa`) están marcados `// PROVISIONAL`.
+
+## Controles táctiles: `data/tactil.js`
+
+Posición y tamaño de la palanca y de cada botón (en píxeles del juego, la pantalla mide 384×216), cuánto hay que inclinar la palanca, cuánto mantenerla para correr, el margen extra del toque y los colores (fondo semitransparente y borde dorado fino, como la caja de diálogo). Se dibujan a la resolución real de la pantalla.
 
 ## Movimiento del Pacbel: `data/movimiento.js`
 
@@ -233,8 +277,10 @@ Para añadir otra pieza (por ejemplo, para otra zona), añade una entrada en `da
 | `src/scenes/Dialogo.js` | La caja de diálogo, reutilizable por todos los personajes |
 | `src/escenario.js` | Lee `data/bosque.js`: qué es sólido, pendientes, raíces, agua, y dibuja el suelo eligiendo cada baldosa según sus vecinas |
 | `src/fondo.js` | Las capas del fondo y del primer plano, con su desplazamiento (parallax) |
-| `src/pacbel.js` | Movimiento, salto, impulso y animación del Pacbel |
-| `src/controles.js` | Teclado y mando juntos |
+| `src/pacbel.js` | Movimiento, salto, impulso, sentarse y animación del Pacbel |
+| `src/tigre.js` | El Tigre: capas, miradas, luz, sonido, la prueba y su partida |
+| `src/tactil.js` | Controles táctiles, pantalla completa y aviso de girar el aparato |
+| `src/controles.js` | Teclado, mando y controles táctiles juntos |
 | `src/ambiente.js` | El filtro de color de la noche y `cambiarAmbiente` |
 | `src/luces.js` | Rayos de luna, halos y destellos de flores y brillo del agua |
 | `src/particulas.js` | Luciérnagas, hojas, polvo de los rayos, niebla, hierba que se mece y polvo de los pasos |
@@ -243,13 +289,15 @@ Para añadir otra pieza (por ejemplo, para otra zona), añade una entrada en `da
 | `src/capaNitida.js` | Lienzo encima del juego, a resolución real: letras de la caja de diálogo (y, más adelante, retratos) |
 | `src/texturasNoche.js` | Texturas de luz, niebla, hojas y motas, dibujadas con código |
 | `src/dialogos.js` | Lee y compila los archivos `.ink` |
-| `src/estado.js` | Estado de la partida y balance oculto |
+| `src/estado.js` | Estado de la partida y balance oculto; lo guarda en el navegador |
 | `src/fuente.js` | Texto pixel nítido |
 | `src/retratos.js` | Retratos de la caja de diálogo |
 | `src/dibujo.js` | Ayudas para dibujar con código (retratos, caja) |
 | `data/pantalla.js` | Resolución interna (384×216) y medida de la baldosa |
 | `data/bosque.js` | El Bosque de la Frontera Este, editable como texto |
 | `data/capas.js` | Las capas del fondo: imagen, velocidad y altura |
+| `data/tigre.js` | El Tigre: tamaño, ritmos, luz, sonido y la prueba |
+| `data/tactil.js` | Controles táctiles: posiciones, tamaños y colores |
 | `data/movimiento.js` | Cómo se mueve el Pacbel y cómo lo sigue la cámara |
 | `data/ambiente.js` | La noche: color, luces, partículas y volúmenes |
 | `data/cajaDialogo.js` | La caja de diálogo: fuente, tamaños, colores y opacidad |
@@ -258,20 +306,21 @@ Para añadir otra pieza (por ejemplo, para otra zona), añade una entrada en `da
 | `data/personajes.js` | Personajes que hablan: nombre, colores y retrato |
 | `data/dialogos/` | Diálogos en Ink y su lista |
 | `arte/pxl/` | El arte dibujado con pxl (`.px.js`); `out/` es temporal y no se sube |
-| `arte/efectos/` | Los efectos de polvo y aterrizaje, para pixelfx |
-| `assets/sprites/` | El Pacbel (hoja PNG y JSON) |
+| `arte/efectos/` | Los efectos de polvo, aterrizaje y ondas del agua, para pixelfx |
+| `assets/sprites/` | El Pacbel y el Tigre (hojas PNG y JSON) |
 | `assets/escenario/` | Baldosas y decorados (hoja PNG y JSON) |
 | `assets/capas/` | Imágenes de las capas del fondo y del primer plano |
 | `assets/efectos/` | Hojas de efectos de pixelfx (PNG y JSON) y su licencia |
 | `assets/fuentes/` | Fuentes y sus licencias |
 | `assets/musica/` | Música (`bosque.ogg` y `bosque.mp3`) |
-| `assets/sonidos/` | Pasos, aterrizaje, lago y (para P4b) fuego |
-| `assets/retratos/` | Retratos |
+| `assets/sonidos/` | Pasos, aterrizaje, lago, el fuego y el gruñido del Tigre |
+| `assets/retratos/` | Retratos (`pacbel.png` y `tigre.png`, para P4c) |
 | `assets/ninja-adventure/` | Licencia del paquete Ninja Adventure |
 | `lib/` | Phaser e inkjs |
 | `herramientas/arte.mjs` | Vuelve a dibujar el arte de `arte/pxl/` (`node herramientas/arte.mjs`) |
 | `herramientas/efectos.mjs` | Vuelve a generar los efectos de polvo con pixelfx (necesita pixelfx en `F:\recursos\pixelfx\pixelfx-main`) |
 | `herramientas/crepitar.mjs` | Genera el sonido del fuego (`node herramientas/crepitar.mjs`) |
+| `herramientas/grunido.mjs` | Genera el gruñido del Tigre (`node herramientas/grunido.mjs`) |
 
 ### Retratos
 
@@ -292,7 +341,7 @@ Terreno:
 | `c` `d` | Pendiente suave que baja hacia el Este. Siempre juntas y en la misma fila, `cd` |
 | `_` | Escalón bajo (media baldosa): el Pacbel lo sube solo, sin saltar |
 | `=` | Raíz gruesa: se atraviesa desde abajo y se pisa desde arriba |
-| `~` | Agua poco honda del lago: se camina por dentro, más despacio |
+| `~` | Agua poco honda del lago: se camina por dentro, más despacio, y cada paso deja ondas |
 
 Debajo de una pendiente, un escalón o el agua tiene que haber suelo (`#` o `R`). Una pared de más de media baldosa hay que saltarla; el salto llega a unas 2,5 baldosas.
 
@@ -301,13 +350,22 @@ Cosas (van en la casilla de aire justo encima del suelo):
 | Letra | Qué es |
 | --- | --- |
 | `P` | Dónde empieza el Pacbel |
-| `T` | Dónde estará el Tigre (P4b; por ahora no hay nada) |
+| `T` | Dónde se sienta el Tigre |
 | `m`, `n` | Arbusto nevado grande y pequeño |
 | `f` | Flor del cielo |
 | `h` | Mata de hierba que se mece |
 | `p` | Piedra con musgo |
 
-Las raíces que cuelgan bajo los salientes, la hierba de las cimas y los bordes de roca cortada salen solos.
+Las raíces que cuelgan bajo los salientes, la hierba de las cimas, los bordes de roca cortada y las raíces que asoman en las orillas del lago salen solos.
+
+**Lagos hundidos.** Cada lago está una fila más abajo que la orilla: la orilla termina en un escalón `_` de cada lado (el Pacbel baja y sube solo) y el agua `~` queda en el fondo, a la altura de sus rodillas. Lago 1: columnas 31 a 46, fila 20. Lago 2: columnas 112 a 126, fila 19.
+
+**Saltos (v0.4.1).** Contando columnas desde el Oeste (cada pantalla son 24 columnas, la primera es la 0):
+
+- Raíces sobre el lago 1 (columnas 36-37, fila 17, y 40-41, fila 16): escalones opcionales por encima del agua.
+- Rocas a distinta altura en el camino bajo (columnas 63 a 70, filas 14 a 16): dos rocas y una más alta que se saltan.
+- Saltos cortos sobre el agua: en el camino alto, sobre el lago 1 (columnas 34-36) y sobre el lago 2 (raíces de las columnas 121-123).
+- Subida opcional (pantalla 7, columnas 147 a 157): rocas en la fila 10, raíz en la fila 8, rocas en la fila 6 y el rincón alto en la fila 4, con flores del cielo y la copa del Colosal Roble detrás. Si el Pacbel cae, vuelve al camino bajo; no hay pozos.
 
 ### Las capas del fondo: `data/capas.js`
 

@@ -23,6 +23,9 @@ export function cargarSonidos(escena) {
   escena.load.audio('paso_roca', 'assets/sonidos/paso_roca.wav');
   escena.load.audio('paso_agua', 'assets/sonidos/paso_agua.wav');
   escena.load.audio('lago', 'assets/sonidos/lago.wav');
+  // El Tigre: crepitar de la melena (solo cerca) y gruñido bajo
+  escena.load.audio('fuego_crepitar', 'assets/sonidos/fuego_crepitar.wav');
+  escena.load.audio('tigre_grunido', 'assets/sonidos/tigre_grunido.wav');
 }
 
 export class Sonido {

@@ -27,14 +27,21 @@ export const PALETA = {
   G: '#5c6375',   // barba en sombra
   p: '#34333f',   // vendas de los pies
 
-  // ---------- El Tigre (para P4b) ----------
-  R: '#e46d3a',   // pelaje claro
-  r: '#d14b34',   // pelaje
-  q: '#8f3e56',   // pelaje en sombra
-  C: '#fce2ca',   // crema
-  c: '#d2b37d',   // crema en sombra
-  Y: '#ffe18d',   // fuego amarillo
-  O: '#ff9554',   // fuego naranja
+  // ---------- El Tigre ----------
+  // Pelaje oscuro, rojo muy apagado, con rayas casi negras
+  '@': '#1d1016', // rayas
+  $: '#351d27',   // pelaje en sombra
+  '%': '#40212a', // pelaje
+  '&': '#5c2f35', // pelaje con luz de luna
+  '+': '#7d4540', // hocico y pecho con luz
+  C: '#fce2ca',   // colmillos
+  c: '#d2b37d',   // colmillos en sombra
+  // Fuego de la melena: el único color cálido de la escena (de oscuro a claro)
+  q: '#8f3e56',
+  r: '#d14b34',
+  R: '#e46d3a',
+  O: '#ff9554',
+  Y: '#ffe18d',
 
   // ---------- Cielo de noche (de arriba a abajo) ----------
   1: '#070b17',
@@ -107,6 +114,9 @@ export const RAMPAS = [
   'bBW',       // piel
   'kGsSW',     // barba
   'kpd',       // pies
+  '@$%&+',     // pelaje del Tigre
+  'qrROY',     // fuego de la melena
+  'cC',        // colmillos
   '12345Ll',   // cielo
   'uU',        // luna
   '678nN',     // montañas y nieve

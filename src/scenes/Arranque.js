@@ -1,7 +1,7 @@
 // Escena Arranque: prepara todo lo que el juego necesita antes de empezar.
 //
 // - Carga y compila los diálogos (data/dialogos/*.ink) y prepara la fuente pixel.
-// - Carga el arte hecho con pxl: el Pacbel (assets/sprites/), las baldosas y los
+// - Carga el arte hecho con pxl: el Pacbel y el Tigre (assets/sprites/), las baldosas y los
 //   decorados del escenario (assets/escenario/) y las capas (assets/capas/).
 // - Carga la música y los sonidos (src/sonido.js).
 // - Carga los efectos de pixelfx (assets/efectos/): cada uno es una hoja PNG con
@@ -17,7 +17,7 @@ import { cargarCapas } from '../fondo.js';
 import { crearTexturasNoche } from '../texturasNoche.js';
 
 // Efectos de pixelfx que usa el juego (assets/efectos/<nombre>.png y .json)
-const EFECTOS = ['destello', 'luciernaga', 'polvo', 'aterrizaje'];
+const EFECTOS = ['destello', 'luciernaga', 'polvo', 'aterrizaje', 'brasas', 'onda'];
 
 export class Arranque extends Phaser.Scene {
   constructor() {
@@ -28,6 +28,7 @@ export class Arranque extends Phaser.Scene {
     cargarDialogos(this);
     cargarRetratos(this);
     this.load.atlas('pacbel', 'assets/sprites/pacbel.png', 'assets/sprites/pacbel.json');
+    this.load.atlas('tigre', 'assets/sprites/tigre.png', 'assets/sprites/tigre.json');
     this.load.atlas('escenario', 'assets/escenario/escenario.png', 'assets/escenario/escenario.json');
     cargarCapas(this);
     cargarSonidos(this);

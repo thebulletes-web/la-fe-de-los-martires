@@ -50,6 +50,7 @@ export const MOVIMIENTO = {
   cuadroImpulsoSalto: 60,      // el cuadro en que se agacha antes de despegar
   cuadrosAterrizaje: [60, 90], // se encoge un instante al tocar el suelo
   caidaConPolvo: 160,          // velocidad de caída a partir de la cual levanta polvo al aterrizar
+  cuadroSentado: 650,          // duración de cada cuadro de la respiración sentado
 
   // ---------- Cámara ----------
   adelantoCamara: 36,          // cuánto se adelanta hacia donde mira el Pacbel

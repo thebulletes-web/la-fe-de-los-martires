@@ -37,7 +37,9 @@ Las láminas de baldosas del paquete (`TilesetFloor.png`, `TilesetWater.png`, `T
 
 ## Sonido hecho para el juego
 
-`assets/sonidos/fuego_crepitar.wav` (crepitar suave del fuego del Tigre, bucle de 8 s) lo genera `herramientas/crepitar.mjs`; es obra de Lukas Gutiérrez Montoya. Reemplaza al `Fire2.wav` de Ninja Adventure, que sonaba a golpe. En la v0.4 no suena (no hay Tigre); vuelve en P4b.
+`assets/sonidos/fuego_crepitar.wav` (crepitar suave del fuego del Tigre, bucle de 8 s) lo genera `herramientas/crepitar.mjs`; es obra de Lukas Gutiérrez Montoya. Reemplaza al `Fire2.wav` de Ninja Adventure, que sonaba a golpe. Desde la v0.4.1 vuelve a sonar junto al Tigre: solo cerca de él, y se apaga cuando se va.
+
+`assets/sonidos/tigre_grunido.wav` (gruñido bajo del Tigre, 1,6 s) lo genera `herramientas/grunido.mjs` a partir de pulsos graves y ruido filtrado; es obra de Lukas Gutiérrez Montoya.
 
 ## Efectos de partículas (pixelfx)
 
@@ -45,18 +47,19 @@ Efectos escritos para este juego y dibujados con el núcleo de pixelfx (MIT). Ca
 
 | Archivo | Efecto | Uso |
 | --- | --- | --- |
-| `assets/efectos/brasas.png` y `.json` | Brasas que suben ondulando, se enfrían y se apagan (16×28, 24 cuadros) | Brasas de la melena del Tigre (para P4b) |
+| `assets/efectos/brasas.png` y `.json` | Brasas que suben ondulando, se enfrían y se apagan (16×28, 24 cuadros) | Brasas que suben de la melena del Tigre |
 | `assets/efectos/destello.png` y `.json` | Estrella plateada diminuta que se abre y se cierra (9×9, 10 cuadros); usa la función `sparkle` de pixelfx | Destellos de las flores del cielo |
 | `assets/efectos/luciernaga.png` y `.json` | Punto de luz cuyo halo late despacio (7×7, 24 cuadros) | Luciérnagas |
 | `assets/efectos/polvo.png` y `.json` | Nubecilla de polvo que se abre y se deshace (11 cuadros) | Pasos al correr y frenazos. Fuente: `arte/efectos/polvo.js` |
 | `assets/efectos/aterrizaje.png` y `.json` | Polvo que sale a los dos lados (13 cuadros) | Al aterrizar. Fuente: `arte/efectos/aterrizaje.js` |
+| `assets/efectos/onda.png` y `.json` | Dos anillos de agua que se abren y se apagan (28×8, 15 cuadros); usa la función `ring` de los efectos de agua de pixelfx | Ondas de cada paso dentro del lago. Fuente: `arte/efectos/onda.js` |
 | `assets/efectos/LICENCIA-pixelfx.txt` | Licencia MIT de pixelfx y su aviso sobre Hugo Duprez | |
 
 No se usa la fuente Patch Pixel ni nada de VfxSmith.
 
 ## Arte dibujado para el juego
 
-El Pacbel, las baldosas y decorados del bosque y todas las capas del fondo son obra de Lukas Gutiérrez Montoya, dibujados con código para este juego (`arte/pxl/`), con la paleta propia del juego. No se copió ni se calcó arte de ningún otro juego. Se dibujan con la herramienta pxl:
+El Tigre (`arte/pxl/tigre.px.js`), el Pacbel, las baldosas y decorados del bosque y todas las capas del fondo son obra de Lukas Gutiérrez Montoya, dibujados con código para este juego (`arte/pxl/`), con la paleta propia del juego. No se copió ni se calcó arte de ningún otro juego. Se dibujan con la herramienta pxl:
 
 | Herramienta | Autor | Licencia | Enlace |
 | --- | --- | --- | --- |

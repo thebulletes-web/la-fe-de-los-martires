@@ -10,13 +10,16 @@ import { Bosque } from './scenes/Bosque.js';
 import { Dialogo } from './scenes/Dialogo.js';
 
 // Versión del juego que se muestra en pantalla
-export const VERSION = 'v0.4';
+export const VERSION = 'v0.4.1';
 
 // Ampliación entera más grande que cabe en la ventana (×1, ×2, ×3…).
 // Nunca se amplía por un número con decimales: los píxeles quedarían desiguales.
 // Lo que sobra alrededor queda como borde oscuro.
+// El zoom se cuenta en píxeles reales de la pantalla: cada píxel del juego ocupa un número
+// entero de ellos (nítido) y en celulares, que tienen muchos píxeles por punto, llena más pantalla
 function zoomEntero() {
-  return Math.max(1, Math.floor(Math.min(window.innerWidth / ANCHO, window.innerHeight / ALTO)));
+  const ppp = window.devicePixelRatio || 1;
+  return Math.max(1, Math.floor(Math.min(window.innerWidth * ppp / ANCHO, window.innerHeight * ppp / ALTO))) / ppp;
 }
 
 const configuracion = {

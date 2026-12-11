@@ -1091,6 +1091,153 @@
     "h": 38
    },
    "duration": 83
+  },
+  "pacbel_sentarse_0": {
+   "frame": {
+    "x": 140,
+    "y": 234,
+    "w": 34,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 38
+   },
+   "duration": 125
+  },
+  "pacbel_sentarse_1": {
+   "frame": {
+    "x": 175,
+    "y": 234,
+    "w": 34,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 38
+   },
+   "duration": 125
+  },
+  "pacbel_sentarse_2": {
+   "frame": {
+    "x": 210,
+    "y": 234,
+    "w": 34,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 38
+   },
+   "duration": 125
+  },
+  "pacbel_sentado_0": {
+   "frame": {
+    "x": 245,
+    "y": 234,
+    "w": 34,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 38
+   },
+   "duration": 333
+  },
+  "pacbel_sentado_1": {
+   "frame": {
+    "x": 0,
+    "y": 273,
+    "w": 34,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 38
+   },
+   "duration": 333
+  },
+  "pacbel_sentado_2": {
+   "frame": {
+    "x": 35,
+    "y": 273,
+    "w": 34,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 38
+   },
+   "duration": 333
+  },
+  "pacbel_sentado_3": {
+   "frame": {
+    "x": 70,
+    "y": 273,
+    "w": 34,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 38
+   },
+   "duration": 333
   }
  },
  "meta": {
@@ -1099,7 +1246,7 @@
   "format": "RGBA8888",
   "size": {
    "w": 279,
-   "h": 272
+   "h": 311
   },
   "scale": "1",
   "frameTags": [
@@ -1179,6 +1326,18 @@
     "name": "pacbel_frenar",
     "from": 48,
     "to": 51,
+    "direction": "forward"
+   },
+   {
+    "name": "pacbel_sentarse",
+    "from": 52,
+    "to": 54,
+    "direction": "forward"
+   },
+   {
+    "name": "pacbel_sentado",
+    "from": 55,
+    "to": 58,
     "direction": "forward"
    }
   ]

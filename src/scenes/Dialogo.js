@@ -4,6 +4,8 @@
 //
 //   this.scene.launch('Dialogo', {
 //     dialogo: 'tigre',               // data/dialogos/tigre.ink
+//     nudo: 'brasa',                  // opcional: empieza en ese nudo (=== brasa ===)
+//     alEtiqueta: (marca) => { … },   // opcional: marcas "# algo" de cada línea, al mostrarla
 //     alTerminar: () => { … },        // se llama al cerrar la conversación
 //   });
 //
@@ -26,7 +28,7 @@ import { CAJA_DIALOGO as D } from '../../data/cajaDialogo.js';
 import { asegurarRetrato, TAMANO_RETRATO } from '../retratos.js';
 import { crearTextura, rect } from '../dibujo.js';
 
-// ---------- Medidas de la caja (pantalla de 480×270) ----------
+// ---------- Medidas de la caja (pantalla de 384×216) ----------
 const CAJA = D.caja;
 const RELLENO = D.relleno;
 // Texto de un personaje: a la derecha del retrato
@@ -56,11 +58,14 @@ export class Dialogo extends Phaser.Scene {
 
   init(datos) {
     this.nombreDialogo = datos.dialogo;
+    this.nudo = datos.nudo ?? null;
+    this.alEtiqueta = datos.alEtiqueta ?? (() => {});
     this.alTerminar = datos.alTerminar ?? (() => {});
   }
 
   create() {
     this.historia = crearHistoria(this.nombreDialogo);
+    if (this.historia && this.nudo) this.historia.ChoosePathString(this.nudo);
     if (!this.historia) {
       console.error(`No se puede abrir el diálogo "${this.nombreDialogo}".`);
       this.terminar();
@@ -158,6 +163,7 @@ export class Dialogo extends Phaser.Scene {
     }
     while (this.historia.canContinue) {
       const linea = this.historia.Continue().trim();
+      for (const marca of this.historia.currentTags ?? []) this.alEtiqueta(marca.trim());
       if (!linea) continue;
       this.cajasPendientes = this.prepararCajas(linea);
       this.mostrarCaja(this.cajasPendientes.shift());

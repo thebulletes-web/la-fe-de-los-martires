@@ -1,4 +1,5 @@
-// Ayudas para dibujar las texturas provisionales con código.
+// Ayudas para dibujar con código las texturas que no son matrices de letras
+// (retratos, caja de diálogo, sombra, polvo…). Las matrices están en src/matrices.js.
 //
 // Todas las texturas se crean con crearTextura(): si ya existe una textura con
 // esa clave (por ejemplo, una imagen real cargada en Arranque), no se dibuja.
@@ -8,22 +9,6 @@ export function crearTextura(escena, clave, ancho, alto, dibujar) {
   if (escena.textures.exists(clave)) return;
   const textura = escena.textures.createCanvas(clave, ancho, alto);
   dibujar(textura.getContext());
-  textura.refresh();
-}
-
-// Crea una tira de cuadros del mismo tamaño (para animaciones).
-// dibujarCuadro(ctx, numeroDeCuadro) dibuja cada cuadro en su sitio.
-export function crearTira(escena, clave, anchoCuadro, altoCuadro, cuadros, dibujarCuadro) {
-  if (escena.textures.exists(clave)) return;
-  const textura = escena.textures.createCanvas(clave, anchoCuadro * cuadros, altoCuadro);
-  const ctx = textura.getContext();
-  for (let n = 0; n < cuadros; n++) {
-    ctx.save();
-    ctx.translate(n * anchoCuadro, 0);
-    dibujarCuadro(ctx, n);
-    ctx.restore();
-    textura.add(n, 0, n * anchoCuadro, 0, anchoCuadro, altoCuadro);
-  }
   textura.refresh();
 }
 
@@ -44,17 +29,6 @@ export function circulo(ctx, color, cx, cy, radio) {
       if (x * x + y * y <= radio * radio + radio * 0.5) ctx.fillRect(cx + x, cy + y, 1, 1);
     }
   }
-}
-
-// Dibuja un dibujo hecho con letras: cada letra es un color de la paleta
-// y el punto (o cualquier letra que no esté en la paleta) queda transparente.
-export function dibujarFilas(ctx, filas, paleta, x0 = 0, y0 = 0) {
-  filas.forEach((fila, y) => {
-    [...fila].forEach((letra, x) => {
-      const color = paleta[letra];
-      if (color) pixel(ctx, color, x0 + x, y0 + y);
-    });
-  });
 }
 
 // Elipse rellena, píxel a píxel
@@ -89,9 +63,4 @@ export function dibujarLlamas(ctx, cx, cy, radio, cuadro, colores) {
       pixel(ctx, color, cx + dx, cy + dy);
     }
   }
-}
-
-// La misma fila vista en espejo (para dibujar el lado izquierdo a partir del derecho)
-export function espejo(filas) {
-  return filas.map((fila) => [...fila].reverse().join(''));
 }

@@ -1,13 +1,18 @@
 // Escena Bosque: el Pacbel camina por el pequeño bosque del prólogo
 // y encuentra al gran Tigre rojo en la frontera Este.
+//
+// Orden de dibujo: el suelo abajo; encima, todo lo que está de pie (árboles,
+// decorados, el Pacbel, el Tigre) ordenado por su base: lo que toca el suelo
+// más abajo en pantalla se dibuja delante. Así la copa de un árbol tapa al
+// Pacbel cuando pasa por detrás, y esa copa se vuelve semitransparente.
 
 import { MAPA_BOSQUE } from '../../data/bosque.js';
-import { BALDOSA, TIPOS_BALDOSA, TIPOS_QUE_BLOQUEAN } from './Arranque.js';
+import { BALDOSA } from '../medidas.js';
+import { elegirBaldosas, indicesAgua } from '../suelo.js';
+import { repartirBosque } from '../vegetacion.js';
+import { Pacbel, VECTOR_DIRECCION } from '../pacbel.js';
 import { TextoPixel } from '../fuente.js';
 import { conversacionTerminada, marcarConversacion } from '../estado.js';
-
-// Velocidad del Pacbel, en píxeles por segundo
-const VELOCIDAD = 70;
 
 // Tiempo caminando (en milisegundos) antes de ocultar la ayuda de controles
 const TIEMPO_PARA_OCULTAR_AYUDA = 3000;
@@ -18,15 +23,20 @@ const SUAVIDAD_CAMARA = 0.1;
 // Distancia máxima (en píxeles, de pies a pies) para poder hablar con alguien
 const DISTANCIA_PARA_HABLAR = 30;
 
-// Hacia dónde apunta cada dirección
-const VECTOR_DIRECCION = {
-  abajo: { x: 0, y: 1 },
-  arriba: { x: 0, y: -1 },
-  izquierda: { x: -1, y: 0 },
-  derecha: { x: 1, y: 0 },
-};
+// Transparencia de una copa que tapa al Pacbel (0 invisible, 1 opaca) y rapidez del cambio
+const ALFA_COPA = 0.45;
+const RAPIDEZ_ALFA = 10;
 
-// Capas de dibujo: lo que está más abajo en pantalla se dibuja delante
+// El Tigre: ritmo del fuego, pausas entre movimientos de cola y entre parpadeos (ms)
+const CUADROS_POR_SEGUNDO_FUEGO = 8;
+const PAUSAS_COLA = [3800, 6200, 4600];
+const PAUSAS_PARPADEO_TIGRE = [2900, 4300, 3600];
+const DURACION_PARPADEO_TIGRE = 140;
+// Dónde va la cola respecto a la esquina del Tigre sentado (32×32)
+const POSICION_COLA = { x: 23, y: 14 };
+
+// Capas de dibujo
+const PROFUNDIDAD_SUELO_DECORADO = 0.5;   // raíces: sobre el suelo, bajo todo lo demás
 const PROFUNDIDAD_RESPLANDOR = 5000;
 const PROFUNDIDAD_INTERFAZ = 10000;
 
@@ -36,81 +46,91 @@ export class Bosque extends Phaser.Scene {
   }
 
   create() {
-    const { capa, inicio, tigre, anchoPx, altoPx } = this.construirMapa(MAPA_BOSQUE);
+    const bosque = repartirBosque(MAPA_BOSQUE);
+    const anchoPx = bosque.ancho * BALDOSA;
+    const altoPx = bosque.alto * BALDOSA;
 
-    this.crearPacbel(inicio);
-    if (tigre) this.crearTigre(tigre);
+    const choques = this.construirSuelo(bosque);
+    const inicio = bosque.inicio ?? { x: anchoPx / 2, y: altoPx / 2 };
+    this.pacbel = new Pacbel(this, inicio.x, inicio.y + 6);
+    this.colocarCosas(bosque.cosas);
+    if (bosque.tigre) this.crearTigre(bosque.tigre);
 
-    // Los árboles y el agua bloquean el paso
-    this.physics.add.collider(this.pacbel, capa);
+    // El agua y el bosque espeso bloquean como baldosas; los troncos y decorados, con su caja
+    this.physics.add.collider(this.pacbel.figura, choques);
+    this.physics.add.collider(this.pacbel.figura, this.obstaculos);
     this.physics.world.setBounds(0, 0, anchoPx, altoPx);
 
     // La cámara sigue al Pacbel con suavidad y nunca sale del mapa
     const camara = this.cameras.main;
     camara.setBounds(0, 0, anchoPx, altoPx);
-    camara.startFollow(this.pacbel, true, SUAVIDAD_CAMARA, SUAVIDAD_CAMARA);
+    camara.startFollow(this.pacbel.figura, true, SUAVIDAD_CAMARA, SUAVIDAD_CAMARA, 0, 12);
+    camara.centerOn(this.pacbel.figura.x, this.pacbel.figura.y - 12);
 
     this.crearControles();
     this.crearTextos();
     this.enConversacion = false;
   }
 
-  // Convierte el mapa de texto en un mapa de baldosas de Phaser
-  construirMapa(mapa) {
-    const indicePorTipo = {};
-    TIPOS_BALDOSA.forEach((tipo, indice) => { indicePorTipo[tipo] = indice; });
+  // Suelo visible (hierba, sendero, lago) y una capa invisible con lo que bloquea
+  construirSuelo(bosque) {
+    const datos = elegirBaldosas(bosque.ancho, bosque.alto, bosque.tipoSuelo);
+    const mapa = this.make.tilemap({ data: datos, tileWidth: BALDOSA, tileHeight: BALDOSA });
+    const tileset = mapa.addTilesetImage('suelo_bosque', 'suelo_bosque', BALDOSA, BALDOSA, 0, 0);
+    const suelo = mapa.createLayer(0, tileset, 0, 0).setDepth(0);
+    suelo.setCollision(indicesAgua());
 
-    // Centro de una baldosa, en píxeles
-    const centro = (x, y) => ({ x: x * BALDOSA + BALDOSA / 2, y: y * BALDOSA + BALDOSA / 2 });
+    // Capa invisible: las casillas de bosque espeso bloquean enteras
+    const capaBosque = mapa.createBlankLayer('bosque_espeso', tileset, 0, 0, bosque.ancho, bosque.alto);
+    for (const [x, y] of bosque.bloqueadas) capaBosque.putTileAt(0, x, y);
+    capaBosque.setCollision(0).setVisible(false);
 
-    let inicio = null;
-    let tigre = null;
-    const datos = mapa.filas.map((fila, y) => [...fila].map((caracter, x) => {
-      const tipo = mapa.leyenda[caracter];
-      if (tipo === undefined) {
-        console.warn(`Carácter desconocido "${caracter}" en el mapa (${x}, ${y}); se usa suelo.`);
-        return indicePorTipo.suelo;
-      }
-      if (tipo === 'inicio') {
-        inicio = centro(x, y);
-        return indicePorTipo.suelo;
-      }
-      if (tipo === 'tigre') {
-        tigre = centro(x, y);
-        return indicePorTipo.suelo;
-      }
-      return indicePorTipo[tipo];
-    }));
-
-    const mapaBaldosas = this.make.tilemap({ data: datos, tileWidth: BALDOSA, tileHeight: BALDOSA });
-    const tileset = mapaBaldosas.addTilesetImage('tileset_bosque', 'tileset_bosque', BALDOSA, BALDOSA, 0, 0);
-    const capa = mapaBaldosas.createLayer(0, tileset, 0, 0);
-    capa.setCollision(TIPOS_QUE_BLOQUEAN.map((tipo) => indicePorTipo[tipo]));
-
-    if (!inicio) {
-      inicio = { x: mapaBaldosas.widthInPixels / 2, y: mapaBaldosas.heightInPixels / 2 };
-    }
-
-    return { capa, inicio, tigre, anchoPx: mapaBaldosas.widthInPixels, altoPx: mapaBaldosas.heightInPixels };
+    return [suelo, capaBosque];
   }
 
-  // ---------- El Pacbel ----------
+  // Árboles, decorados, flores y matas, ordenados por su base
+  colocarCosas(cosas) {
+    this.obstaculos = this.physics.add.staticGroup();
+    this.copas = [];
+    for (const c of cosas) {
+      const imagen = this.add.image(c.x, c.y, c.textura, c.cuadro)
+        .setOrigin(c.origenX, c.origenY)
+        .setDepth(c.plano ? PROFUNDIDAD_SUELO_DECORADO : c.y)
+        .setFlipX(Boolean(c.espejo));
+      if (c.choque) {
+        const caja = this.add.zone(c.choque.x, c.choque.y, c.choque.ancho, c.choque.alto);
+        this.obstaculos.add(caja);
+      }
+      if (c.copa) this.copas.push({ imagen, base: c.y, ...c.copa, alfa: 1 });
+    }
+    this.obstaculos.refresh();
+  }
 
-  crearPacbel(inicio) {
-    // La figura mide 16×32; sus pies (abajo del todo) quedan en el centro de la baldosa de inicio
-    this.sombra = this.add.image(inicio.x, inicio.y + 2, 'sombra');
-    this.pacbel = this.physics.add.sprite(inicio.x, inicio.y - 12, 'arastor_abajo');
-    this.pacbel.setCollideWorldBounds(true);
-    // La caja de choque cubre solo los pies (12×8), para que pase bien entre los árboles
-    this.pacbel.body.setSize(12, 8);
-    this.pacbel.body.setOffset(2, 24);
-    this.direccion = 'abajo';
+  // Vuelve semitransparente la copa que tapa al Pacbel
+  aclararCopas(delta) {
+    const pies = this.pacbel.pies;
+    // Zona del cuerpo del Pacbel (16×28 sobre los pies)
+    const izquierda = pies.x - 6;
+    const derecha = pies.x + 6;
+    const arriba = pies.y - 28;
+    const abajo = pies.y - 2;
+    const paso = Math.min(1, (delta / 1000) * RAPIDEZ_ALFA);
+    for (const copa of this.copas) {
+      const tapa = copa.base > pies.y
+        && copa.izquierda < derecha && copa.derecha > izquierda
+        && copa.arriba < abajo && copa.abajo > arriba;
+      const objetivo = tapa ? ALFA_COPA : 1;
+      if (copa.alfa === objetivo) continue;
+      copa.alfa += (objetivo - copa.alfa) * paso;
+      if (Math.abs(copa.alfa - objetivo) < 0.02) copa.alfa = objetivo;
+      copa.imagen.setAlpha(copa.alfa);
+    }
   }
 
   // ---------- El Tigre ----------
 
   crearTigre(posicion) {
-    // Sus patas quedan en el borde inferior de la baldosa marcada con G
+    // Sus patas quedan en el borde inferior de la casilla marcada con G
     const pies = posicion.y + BALDOSA / 2;
 
     // Resplandor cálido, visible desde lejos entre los árboles
@@ -127,54 +147,92 @@ export class Bosque extends Phaser.Scene {
       ease: 'Sine.easeInOut',
     });
 
-    // La melena de fuego parpadea suavemente (tres cuadros)
     if (!this.anims.exists('tigre_fuego')) {
+      // La melena arde: cuatro cuadros
       this.anims.create({
         key: 'tigre_fuego',
-        frames: [0, 1, 2, 1].map((cuadro) => ({ key: 'tigre_sentado', frame: cuadro })),
-        frameRate: 6,
+        frames: this.anims.generateFrameNumbers('tigre_sentado', { start: 0, end: 3 }),
+        frameRate: CUADROS_POR_SEGUNDO_FUEGO,
         repeat: -1,
       });
+      // Camina hacia el Este: cuatro cuadros
       this.anims.create({
         key: 'tigre_andar',
-        frames: [0, 1].map((cuadro) => ({ key: 'tigre_caminando', frame: cuadro })),
-        frameRate: 6,
+        frames: this.anims.generateFrameNumbers('tigre_caminando', { start: 0, end: 3 }),
+        frameRate: 8,
         repeat: -1,
       });
+      // Movimiento de cola: alzada, sacudida, alzada y vuelta al reposo
+      this.anims.create({
+        key: 'tigre_coletazo',
+        frames: [1, 2, 1, 2, 1, 0].map((cuadro) => ({ key: 'tigre_cola', frame: cuadro })),
+        frameRate: 7,
+      });
     }
+
     this.tigre = this.add.sprite(posicion.x, pies, 'tigre_sentado', 0)
       .setOrigin(0.5, 1)
       .setDepth(pies)
       .play('tigre_fuego');
+    const esquinaX = posicion.x - 16;
+    const esquinaY = pies - 32;
+    this.colaTigre = this.add.sprite(esquinaX + POSICION_COLA.x, esquinaY + POSICION_COLA.y, 'tigre_cola', 0)
+      .setOrigin(0, 0)
+      .setDepth(pies - 0.1);
+    this.parpadoTigre = this.add.image(esquinaX, esquinaY, 'tigre_parpado')
+      .setOrigin(0, 0)
+      .setDepth(pies + 0.1)
+      .setVisible(false);
+    this.programarCola(0);
+    this.programarParpadeoTigre(0);
 
     // Bloquea el paso como un árbol: un cuerpo fijo en la parte baja de la figura
-    this.cuerpoTigre = this.add.zone(posicion.x, pies - 7, 26, 14);
+    this.cuerpoTigre = this.add.zone(posicion.x, pies - 6, 24, 12);
     this.physics.add.existing(this.cuerpoTigre, true);
-    this.colisionTigre = this.physics.add.collider(this.pacbel, this.cuerpoTigre);
+    this.colisionTigre = this.physics.add.collider(this.pacbel.figura, this.cuerpoTigre);
 
     // Pista mínima para hablar, solo la primera vez
-    this.pistaHablar = new TextoPixel(this, posicion.x, pies - 36, 'E', { color: 0xf3e6c8, origenX: 0.5, origenY: 1 })
+    this.pistaHablar = new TextoPixel(this, posicion.x, pies - 38, 'E', { color: 0xf3e6c8, origenX: 0.5, origenY: 1 })
       .setDepth(PROFUNDIDAD_INTERFAZ)
       .setAlpha(0)
       .setVisible(false);
     this.tigrePartiendo = false;
   }
 
+  // De vez en cuando, la cola se mueve
+  programarCola(numero) {
+    this.temporizadorCola = this.time.delayedCall(PAUSAS_COLA[numero % PAUSAS_COLA.length], () => {
+      if (!this.colaTigre?.visible) return;
+      this.colaTigre.play('tigre_coletazo');
+      this.programarCola(numero + 1);
+    });
+  }
+
+  // Parpadea cada pocos segundos
+  programarParpadeoTigre(numero) {
+    this.temporizadorParpadeo = this.time.delayedCall(PAUSAS_PARPADEO_TIGRE[numero % PAUSAS_PARPADEO_TIGRE.length], () => {
+      if (!this.parpadoTigre || this.tigrePartiendo) return;
+      this.parpadoTigre.setVisible(true);
+      this.time.delayedCall(DURACION_PARPADEO_TIGRE, () => this.parpadoTigre?.setVisible(false));
+      this.programarParpadeoTigre(numero + 1);
+    });
+  }
+
   // ¿Está el Pacbel cerca del Tigre y mirándolo?
   puedeHablarConTigre() {
     if (!this.tigre || this.tigrePartiendo || conversacionTerminada('tigre')) return false;
-    const pies = this.pacbel.body.center;
+    const pies = this.pacbel.pies;
     const dx = this.cuerpoTigre.x - pies.x;
     const dy = this.cuerpoTigre.y - pies.y;
     const distancia = Math.hypot(dx, dy);
     if (distancia > DISTANCIA_PARA_HABLAR) return false;
-    const mirada = VECTOR_DIRECCION[this.direccion];
+    const mirada = VECTOR_DIRECCION[this.pacbel.direccion];
     return (dx * mirada.x + dy * mirada.y) / distancia > 0.4;
   }
 
   hablarConTigre() {
     this.enConversacion = true;
-    this.pacbel.setVelocity(0, 0);
+    this.pacbel.detener();
     this.ocultarPista(true);
     // Si la ayuda de controles sigue en pantalla, se retira para no quedar detrás de la caja
     this.tiempoCaminando = TIEMPO_PARA_OCULTAR_AYUDA;
@@ -198,6 +256,11 @@ export class Bosque extends Phaser.Scene {
     this.time.delayedCall(700, () => {
       // Primero se detiene el parpadeo del resplandor (si no, cancelaría el desplazamiento)
       this.tweens.killTweensOf(this.resplandor);
+      // De pie: la cola y los párpados sueltos ya no hacen falta
+      this.colaTigre.destroy();
+      this.colaTigre = null;
+      this.parpadoTigre.destroy();
+      this.parpadoTigre = null;
       this.tigre.play('tigre_andar');
       this.tweens.add({
         targets: [this.tigre, this.resplandor],
@@ -294,25 +357,27 @@ export class Bosque extends Phaser.Scene {
     // Las teclas de acción se leen siempre, para que una pulsación hecha durante
     // la conversación no se quede guardada y dispare otra acción al terminar
     const accion = this.teclasAccion.map((tecla) => Phaser.Input.Keyboard.JustDown(tecla)).some(Boolean);
+    // Un tropiezo del navegador no debe convertirse en un salto enorme
+    const dt = Math.min(delta, 50);
 
     if (this.enConversacion) {
-      // Durante la conversación el Pacbel no se mueve
-      this.pacbel.setVelocity(0, 0);
-      return;
+      // Durante la conversación el Pacbel no camina, pero sigue respirando
+      this.pacbel.actualizar(0, 0, dt);
+      this.pacbel.detener();
+    } else {
+      this.moverPacbel(dt);
+      // Hablar con el Tigre
+      if (this.pistaHablar !== undefined) {
+        const puedeHablar = this.puedeHablarConTigre();
+        if (puedeHablar && accion) this.hablarConTigre();
+        else if (puedeHablar) this.mostrarPista();
+        else this.ocultarPista();
+      }
     }
-
-    this.moverPacbel(delta);
-
-    // Hablar con el Tigre
-    if (this.pistaHablar !== undefined) {
-      const puedeHablar = this.puedeHablarConTigre();
-      if (puedeHablar && accion) this.hablarConTigre();
-      else if (puedeHablar) this.mostrarPista();
-      else this.ocultarPista();
-    }
+    this.aclararCopas(dt);
   }
 
-  moverPacbel(delta) {
+  moverPacbel(dt) {
     // Dirección pedida por el jugador (-1, 0 o 1 en cada eje)
     const izquierda = this.flechas.left.isDown || this.wasd.izquierda.isDown;
     const derecha = this.flechas.right.isDown || this.wasd.derecha.isDown;
@@ -320,34 +385,8 @@ export class Bosque extends Phaser.Scene {
     const abajo = this.flechas.down.isDown || this.wasd.abajo.isDown;
     const dx = (derecha ? 1 : 0) - (izquierda ? 1 : 0);
     const dy = (abajo ? 1 : 0) - (arriba ? 1 : 0);
-
-    if (dx !== 0 || dy !== 0) {
-      // Normalizar: en diagonal va a la misma velocidad que en línea recta
-      const largo = Math.hypot(dx, dy);
-      this.pacbel.setVelocity((dx / largo) * VELOCIDAD, (dy / largo) * VELOCIDAD);
-      this.actualizarDireccion(dx, dy);
-      this.contarTiempoCaminando(delta);
-    } else {
-      // Al soltar las teclas se detiene en el acto, sin deslizarse
-      this.pacbel.setVelocity(0, 0);
-    }
-
-    // La sombra acompaña los pies, y lo que está más abajo se dibuja delante
-    this.sombra.setPosition(this.pacbel.x, this.pacbel.y + 14);
-    this.pacbel.setDepth(this.pacbel.y + 16);
-    this.sombra.setDepth(this.pacbel.depth - 1);
-  }
-
-  // El Pacbel mira hacia la última dirección en que caminó
-  actualizarDireccion(dx, dy) {
-    let direccion = this.direccion;
-    if (dx !== 0) direccion = dx < 0 ? 'izquierda' : 'derecha';
-    else if (dy !== 0) direccion = dy < 0 ? 'arriba' : 'abajo';
-
-    if (direccion !== this.direccion) {
-      this.direccion = direccion;
-      this.pacbel.setTexture(`arastor_${direccion}`);
-    }
+    this.pacbel.actualizar(dx, dy, dt);
+    if (dx !== 0 || dy !== 0) this.contarTiempoCaminando(dt);
   }
 
   contarTiempoCaminando(delta) {

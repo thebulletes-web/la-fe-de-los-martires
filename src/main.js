@@ -3,16 +3,20 @@
 // window.Phaser y window.inkjs.
 
 import { cargarFuente } from './fuente.js';
+import { ANCHO, ALTO } from './medidas.js';
 import { Arranque } from './scenes/Arranque.js';
 import { Bosque } from './scenes/Bosque.js';
 import { Dialogo } from './scenes/Dialogo.js';
 
 // Versión del juego que se muestra en pantalla
-export const VERSION = 'v0.2';
+export const VERSION = 'v0.3';
 
-// Resolución interna: todo se dibuja a 480×270 y luego se escala a la ventana
-const ANCHO = 480;
-const ALTO = 270;
+// Ampliación entera más grande que cabe en la ventana (×1, ×2, ×3…).
+// Nunca se amplía por un número con decimales: los píxeles quedarían desiguales.
+// Lo que sobra alrededor queda como borde oscuro.
+function zoomEntero() {
+  return Math.max(1, Math.floor(Math.min(window.innerWidth / ANCHO, window.innerHeight / ALTO)));
+}
 
 const configuracion = {
   type: Phaser.AUTO,
@@ -22,8 +26,10 @@ const configuracion = {
   backgroundColor: '#0b0a0f',
   pixelArt: true,          // sin suavizado: píxeles nítidos
   roundPixels: true,
+  fps: { target: 60 },
   scale: {
-    mode: Phaser.Scale.FIT,               // ocupa la ventana manteniendo la proporción
+    mode: Phaser.Scale.NONE,             // tamaño fijo, ampliado por un número entero
+    zoom: zoomEntero(),
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
   physics: {
@@ -39,4 +45,13 @@ const configuracion = {
 
 // La fuente pixel debe estar lista antes de dibujar cualquier texto
 await cargarFuente();
-new Phaser.Game(configuracion);
+const juego = new Phaser.Game(configuracion);
+
+// Al cambiar el tamaño de la ventana (y al terminar de arrancar) se recalcula la ampliación entera
+function ajustarZoom() {
+  const zoom = zoomEntero();
+  if (juego.scale.zoom !== zoom) juego.scale.setZoom(zoom);
+  else juego.scale.refresh();
+}
+window.addEventListener('resize', ajustarZoom);
+juego.events.once('ready', ajustarZoom);

@@ -338,19 +338,20 @@ export class Bosque extends Phaser.Scene {
     const { width, height } = this.scale;
 
     // Ayuda de controles, abajo y pequeña; se oculta tras unos segundos caminando
-    this.ayuda = new TextoPixel(this, width / 2, height - 6, 'Flechas o WASD para caminar', {
-      color: 0xe8e6df, origenX: 0.5, origenY: 1,
-    })
-      .setScrollFactor(0, 0, true)
-      .setAlpha(0.85)
-      .setDepth(PROFUNDIDAD_INTERFAZ);
+    this.ayuda = this.textoInterfaz(width / 2, height - 6, 'Flechas o WASD para caminar', 0xe8e6df, 0.5, 1, 0.9);
     this.tiempoCaminando = 0;
 
     // Versión, en la esquina superior derecha, discreta
-    new TextoPixel(this, width - 4, 3, this.registry.get('version'), { color: 0xc8c6bf, origenX: 1 })
+    this.textoInterfaz(width - 4, 3, this.registry.get('version'), 0xd8d6cf, 1, 0, 0.75);
+  }
+
+  // Texto fijo en pantalla con una sombra oscura de 1 píxel debajo, para que se lea
+  // sobre cualquier fondo (también sobre las copas claras). Devuelve [sombra, texto].
+  textoInterfaz(x, y, texto, color, origenX, origenY, alfa) {
+    return [[0, 1, 0x141b1b], [0, 0, color]].map(([dx, dy, tono]) => new TextoPixel(this, x + dx, y + dy, texto, { color: tono, origenX, origenY })
       .setScrollFactor(0, 0, true)
-      .setAlpha(0.5)
-      .setDepth(PROFUNDIDAD_INTERFAZ);
+      .setAlpha(alfa)
+      .setDepth(PROFUNDIDAD_INTERFAZ));
   }
 
   update(tiempo, delta) {
@@ -399,7 +400,7 @@ export class Bosque extends Phaser.Scene {
         targets: ayuda,
         alpha: 0,
         duration: 800,
-        onComplete: () => ayuda.destroy(),
+        onComplete: () => ayuda.forEach((parte) => parte.destroy()),
       });
     }
   }

@@ -228,6 +228,7 @@ export class Bosque extends Phaser.Scene {
     this.physics.world.removeCollider(this.colisionTigre);
     this.cuerpoTigre.destroy();
     this.tigre.partir();
+    this.sonido.apagarFuego();
   }
 
   // La pista "E" aparece y desaparece con suavidad
@@ -336,13 +337,8 @@ export class Bosque extends Phaser.Scene {
     mecerCopas(this.arboles, tiempo, vista);
     this.particulas.actualizar(tiempo, dt, vista);
 
-    // El fuego suena más fuerte cuanto más cerca está el Pacbel
-    let nivelFuego = 0;
-    if (tigre) {
-      const cercania = Math.max(0, 1 - Math.hypot(tigre.x - pies.x, tigre.pies - pies.y) / AMBIENTE.sonido.distanciaFuego);
-      nivelFuego = cercania ** 1.6 * tigre.intensidad;
-    }
-    this.sonido.fuego(nivelFuego);
+    // El fuego suena solo cerca del Tigre (el volumen lo calcula SonidoCercano)
+    if (tigre) this.sonido.fuego(pies, { x: tigre.x, y: tigre.pies - 10 });
     this.sonido.actualizar(dt);
   }
 

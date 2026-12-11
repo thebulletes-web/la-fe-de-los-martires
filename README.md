@@ -2,7 +2,7 @@
 
 Videojuego de aventura 2D con vista desde arriba, basado en la novela *La fe de los Mártires* de Lukas Gutiérrez Montoya. Es una aventura de exploración y lectura: sin marcadores, sin números en pantalla y sin menús de más.
 
-**Versión actual: v0.3.1, «La noche del bosque».** El Pacbel, protagonista del prólogo, explora el bosque y encuentra a un gran Tigre rojo en la frontera Este. Conversa con él y toma la primera decisión del juego. En esta versión el bosque es de noche: colores fríos y apagados, claros de luna, luciérnagas, niebla en los bordes y el fuego del Tigre como única luz cálida. Hay música y sonidos, el Pacbel tiene barba y más vida al moverse, y el Tigre respira, mueve las orejas y la cola y mira al Pacbel cuando se acerca.
+**Versión actual: v0.3.1b, «La noche del bosque».** El Pacbel, protagonista del prólogo, explora el bosque y encuentra a un gran Tigre rojo en la frontera Este. Conversa con él y toma la primera decisión del juego. En esta versión el bosque es de noche: colores fríos y apagados, claros de luna, luciérnagas, niebla en los bordes y el fuego del Tigre como única luz cálida. Hay música y sonidos, el Pacbel tiene barba y más vida al moverse, y el Tigre respira, mueve las orejas y la cola y mira al Pacbel cuando se acerca.
 
 ## Jugar en línea
 
@@ -42,7 +42,7 @@ Los diálogos están en `data/dialogos/`, un archivo `.ink` por conversación (p
 Convención de escritura (también explicada al inicio de cada archivo):
 
 - Una línea que empieza con un nombre y dos puntos la dice ese personaje, con su retrato: `El Tigre: Acabo de regresar…`
-- Una línea sin nombre es del narrador: sin retrato ni nombre, en cursiva.
+- Una línea sin nombre es del narrador: sin retrato ni nombre, en plateado.
 - Las líneas largas se reparten solas en varias cajas de hasta 3 líneas, sin cortar palabras.
 
 Si un diálogo tiene un error de escritura, el juego lo avisa en la consola del navegador (tecla F12). Inky lo marca en rojo.
@@ -57,7 +57,7 @@ Si un diálogo tiene un error de escritura, el juego lo avisa en la consola del 
 
 - Motor: **Phaser 4.2.1** (`lib/phaser.min.js`).
 - Diálogos: **inkjs 2.4.0** con compilador incluido (`lib/ink-full.js`). Se quitó solo su última línea, una referencia a un archivo de depuración que no se incluye.
-- Fuente: **Ark Pixel 12px** (`assets/fuentes/`).
+- Fuentes: **Ark Pixel 12px** para los textos del juego y **Pixelify Sans** para la caja de diálogo (`assets/fuentes/`). Fuente, tamaño, colores y opacidad de la caja: `data/cajaDialogo.js`.
 - Baldosas y decorados del bosque, música provisional y sonidos: **Ninja Adventure** (CC0), solo los archivos usados (`assets/ninja-adventure/`, `assets/musica/`, `assets/sonidos/`).
 - Efectos de partículas (brasas, destello, luciérnaga): hojas generadas con **pixelfx** (MIT), en `assets/efectos/`.
 - Todo está guardado en el repositorio, sin depender de un CDN.
@@ -179,8 +179,12 @@ Para más adelante (el Silencio): `this.cambiarAmbiente({ brillo: 0.3 }, 6000)` 
 | `fundidoEntrada` | Tiempo que tarda todo en llegar a su volumen tras la primera tecla |
 | `pasosHierba` | Volumen de los pasos sobre la hierba |
 | `pasosSendero` | Volumen de los pasos sobre el sendero |
-| `fuego` | Volumen del fuego del Tigre estando a su lado |
-| `distanciaFuego` | Distancia a partir de la cual el fuego ya no se oye |
+| `fuego.volumen` | Volumen del crepitar del fuego del Tigre estando a su lado |
+| `fuego.distanciaPlena` | Distancia (en baldosas) a la que ya suena con todo su volumen |
+| `fuego.distanciaSilencio` | Distancia (en baldosas) a partir de la cual no se oye nada |
+| `fuego.curva` | Cómo sube al acercarse (1 = parejo; más alto = más suave al principio) |
+| `fuego.suavizado` | Milisegundos que tarda el volumen en seguir al Pacbel |
+| `fuego.fundidoSalida` | Milisegundos del fundido cuando el Tigre se va |
 
 El volumen de la música está en `data/musica.js`.
 
@@ -216,6 +220,8 @@ Para añadir otra pieza (por ejemplo, para otra zona), añade una entrada en `da
 | `src/luces.js` | Claros de luna, sombras, halos y destellos de flores, brillo del agua y vaivén de las copas |
 | `src/particulas.js` | Luciérnagas, hojas, polvo de los claros y niebla |
 | `src/sonido.js` | Música, pasos, fuego y la tecla M |
+| `src/sonidoCercano.js` | Sonido en bucle que sale de un punto y solo se oye cerca (reutilizable) |
+| `src/capaNitida.js` | Lienzo encima del juego, a resolución real: letras de la caja de diálogo (y, más adelante, retratos) |
 | `src/texturasNoche.js` | Texturas de luz, sombra, niebla, hojas y motas, dibujadas con código |
 | `src/suelo.js` | Hierba, senderos y lago: elige cada baldosa según sus vecinas |
 | `src/vegetacion.js` | Reparte árboles, matas, flores y decorados (con semilla fija) |
@@ -229,18 +235,20 @@ Para añadir otra pieza (por ejemplo, para otra zona), añade una entrada en `da
 | `data/decorados.js` | Qué recorte del paquete usa cada decorado y qué parte bloquea |
 | `data/movimiento.js` | Cómo se mueven el Pacbel y el Tigre |
 | `data/ambiente.js` | La noche: color, luces, movimiento del mundo, partículas y volúmenes |
+| `data/cajaDialogo.js` | La caja de diálogo: fuente, tamaños, colores y opacidad |
 | `data/musica.js` | Lista de música: archivo, volumen y bucle |
 | `data/paleta.js` | Paleta de los dibujos con matrices |
 | `data/sprites/` | El Pacbel, el Tigre, los árboles y la flor, píxel a píxel |
 | `data/personajes.js` | Personajes que hablan: nombre, colores y retrato |
 | `data/dialogos/` | Diálogos en Ink y su lista |
 | `assets/ninja-adventure/` | Las tres láminas de baldosas usadas del paquete y su licencia |
-| `assets/fuentes/` | Fuente pixel y su licencia |
+| `assets/fuentes/` | Fuentes y sus licencias |
 | `assets/musica/` | Música (`bosque.ogg`) |
 | `assets/sonidos/` | Pasos y fuego |
 | `assets/efectos/` | Hojas de efectos de pixelfx (PNG y JSON) y su licencia |
 | `assets/retratos/` | Retratos reales (vacía por ahora) |
 | `lib/` | Phaser e inkjs |
+| `herramientas/crepitar.mjs` | Genera el sonido del fuego (`node herramientas/crepitar.mjs`) |
 
 ### Retratos
 

@@ -9,22 +9,26 @@
 //
 // Convención de los archivos .ink:
 //   "Nombre: texto"  → lo dice ese personaje, con su retrato y su nombre.
-//   "texto"          → narrador: sin retrato ni nombre, en cursiva.
+//   "texto"          → narrador: sin retrato ni nombre, en plateado.
+//
+// La caja (fondo, borde, retrato, marcas) se dibuja en el juego; las letras, encima,
+// a la resolución real de la pantalla (src/capaNitida.js). Fuente, tamaños, colores
+// y opacidad: data/cajaDialogo.js.
 //
 // Controles: E, Espacio o Enter (o clic) para avanzar. Si el texto aún se está
 // escribiendo, lo muestra completo. Las opciones se eligen con flechas
 // arriba/abajo o W/S y se confirman con E, Espacio o Enter, o con el ratón.
 
-import { TextoPixel, partirEnLineas, altoLinea } from '../fuente.js';
+import { capaNitida } from '../capaNitida.js';
 import { crearHistoria, recogerVariables } from '../dialogos.js';
 import { buscarPersonaje } from '../../data/personajes.js';
+import { CAJA_DIALOGO as D } from '../../data/cajaDialogo.js';
 import { asegurarRetrato, TAMANO_RETRATO } from '../retratos.js';
 import { crearTextura, rect } from '../dibujo.js';
 
 // ---------- Medidas de la caja (pantalla de 480×270) ----------
-const CAJA = { x: 8, y: 178, ancho: 464, alto: 84 };
-const RELLENO = 10;
-const LINEAS_POR_CAJA = 3;
+const CAJA = D.caja;
+const RELLENO = D.relleno;
 // Texto de un personaje: a la derecha del retrato
 const TEXTO_PERSONAJE = {
   x: CAJA.x + RELLENO + TAMANO_RETRATO + 10,
@@ -34,20 +38,11 @@ const TEXTO_PERSONAJE = {
 const TEXTO_ANCHO_COMPLETO = { x: CAJA.x + 16, ancho: CAJA.ancho - 32 };
 const SANGRIA_OPCION = 10;           // espacio para la marca de la opción elegida
 
-// ---------- Colores ----------
-// Fondo casi negro semitransparente, con un borde dorado fino de 1 píxel
-const COLOR_FONDO = 0x060608;
-const OPACIDAD_FONDO = 0.84;
-const COLOR_BORDE = 0xb8995a;
-const OPACIDAD_BORDE = 0.85;
-const COLOR_MARCO_RETRATO = 0x9a917f;
-const COLOR_TEXTO = 0xf0ebe0;
-const COLOR_NARRADOR = 0xd2cab8;
-const COLOR_OPCION = 0x8f897e;
-const COLOR_OPCION_ELEGIDA = 0xffe9c4;
-
-// Letras por segundo al escribir
-const LETRAS_POR_SEGUNDO = 45;
+// Estilos de letra
+const BASE = { tamano: D.tamano, interlineado: D.interlineado, sombra: D.sombra };
+const ESTILO_TEXTO = { ...BASE, grosor: D.grosorTexto };
+const ESTILO_NOMBRE = { ...BASE, grosor: D.grosorNombre };
+const ESTILO_NARRADOR = { ...BASE, grosor: D.grosorTexto, estilo: D.estiloNarrador };
 
 // Teclas
 const TECLAS_AVANZAR = ['KeyE', 'Space', 'Enter', 'NumpadEnter'];
@@ -72,6 +67,8 @@ export class Dialogo extends Phaser.Scene {
       return;
     }
 
+    this.capa = capaNitida(this.game);
+    this.capa.limpiar();
     this.crearTexturasDeLaCaja();
     this.crearCaja();
 
@@ -88,6 +85,7 @@ export class Dialogo extends Phaser.Scene {
       this.input.keyboard.off('keydown');
       this.input.off('pointerdown');
       this.relojEscritura?.remove();
+      this.capa.limpiar();
     });
 
     // La caja aparece con un fundido breve
@@ -121,9 +119,9 @@ export class Dialogo extends Phaser.Scene {
     // vacío, lo que las redondea apenas.
     const { x: cx, y: cy, ancho: w, alto: h } = CAJA;
     const fondo = this.add.graphics();
-    fondo.fillStyle(COLOR_FONDO, OPACIDAD_FONDO);
+    fondo.fillStyle(D.colorFondo, D.opacidadFondo);
     fondo.fillRect(cx + 1, cy + 1, w - 2, h - 2);
-    fondo.fillStyle(COLOR_BORDE, OPACIDAD_BORDE);
+    fondo.fillStyle(D.colorBorde, D.opacidadBorde);
     fondo.fillRect(cx + 1, cy, w - 2, 1);
     fondo.fillRect(cx + 1, cy + h - 1, w - 2, 1);
     fondo.fillRect(cx, cy + 1, 1, h - 2);
@@ -131,14 +129,15 @@ export class Dialogo extends Phaser.Scene {
 
     this.retrato = this.add.image(CAJA.x + RELLENO, CAJA.y + RELLENO, '__DEFAULT').setOrigin(0, 0).setVisible(false);
     this.marcoRetrato = this.add.graphics().setVisible(false);
-    this.marcoRetrato.fillStyle(COLOR_MARCO_RETRATO, 0.6);
+    this.marcoRetrato.fillStyle(D.colorMarcoRetrato, 0.6);
     const { x, y } = this.retrato;
     this.marcoRetrato.fillRect(x - 1, y - 1, TAMANO_RETRATO + 2, 1);
     this.marcoRetrato.fillRect(x - 1, y + TAMANO_RETRATO, TAMANO_RETRATO + 2, 1);
     this.marcoRetrato.fillRect(x - 1, y, 1, TAMANO_RETRATO);
     this.marcoRetrato.fillRect(x + TAMANO_RETRATO, y, 1, TAMANO_RETRATO);
 
-    this.nombre = new TextoPixel(this, TEXTO_PERSONAJE.x, CAJA.y + 8, '').setVisible(false);
+    // Letras (en la capa nítida)
+    this.nombre = null;
     this.texto = null;
 
     this.indicador = this.add.image(CAJA.x + CAJA.ancho - 12, CAJA.y + CAJA.alto - 8, 'indicador_seguir').setVisible(false);
@@ -146,7 +145,7 @@ export class Dialogo extends Phaser.Scene {
 
     this.marcador = this.add.image(0, 0, 'marcador_opcion').setOrigin(0, 0).setVisible(false);
 
-    this.caja.add([fondo, this.marcoRetrato, this.retrato, this.nombre, this.indicador, this.marcador]);
+    this.caja.add([fondo, this.marcoRetrato, this.retrato, this.indicador, this.marcador]);
   }
 
   // ---------- Avance de la conversación ----------
@@ -176,10 +175,10 @@ export class Dialogo extends Phaser.Scene {
     const { hablante, texto } = separarHablante(linea);
     const personaje = hablante ? buscarPersonaje(hablante) : null;
     const ancho = personaje ? TEXTO_PERSONAJE.ancho : TEXTO_ANCHO_COMPLETO.ancho;
-    const lineas = partirEnLineas(texto, ancho);
+    const lineas = this.capa.partirEnLineas(texto, ancho, personaje ? ESTILO_TEXTO : ESTILO_NARRADOR);
     const cajas = [];
-    for (let i = 0; i < lineas.length; i += LINEAS_POR_CAJA) {
-      cajas.push({ hablante, personaje, lineas: lineas.slice(i, i + LINEAS_POR_CAJA) });
+    for (let i = 0; i < lineas.length; i += D.lineasPorCaja) {
+      cajas.push({ hablante, personaje, lineas: lineas.slice(i, i + D.lineasPorCaja) });
     }
     return cajas;
   }
@@ -187,40 +186,39 @@ export class Dialogo extends Phaser.Scene {
   mostrarCaja({ hablante, personaje, lineas }) {
     this.modo = 'texto';
     this.limpiarOpciones();
-    this.texto?.destroy();
+    this.quitarTextos();
 
-    const alto = altoLinea();
+    const alto = D.interlineado;
     if (personaje) {
       this.retrato.setTexture(asegurarRetrato(this, personaje)).setVisible(true);
       this.retrato.setDisplaySize(TAMANO_RETRATO, TAMANO_RETRATO);
       this.marcoRetrato.setVisible(true);
-      this.nombre.setTexto(hablante).setColor(Phaser.Display.Color.HexStringToColor(personaje.colorNombre).color).setVisible(true);
-      this.texto = new TextoPixel(this, TEXTO_PERSONAJE.x, CAJA.y + 8 + alto + 2, lineas.join('\n'), { color: COLOR_TEXTO });
+      const y = CAJA.y + RELLENO - 3;
+      this.nombre = this.capa.texto({ ...ESTILO_NOMBRE, x: TEXTO_PERSONAJE.x, y, lineas: [hablante], color: personaje.colorNombre });
+      this.texto = this.capa.texto({ ...ESTILO_TEXTO, x: TEXTO_PERSONAJE.x, y: y + alto + 1, lineas, color: D.colorTexto });
     } else {
-      // Narrador: sin retrato ni nombre, en cursiva y centrado en la caja
+      // Narrador: sin retrato ni nombre, en plateado y centrado en la caja
       this.retrato.setVisible(false);
       this.marcoRetrato.setVisible(false);
-      this.nombre.setVisible(false);
       const y = CAJA.y + Math.round((CAJA.alto - lineas.length * alto) / 2);
-      this.texto = new TextoPixel(this, TEXTO_ANCHO_COMPLETO.x, y, lineas.join('\n'), { color: COLOR_NARRADOR, cursiva: true });
+      this.texto = this.capa.texto({ ...ESTILO_NARRADOR, x: TEXTO_ANCHO_COMPLETO.x, y, lineas, color: D.colorNarrador });
     }
-    this.caja.add(this.texto);
     this.escribir();
   }
 
   // El texto aparece letra por letra
   escribir() {
     this.letrasVisibles = 0;
-    this.texto.mostrarHasta(0);
+    this.texto.visibles = 0;
     this.indicador.setVisible(false);
     this.escribiendo = true;
     this.relojEscritura?.remove();
     this.relojEscritura = this.time.addEvent({
-      delay: 1000 / LETRAS_POR_SEGUNDO,
+      delay: 1000 / D.letrasPorSegundo,
       loop: true,
       callback: () => {
         this.letrasVisibles++;
-        this.texto.mostrarHasta(this.letrasVisibles);
+        this.texto.visibles = this.letrasVisibles;
         if (this.letrasVisibles >= this.texto.largo) this.terminarEscritura();
       },
     });
@@ -230,7 +228,7 @@ export class Dialogo extends Phaser.Scene {
     this.relojEscritura?.remove();
     this.relojEscritura = null;
     this.escribiendo = false;
-    this.texto.mostrarHasta(Infinity);
+    this.texto.visibles = Infinity;
     this.indicador.setVisible(true);
   }
 
@@ -244,32 +242,31 @@ export class Dialogo extends Phaser.Scene {
 
   mostrarOpciones() {
     this.modo = 'opciones';
-    this.texto?.destroy();
-    this.texto = null;
+    this.quitarTextos();
     this.retrato.setVisible(false);
     this.marcoRetrato.setVisible(false);
-    this.nombre.setVisible(false);
     this.indicador.setVisible(false);
 
-    const alto = altoLinea();
+    const alto = D.interlineado;
     const separacion = 4;
     const x = TEXTO_ANCHO_COMPLETO.x + SANGRIA_OPCION;
     const ancho = TEXTO_ANCHO_COMPLETO.ancho - SANGRIA_OPCION;
-    const textos = this.historia.currentChoices.map((opcion) => partirEnLineas(opcion.text, ancho).join('\n'));
-    const altoTotal = textos.reduce((suma, t) => suma + t.split('\n').length * alto, 0) + separacion * (textos.length - 1);
+    const textos = this.historia.currentChoices.map((opcion) => this.capa.partirEnLineas(opcion.text, ancho, ESTILO_TEXTO));
+    const altoTotal = textos.reduce((suma, lineas) => suma + lineas.length * alto, 0) + separacion * (textos.length - 1);
     let y = CAJA.y + Math.round((CAJA.alto - altoTotal) / 2);
 
-    this.opciones = textos.map((contenido, indice) => {
-      const texto = new TextoPixel(this, x, y, contenido, { color: COLOR_OPCION });
+    this.opciones = textos.map((lineas, indice) => {
+      const texto = this.capa.texto({ ...ESTILO_TEXTO, x, y, lineas, color: D.colorOpcion });
+      const altoTexto = lineas.length * alto;
       // Zona para elegir con el ratón
-      const zona = this.add.zone(TEXTO_ANCHO_COMPLETO.x, y - 1, TEXTO_ANCHO_COMPLETO.ancho, texto.altoTexto + 2)
+      const zona = this.add.zone(TEXTO_ANCHO_COMPLETO.x, y - 1, TEXTO_ANCHO_COMPLETO.ancho, altoTexto + 2)
         .setOrigin(0, 0)
         .setInteractive({ useHandCursor: true });
       zona.on('pointerover', () => this.elegir(indice));
       zona.on('pointerdown', () => this.confirmar(indice));
-      this.caja.add([texto, zona]);
+      this.caja.add(zona);
       const opcion = { texto, zona, y };
-      y += texto.altoTexto + separacion;
+      y += altoTexto + separacion;
       return opcion;
     });
     this.elegir(0);
@@ -278,9 +275,9 @@ export class Dialogo extends Phaser.Scene {
   elegir(indice) {
     if (this.modo !== 'opciones') return;
     this.seleccion = indice;
-    this.opciones.forEach((opcion, i) => opcion.texto.setColor(i === indice ? COLOR_OPCION_ELEGIDA : COLOR_OPCION));
+    this.opciones.forEach((opcion, i) => { opcion.texto.color = i === indice ? D.colorOpcionElegida : D.colorOpcion; });
     const elegida = this.opciones[indice];
-    this.marcador.setPosition(TEXTO_ANCHO_COMPLETO.x, elegida.y + Math.round((altoLinea() - 5) / 2)).setVisible(true);
+    this.marcador.setPosition(TEXTO_ANCHO_COMPLETO.x, elegida.y + Math.round((D.interlineado - 5) / 2)).setVisible(true);
   }
 
   moverSeleccion(paso) {
@@ -297,11 +294,24 @@ export class Dialogo extends Phaser.Scene {
 
   limpiarOpciones() {
     for (const { texto, zona } of this.opciones) {
-      texto.destroy();
+      this.capa.quitar(texto);
       zona.destroy();
     }
     this.opciones = [];
     this.marcador.setVisible(false);
+  }
+
+  quitarTextos() {
+    for (const t of [this.nombre, this.texto]) if (t) this.capa.quitar(t);
+    this.nombre = null;
+    this.texto = null;
+  }
+
+  // Las letras siguen a la caja (también en sus fundidos) en cada fotograma
+  update() {
+    if (!this.capa) return;
+    this.capa.alfa = this.caja?.alpha ?? 1;
+    this.capa.dibujar();
   }
 
   // ---------- Teclado ----------

@@ -8,6 +8,7 @@ Recursos de terceros usados en *La fe de los Mártires*. Todo lo que no aparece 
 | --- | --- | --- | --- |
 | Ninja Adventure Asset Pack (solo los archivos listados abajo, en `assets/ninja-adventure/`) | Pixel-boy y AAA | CC0 1.0, dominio público (texto en `assets/ninja-adventure/LICENSE.txt`) | https://pixel-boy.itch.io/ninja-adventure-asset-pack |
 | Música y sonidos de Ninja Adventure Asset Pack (solo los archivos listados abajo, en `assets/musica/` y `assets/sonidos/`) | Pixel-boy y AAA | CC0 1.0, dominio público | https://pixel-boy.itch.io/ninja-adventure-asset-pack |
+| Pixelify Sans, fuente variable (`assets/fuentes/pixelify-sans.ttf`), para las letras de la caja de diálogo | Stefie Justprince y los autores del proyecto Pixelify Sans | SIL Open Font License 1.1 (texto completo en `assets/fuentes/OFL-pixelify-sans.txt`) | https://github.com/eifetx/Pixelify-Sans |
 | Ark Pixel Font 12px, proporcional, latín (`assets/fuentes/ark-pixel-12px.woff2`), versión 2026.11.10 | TakWolf | SIL Open Font License 1.1 (texto completo en `assets/fuentes/OFL-ark-pixel.txt`) | https://github.com/TakWolf/ark-pixel-font |
 
 ## Software
@@ -31,7 +32,7 @@ Se copiaron solo estos archivos, sin cambios, desde la carpeta `Backgrounds/Tile
 
 ## Música y sonidos (Ninja Adventure)
 
-Copiados sin cambios desde la carpeta `Audio/` del paquete, con otro nombre. En el juego el fuego suena más grave que el original (se baja el tono al reproducirlo).
+Copiados sin cambios desde la carpeta `Audio/` del paquete, con otro nombre.
 
 | Archivo en el juego | Archivo original del paquete | Uso |
 | --- | --- | --- |
@@ -39,7 +40,10 @@ Copiados sin cambios desde la carpeta `Audio/` del paquete, con otro nombre. En 
 | `assets/sonidos/paso_hierba_1.wav` | `Audio/Sounds/Elemental/Grass.wav` | Paso sobre la hierba (se alterna con el siguiente) |
 | `assets/sonidos/paso_hierba_2.wav` | `Audio/Sounds/Elemental/Grass2.wav` | Paso sobre la hierba |
 | `assets/sonidos/paso_sendero.wav` | `Audio/Sounds/Hit & Impact/Impact3.wav` | Paso sobre el sendero |
-| `assets/sonidos/fuego.wav` | `Audio/Sounds/Elemental/Fire2.wav` | Fuego del Tigre, en bucle, más fuerte al acercarse |
+
+## Sonido hecho para el juego
+
+`assets/sonidos/fuego_crepitar.wav` (crepitar suave del fuego del Tigre, bucle de 8 s) lo genera `herramientas/crepitar.mjs`; es obra de Lukas Gutiérrez Montoya. Reemplaza al `Fire2.wav` de Ninja Adventure, que sonaba a golpe.
 
 ## Efectos de partículas (pixelfx)
 

@@ -4,11 +4,14 @@
 //   antes de que la persona haga algo); entonces todo entra con un fundido.
 // - La tecla M silencia y devuelve el sonido.
 // - Pasos suaves al ritmo del polvo de cada pisada, distintos sobre el sendero.
-// - Un fuego grave y cálido cerca del Tigre, que sube al acercarse.
+// - El crepitar suave del fuego del Tigre: solo se oye cerca de él (SonidoCercano,
+//   src/sonidoCercano.js) y se apaga con un fundido cuando el Tigre se va.
 // Volúmenes en data/ambiente.js (sonido) y data/musica.js.
 
 import { AMBIENTE } from '../data/ambiente.js';
 import { MUSICA } from '../data/musica.js';
+import { BALDOSA } from './medidas.js';
+import { SonidoCercano } from './sonidoCercano.js';
 
 const S = AMBIENTE.sonido;
 
@@ -18,7 +21,7 @@ export function cargarSonidos(escena) {
   escena.load.audio('paso_hierba_1', 'assets/sonidos/paso_hierba_1.wav');
   escena.load.audio('paso_hierba_2', 'assets/sonidos/paso_hierba_2.wav');
   escena.load.audio('paso_sendero', 'assets/sonidos/paso_sendero.wav');
-  escena.load.audio('fuego', 'assets/sonidos/fuego.wav');
+  escena.load.audio('fuego', 'assets/sonidos/fuego_crepitar.wav');
 }
 
 export class Sonido {
@@ -27,7 +30,7 @@ export class Sonido {
     this.nombreMusica = nombreMusica;
     this.activo = false;
     this.pasoNumero = 0;
-    this.nivelFuego = 0;
+    this.fuegoApagado = false;
 
     const teclado = escena.input.keyboard;
     teclado.once('keydown', () => this.empezar());
@@ -51,15 +54,16 @@ export class Sonido {
       this.musica.play();
       this.volumenMusica = pieza.volumen;
     }
-    // El fuego: dos copias del mismo sonido, más graves y desfasadas, para que no
-    // se note dónde empieza y acaba
-    if (this.escena.cache.audio.exists('fuego')) {
-      this.fuegos = [
-        sonido.add('fuego', { loop: true, volume: 0, detune: -500 }),
-        sonido.add('fuego', { loop: true, volume: 0, detune: -800 }),
-      ];
-      this.fuegos[0].play();
-      this.escena.time.delayedCall(610, () => this.fuegos?.[1].play());
+    // El fuego del Tigre (si ya se fue antes de que empezara el sonido, no se crea)
+    if (!this.fuegoApagado) {
+      const F = S.fuego;
+      this.fuegoCercano = new SonidoCercano(this.escena, 'fuego', {
+        volumen: F.volumen,
+        distanciaPlena: F.distanciaPlena * BALDOSA,
+        distanciaSilencio: F.distanciaSilencio * BALDOSA,
+        curva: F.curva,
+        suavizado: F.suavizado,
+      });
     }
   }
 
@@ -77,9 +81,16 @@ export class Sonido {
     });
   }
 
-  // nivel: de 0 (lejos o sin Tigre) a 1 (al lado)
-  fuego(nivel) {
-    this.nivelFuego = nivel;
+  // Dónde está el fuego y quién lo escucha, en cada fotograma (puntos { x, y })
+  fuego(oyente, fuente) {
+    this.oyenteFuego = oyente;
+    this.fuenteFuego = fuente;
+  }
+
+  // El Tigre se va: el fuego se apaga con un fundido y no vuelve a sonar
+  apagarFuego() {
+    this.fuegoApagado = true;
+    this.fuegoCercano?.apagar(S.fuego.fundidoSalida);
   }
 
   fundidoActual() {
@@ -91,10 +102,6 @@ export class Sonido {
     this.fundido += dt;
     const f = this.fundidoActual();
     if (this.musica) this.musica.setVolume(this.volumenMusica * f);
-    if (this.fuegos) {
-      const volumen = S.fuego * this.nivelFuego * f;
-      this.fuegos[0].setVolume(volumen);
-      this.fuegos[1].setVolume(volumen * 0.7);
-    }
+    this.fuegoCercano?.actualizar(dt, this.oyenteFuego, this.fuenteFuego, f);
   }
 }

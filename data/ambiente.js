@@ -91,8 +91,14 @@ export const AMBIENTE = {
     // Pasos sobre la hierba y sobre el sendero
     pasosHierba: 0.22,
     pasosSendero: 0.16,
-    // Fuego del Tigre: volumen máximo (al lado) y distancia a partir de la cual no se oye
-    fuego: 0.55,
-    distanciaFuego: 220,
+    // Crepitar del fuego del Tigre. Las distancias van en baldosas (16 px).
+    fuego: {
+      volumen: 0.4,            // volumen máximo, al lado del Tigre (0 a 1)
+      distanciaPlena: 1.5,     // a esta distancia o menos suena con todo su volumen
+      distanciaSilencio: 8,    // a esta distancia o más, silencio total
+      curva: 1.6,              // 1 = sube parejo al acercarse; más alto = más suave al principio
+      suavizado: 200,          // ms que tarda el volumen en seguir al Pacbel (sin saltos)
+      fundidoSalida: 3000,     // ms del fundido cuando el Tigre se va
+    },
   },
 };

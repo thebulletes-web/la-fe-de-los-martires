@@ -3,13 +3,14 @@
 // window.Phaser y window.inkjs.
 
 import { cargarFuente } from './fuente.js';
+import { cargarFuenteNitida } from './capaNitida.js';
 import { ANCHO, ALTO } from './medidas.js';
 import { Arranque } from './scenes/Arranque.js';
 import { Bosque } from './scenes/Bosque.js';
 import { Dialogo } from './scenes/Dialogo.js';
 
 // Versión del juego que se muestra en pantalla
-export const VERSION = 'v0.3.1';
+export const VERSION = 'v0.3.1b';
 
 // Ampliación entera más grande que cabe en la ventana (×1, ×2, ×3…).
 // Nunca se amplía por un número con decimales: los píxeles quedarían desiguales.
@@ -43,8 +44,8 @@ const configuracion = {
   scene: [Arranque, Bosque, Dialogo],
 };
 
-// La fuente pixel debe estar lista antes de dibujar cualquier texto
-await cargarFuente();
+// Las fuentes deben estar listas antes de dibujar cualquier texto
+await Promise.all([cargarFuente(), cargarFuenteNitida()]);
 const juego = new Phaser.Game(configuracion);
 
 // Al cambiar el tamaño de la ventana (y al terminar de arrancar) se recalcula la ampliación entera

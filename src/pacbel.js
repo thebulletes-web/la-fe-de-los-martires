@@ -4,9 +4,12 @@
 //   En diagonal va a la misma velocidad que en línea recta.
 // - El cuadro de caminar avanza con la distancia recorrida, no con el reloj:
 //   así los pies nunca resbalan.
-// - Al girar se ve un cuadro intermedio; al detenerse, el manto y el borde de la
-//   capucha siguen un instante (frenar); quieto, respira y parpadea.
-// - Cada vez que un pie toca el suelo salen unas motas de polvo que se desvanecen.
+// - Al echar a andar se ve un cuadro de impulso; al girar, un cuadro intermedio; al
+//   detenerse, el manto, la capucha y la barba se asientan en cuatro cuadros (frenar).
+// - Quieto, respira y parpadea; cada pocos segundos mira a los lados o se acomoda la
+//   capucha. Si el Tigre está cerca, vuelve la cabeza hacia él.
+// - Cada vez que un pie toca el suelo salen unas motas de polvo que se desvanecen
+//   y se avisa a la escena (alPisar), que hace sonar el paso.
 //
 // Las texturas son las tiras "arastor_<animación>" creadas en Arranque.
 
@@ -54,6 +57,15 @@ export class Pacbel {
     this.hastaParpadeo = M.pausasParpadeo[0];
     this.posicionAnterior = { x: this.figura.body.x, y: this.figura.body.y };
     this.tiempoSinAvanzar = TIEMPO_PARA_QUIETO;
+
+    this.impulso = 0;             // tiempo que queda del cuadro de impulso
+    this.hastaVariacion = M.esperaVariaciones;
+    this.variacion = null;        // { pasos: [[animación, cuadro, duración]…], resta }
+    this.numeroVariacion = 0;
+    // Punto al que vuelve la cabeza estando quieto (el Tigre, si está cerca), o null
+    this.mirarA = null;
+    // Se llama en cada pisada con la posición de los pies: alPisar(x, y)
+    this.alPisar = null;
 
     // Motas de polvo reutilizables
     this.motas = [];
@@ -109,6 +121,8 @@ export class Pacbel {
     const avanzando = this.tiempoSinAvanzar < TIEMPO_PARA_QUIETO && Math.hypot(this.velocidad.x, this.velocidad.y) > CASI_QUIETO;
     if (avanzando) {
       if (this.estado !== 'caminar') {
+        // Desde quieto, primero el impulso
+        this.impulso = this.estado === 'reposo' ? M.duracionImpulso : 0;
         this.estado = 'caminar';
         this.distancia = 0;
         this.cuadroCaminar = -1;
@@ -119,7 +133,7 @@ export class Pacbel {
       this.cambiarEstado('frenar');
     }
     this.tiempoEstado += dt;
-    if (this.estado === 'frenar' && this.tiempoEstado >= M.duracionFrenar[0] + M.duracionFrenar[1]) {
+    if (this.estado === 'frenar' && this.tiempoEstado >= TOTAL_FRENAR) {
       this.cambiarEstado('reposo');
     }
 
@@ -134,6 +148,10 @@ export class Pacbel {
   cambiarEstado(estado) {
     this.estado = estado;
     this.tiempoEstado = 0;
+    if (estado === 'reposo') {
+      this.variacion = null;
+      this.hastaVariacion = M.esperaVariaciones;
+    }
   }
 
   // Elige la dirección: en diagonal manda la horizontal (se ve de lado)
@@ -153,6 +171,11 @@ export class Pacbel {
       return;
     }
     if (this.estado === 'caminar') {
+      if (this.impulso > 0) {
+        this.impulso -= dt;
+        this.mostrar(`impulso_${d}`, 0);
+        return;
+      }
       const cuadro = Math.floor(this.distancia / M.pasoPorCuadro) % CUADROS_CAMINAR;
       if (cuadro !== this.cuadroCaminar) {
         this.cuadroCaminar = cuadro;
@@ -162,8 +185,39 @@ export class Pacbel {
       return;
     }
     if (this.estado === 'frenar') {
-      this.mostrar(`frenar_${d}`, this.tiempoEstado < M.duracionFrenar[0] ? 0 : 1);
+      let cuadro = 0;
+      let acumulado = M.duracionFrenar[0];
+      while (cuadro < M.duracionFrenar.length - 1 && this.tiempoEstado >= acumulado) acumulado += M.duracionFrenar[++cuadro];
+      this.mostrar(`frenar_${d}`, cuadro);
       return;
+    }
+    // Reposo con el Tigre cerca: vuelve la cabeza hacia él
+    const mirada = this.mirarA ? nombreMirada(d, this.mirarA.x - this.pies.x, this.mirarA.y - this.pies.y) : null;
+    if (mirada) {
+      this.variacion = null;
+      this.hastaVariacion = M.esperaVariaciones;
+      this.mostrar(mirada, 0);
+      return;
+    }
+    // Variación en curso: mirar a los lados o acomodarse la capucha
+    if (this.variacion) {
+      const v = this.variacion;
+      v.resta -= dt;
+      while (v.resta <= 0 && v.pasos.length > 1) {
+        v.pasos.shift();
+        v.resta += v.pasos[0][2];
+      }
+      if (v.resta > 0 && v.pasos[0][0]) {
+        this.mostrar(v.pasos[0][0], v.pasos[0][1]);
+        return;
+      }
+      if (v.resta <= 0) {
+        this.variacion = null;
+        this.hastaVariacion = M.pausaVariaciones[0] + Math.random() * (M.pausaVariaciones[1] - M.pausaVariaciones[0]);
+      }
+    } else {
+      this.hastaVariacion -= dt;
+      if (this.hastaVariacion <= 0) this.empezarVariacion(d);
     }
     // Reposo: respira (dos cuadros) y parpadea cada pocos segundos
     this.hastaParpadeo -= dt;
@@ -174,6 +228,26 @@ export class Pacbel {
     const parpadea = this.hastaParpadeo <= 0 && this.escena.textures.exists(`arastor_parpadeo_${d}`);
     if (parpadea) this.mostrar(`parpadeo_${d}`, 0);
     else this.mostrar(`reposo_${d}`, Math.floor(this.tiempoEstado / M.duracionRespiracion) % 2);
+  }
+
+  // Elige la siguiente variación del reposo según hacia dónde mira
+  empezarVariacion(d) {
+    const pausa = 260;
+    const mirar = {
+      abajo: [['mirar_abajo_derecha', 0, M.duracionMirada], [null, 0, pausa], ['mirar_abajo_izquierda', 0, M.duracionMirada]],
+      arriba: [['mirar_arriba_izquierda', 0, M.duracionMirada], [null, 0, pausa], ['mirar_arriba_derecha', 0, M.duracionMirada]],
+      derecha: [['mirar_derecha_atras', 0, M.duracionMirada]],
+      izquierda: [['mirar_izquierda_atras', 0, M.duracionMirada]],
+    }[d];
+    const acomodar = d === 'arriba' ? null : [
+      [`acomodar_${d}`, 0, M.duracionAcomodar],
+      [`acomodar_${d}`, 1, M.duracionAcomodar * 1.6],
+      [`acomodar_${d}`, 0, M.duracionAcomodar],
+    ];
+    this.numeroVariacion++;
+    const pasos = acomodar && this.numeroVariacion % 3 === 0 ? acomodar : mirar;
+    // Al final, un instante de reposo antes de volver a contar
+    this.variacion = { pasos: [...pasos, [null, 0, pausa]], resta: pasos[0][2] };
   }
 
   mostrar(animacion, cuadro) {
@@ -189,6 +263,7 @@ export class Pacbel {
     const pies = this.pies;
     // El pie que pisa queda algo detrás del cuerpo
     const atras = { x: -Math.sign(this.velocidad.x), y: -Math.sign(this.velocidad.y) };
+    this.alPisar?.(pies.x, pies.y);
     const cuantas = this.cuadroCaminar === 0 ? 3 : 2;
     for (let i = 0; i < cuantas; i++) {
       let mota = this.motas.find((m) => !m.visible);
@@ -210,6 +285,19 @@ export class Pacbel {
       });
     }
   }
+}
+
+const TOTAL_FRENAR = M.duracionFrenar.reduce((a, b) => a + b, 0);
+
+// Cuadro con la cabeza vuelta hacia un punto (dx, dy desde los pies), o null si ya lo mira
+function nombreMirada(direccion, dx, dy) {
+  if (direccion === 'abajo' || direccion === 'arriba') {
+    const delante = direccion === 'abajo' ? dy > 0 : dy < 0;
+    if (delante && Math.abs(dx) < Math.abs(dy) * 0.6) return null;
+    return `mirar_${direccion}_${dx > 0 ? 'derecha' : 'izquierda'}`;
+  }
+  const detras = direccion === 'derecha' ? dx < -6 : dx > 6;
+  return detras ? `mirar_${direccion}_atras` : null;
 }
 
 // Nombre del cuadro intermedio al girar de una dirección a otra

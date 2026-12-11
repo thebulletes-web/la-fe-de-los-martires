@@ -35,9 +35,12 @@ const TEXTO_ANCHO_COMPLETO = { x: CAJA.x + 16, ancho: CAJA.ancho - 32 };
 const SANGRIA_OPCION = 10;           // espacio para la marca de la opción elegida
 
 // ---------- Colores ----------
-const COLOR_FONDO = 0x0a0910;
-const OPACIDAD_FONDO = 0.86;
-const COLOR_BORDE = 0x9a917f;
+// Fondo casi negro semitransparente, con un borde dorado fino de 1 píxel
+const COLOR_FONDO = 0x060608;
+const OPACIDAD_FONDO = 0.84;
+const COLOR_BORDE = 0xb8995a;
+const OPACIDAD_BORDE = 0.85;
+const COLOR_MARCO_RETRATO = 0x9a917f;
 const COLOR_TEXTO = 0xf0ebe0;
 const COLOR_NARRADOR = 0xd2cab8;
 const COLOR_OPCION = 0x8f897e;
@@ -113,19 +116,22 @@ export class Dialogo extends Phaser.Scene {
   crearCaja() {
     this.caja = this.add.container(0, 0);
 
-    // Fondo oscuro semitransparente con un borde fino (rectángulos de 1 píxel, sin suavizado)
+    // Fondo casi negro semitransparente con un borde dorado fino (rectángulos de
+    // 1 píxel, sin suavizado). Esquinas sobrias: el píxel de cada esquina queda
+    // vacío, lo que las redondea apenas.
+    const { x: cx, y: cy, ancho: w, alto: h } = CAJA;
     const fondo = this.add.graphics();
     fondo.fillStyle(COLOR_FONDO, OPACIDAD_FONDO);
-    fondo.fillRect(CAJA.x, CAJA.y, CAJA.ancho, CAJA.alto);
-    fondo.fillStyle(COLOR_BORDE, 0.9);
-    fondo.fillRect(CAJA.x, CAJA.y, CAJA.ancho, 1);
-    fondo.fillRect(CAJA.x, CAJA.y + CAJA.alto - 1, CAJA.ancho, 1);
-    fondo.fillRect(CAJA.x, CAJA.y, 1, CAJA.alto);
-    fondo.fillRect(CAJA.x + CAJA.ancho - 1, CAJA.y, 1, CAJA.alto);
+    fondo.fillRect(cx + 1, cy + 1, w - 2, h - 2);
+    fondo.fillStyle(COLOR_BORDE, OPACIDAD_BORDE);
+    fondo.fillRect(cx + 1, cy, w - 2, 1);
+    fondo.fillRect(cx + 1, cy + h - 1, w - 2, 1);
+    fondo.fillRect(cx, cy + 1, 1, h - 2);
+    fondo.fillRect(cx + w - 1, cy + 1, 1, h - 2);
 
     this.retrato = this.add.image(CAJA.x + RELLENO, CAJA.y + RELLENO, '__DEFAULT').setOrigin(0, 0).setVisible(false);
     this.marcoRetrato = this.add.graphics().setVisible(false);
-    this.marcoRetrato.fillStyle(COLOR_BORDE, 0.6);
+    this.marcoRetrato.fillStyle(COLOR_MARCO_RETRATO, 0.6);
     const { x, y } = this.retrato;
     this.marcoRetrato.fillRect(x - 1, y - 1, TAMANO_RETRATO + 2, 1);
     this.marcoRetrato.fillRect(x - 1, y + TAMANO_RETRATO, TAMANO_RETRATO + 2, 1);

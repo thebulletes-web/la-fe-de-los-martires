@@ -5,6 +5,12 @@
 // decorados, el Pacbel, el Tigre) ordenado por su base: lo que toca el suelo
 // más abajo en pantalla se dibuja delante. Así la copa de un árbol tapa al
 // Pacbel cuando pasa por detrás, y esa copa se vuelve semitransparente.
+//
+// Dos cámaras siguen al Pacbel a la vez:
+// - la del mundo, con el filtro de color de la noche (src/ambiente.js);
+// - la de encima, sin filtro: luces (claros de luna, fuego del Tigre, halos),
+//   luciérnagas, niebla y textos. Así las luces conservan su color y los textos
+//   se leen siempre igual. La caja de diálogo es otra escena y tampoco lleva filtro.
 
 import { MAPA_BOSQUE } from '../../data/bosque.js';
 import { BALDOSA } from '../medidas.js';
@@ -13,6 +19,13 @@ import { repartirBosque } from '../vegetacion.js';
 import { Pacbel, VECTOR_DIRECCION } from '../pacbel.js';
 import { TextoPixel } from '../fuente.js';
 import { conversacionTerminada, marcarConversacion } from '../estado.js';
+import { AMBIENTE } from '../../data/ambiente.js';
+import { MOVIMIENTO } from '../../data/movimiento.js';
+import { Ambiente } from '../ambiente.js';
+import { Luces, partirArbol, mecerCopas } from '../luces.js';
+import { Particulas } from '../particulas.js';
+import { Tigre } from '../tigre.js';
+import { Sonido } from '../sonido.js';
 
 // Tiempo caminando (en milisegundos) antes de ocultar la ayuda de controles
 const TIEMPO_PARA_OCULTAR_AYUDA = 3000;
@@ -27,17 +40,8 @@ const DISTANCIA_PARA_HABLAR = 30;
 const ALFA_COPA = 0.45;
 const RAPIDEZ_ALFA = 10;
 
-// El Tigre: ritmo del fuego, pausas entre movimientos de cola y entre parpadeos (ms)
-const CUADROS_POR_SEGUNDO_FUEGO = 8;
-const PAUSAS_COLA = [3800, 6200, 4600];
-const PAUSAS_PARPADEO_TIGRE = [2900, 4300, 3600];
-const DURACION_PARPADEO_TIGRE = 140;
-// Dónde va la cola respecto a la esquina del Tigre sentado (32×32)
-const POSICION_COLA = { x: 23, y: 14 };
-
 // Capas de dibujo
 const PROFUNDIDAD_SUELO_DECORADO = 0.5;   // raíces: sobre el suelo, bajo todo lo demás
-const PROFUNDIDAD_RESPLANDOR = 5000;
 const PROFUNDIDAD_INTERFAZ = 10000;
 
 export class Bosque extends Phaser.Scene {
@@ -46,7 +50,9 @@ export class Bosque extends Phaser.Scene {
   }
 
   create() {
+    this.prepararCamaras();
     const bosque = repartirBosque(MAPA_BOSQUE);
+    this.bosque = bosque;
     const anchoPx = bosque.ancho * BALDOSA;
     const altoPx = bosque.alto * BALDOSA;
 
@@ -56,20 +62,55 @@ export class Bosque extends Phaser.Scene {
     this.colocarCosas(bosque.cosas);
     if (bosque.tigre) this.crearTigre(bosque.tigre);
 
+    // La noche: luces, movimiento del mundo y partículas
+    const encima = (objeto) => this.ponerEncima(objeto);
+    this.luces = new Luces(this, bosque, bosque.cosas, encima);
+    this.particulas = new Particulas(this, bosque, this.luces.claros, this.copas, encima);
+
+    // Sonido: empieza con la primera tecla
+    this.sonido = new Sonido(this, 'bosque');
+    this.pacbel.alPisar = (x, y) => this.sonido.paso(bosque.tipoSuelo(Math.floor(x / BALDOSA), Math.floor(y / BALDOSA)));
+
     // El agua y el bosque espeso bloquean como baldosas; los troncos y decorados, con su caja
     this.physics.add.collider(this.pacbel.figura, choques);
     this.physics.add.collider(this.pacbel.figura, this.obstaculos);
     this.physics.world.setBounds(0, 0, anchoPx, altoPx);
 
-    // La cámara sigue al Pacbel con suavidad y nunca sale del mapa
-    const camara = this.cameras.main;
-    camara.setBounds(0, 0, anchoPx, altoPx);
-    camara.startFollow(this.pacbel.figura, true, SUAVIDAD_CAMARA, SUAVIDAD_CAMARA, 0, 12);
-    camara.centerOn(this.pacbel.figura.x, this.pacbel.figura.y - 12);
+    // Las dos cámaras siguen al Pacbel con suavidad, igual, y nunca salen del mapa
+    for (const camara of [this.cameras.main, this.camaraEncima]) {
+      camara.setBounds(0, 0, anchoPx, altoPx);
+      camara.startFollow(this.pacbel.figura, true, SUAVIDAD_CAMARA, SUAVIDAD_CAMARA, 0, 12);
+      camara.centerOn(this.pacbel.figura.x, this.pacbel.figura.y - 12);
+    }
+    // El tono de la noche, sobre la cámara del mundo
+    this.ambiente = new Ambiente(this, this.cameras.main, AMBIENTE.noche);
 
     this.crearControles();
     this.crearTextos();
     this.enConversacion = false;
+  }
+
+  // Cámara de encima (sin filtro). Todo lo que se crea va al mundo, salvo lo que se
+  // pase a esta cámara con ponerEncima().
+  prepararCamaras() {
+    const { width, height } = this.scale;
+    this.camaraEncima = this.cameras.add(0, 0, width, height);
+    this.events.on('addedtoscene', (objeto) => {
+      if (!objeto.encima) objeto.cameraFilter |= this.camaraEncima.id;
+    });
+  }
+
+  ponerEncima(objeto) {
+    objeto.encima = true;
+    objeto.cameraFilter = this.cameras.main.id;
+    for (const hijo of objeto.list ?? []) this.ponerEncima(hijo);
+    return objeto;
+  }
+
+  // Cambia poco a poco el tono de la noche (brillo, saturación, tinte; ver
+  // data/ambiente.js) en "duracion" milisegundos. Para el Silencio; aún no se usa.
+  cambiarAmbiente(valores, duracion) {
+    this.ambiente.cambiar(valores, duracion);
   }
 
   // Suelo visible (hierba, sendero, lago) y una capa invisible con lo que bloquea
@@ -92,6 +133,7 @@ export class Bosque extends Phaser.Scene {
   colocarCosas(cosas) {
     this.obstaculos = this.physics.add.staticGroup();
     this.copas = [];
+    this.arboles = [];
     for (const c of cosas) {
       const imagen = this.add.image(c.x, c.y, c.textura, c.cuadro)
         .setOrigin(c.origenX, c.origenY)
@@ -101,7 +143,12 @@ export class Bosque extends Phaser.Scene {
         const caja = this.add.zone(c.choque.x, c.choque.y, c.choque.ancho, c.choque.alto);
         this.obstaculos.add(caja);
       }
-      if (c.copa) this.copas.push({ imagen, base: c.y, ...c.copa, alfa: 1 });
+      if (c.copa) {
+        // La copa y el tronco por separado: la copa se mece
+        const arbol = partirArbol(this, c, imagen);
+        this.arboles.push(arbol);
+        this.copas.push({ imagenes: [arbol.copa, arbol.tronco], base: c.y, ...c.copa, alfa: 1 });
+      }
     }
     this.obstaculos.refresh();
   }
@@ -123,7 +170,7 @@ export class Bosque extends Phaser.Scene {
       if (copa.alfa === objetivo) continue;
       copa.alfa += (objetivo - copa.alfa) * paso;
       if (Math.abs(copa.alfa - objetivo) < 0.02) copa.alfa = objetivo;
-      copa.imagen.setAlpha(copa.alfa);
+      for (const imagen of copa.imagenes) imagen.setAlpha(copa.alfa);
     }
   }
 
@@ -132,59 +179,7 @@ export class Bosque extends Phaser.Scene {
   crearTigre(posicion) {
     // Sus patas quedan en el borde inferior de la casilla marcada con G
     const pies = posicion.y + BALDOSA / 2;
-
-    // Resplandor cálido, visible desde lejos entre los árboles
-    this.resplandor = this.add.image(posicion.x, posicion.y - 6, 'resplandor_tigre')
-      .setBlendMode(Phaser.BlendModes.ADD)
-      .setDepth(PROFUNDIDAD_RESPLANDOR);
-    this.tweens.add({
-      targets: this.resplandor,
-      alpha: { from: 1, to: 0.75 },
-      scale: { from: 1, to: 0.94 },
-      duration: 700,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut',
-    });
-
-    if (!this.anims.exists('tigre_fuego')) {
-      // La melena arde: cuatro cuadros
-      this.anims.create({
-        key: 'tigre_fuego',
-        frames: this.anims.generateFrameNumbers('tigre_sentado', { start: 0, end: 3 }),
-        frameRate: CUADROS_POR_SEGUNDO_FUEGO,
-        repeat: -1,
-      });
-      // Camina hacia el Este: cuatro cuadros
-      this.anims.create({
-        key: 'tigre_andar',
-        frames: this.anims.generateFrameNumbers('tigre_caminando', { start: 0, end: 3 }),
-        frameRate: 8,
-        repeat: -1,
-      });
-      // Movimiento de cola: alzada, sacudida, alzada y vuelta al reposo
-      this.anims.create({
-        key: 'tigre_coletazo',
-        frames: [1, 2, 1, 2, 1, 0].map((cuadro) => ({ key: 'tigre_cola', frame: cuadro })),
-        frameRate: 7,
-      });
-    }
-
-    this.tigre = this.add.sprite(posicion.x, pies, 'tigre_sentado', 0)
-      .setOrigin(0.5, 1)
-      .setDepth(pies)
-      .play('tigre_fuego');
-    const esquinaX = posicion.x - 16;
-    const esquinaY = pies - 32;
-    this.colaTigre = this.add.sprite(esquinaX + POSICION_COLA.x, esquinaY + POSICION_COLA.y, 'tigre_cola', 0)
-      .setOrigin(0, 0)
-      .setDepth(pies - 0.1);
-    this.parpadoTigre = this.add.image(esquinaX, esquinaY, 'tigre_parpado')
-      .setOrigin(0, 0)
-      .setDepth(pies + 0.1)
-      .setVisible(false);
-    this.programarCola(0);
-    this.programarParpadeoTigre(0);
+    this.tigre = new Tigre(this, posicion.x, pies, (objeto) => this.ponerEncima(objeto));
 
     // Bloquea el paso como un árbol: un cuerpo fijo en la parte baja de la figura
     this.cuerpoTigre = this.add.zone(posicion.x, pies - 6, 24, 12);
@@ -192,35 +187,15 @@ export class Bosque extends Phaser.Scene {
     this.colisionTigre = this.physics.add.collider(this.pacbel.figura, this.cuerpoTigre);
 
     // Pista mínima para hablar, solo la primera vez
-    this.pistaHablar = new TextoPixel(this, posicion.x, pies - 38, 'E', { color: 0xf3e6c8, origenX: 0.5, origenY: 1 })
+    this.pistaHablar = this.ponerEncima(new TextoPixel(this, posicion.x, pies - 38, 'E', { color: 0xf3e6c8, origenX: 0.5, origenY: 1 })
       .setDepth(PROFUNDIDAD_INTERFAZ)
       .setAlpha(0)
-      .setVisible(false);
-    this.tigrePartiendo = false;
-  }
-
-  // De vez en cuando, la cola se mueve
-  programarCola(numero) {
-    this.temporizadorCola = this.time.delayedCall(PAUSAS_COLA[numero % PAUSAS_COLA.length], () => {
-      if (!this.colaTigre?.visible) return;
-      this.colaTigre.play('tigre_coletazo');
-      this.programarCola(numero + 1);
-    });
-  }
-
-  // Parpadea cada pocos segundos
-  programarParpadeoTigre(numero) {
-    this.temporizadorParpadeo = this.time.delayedCall(PAUSAS_PARPADEO_TIGRE[numero % PAUSAS_PARPADEO_TIGRE.length], () => {
-      if (!this.parpadoTigre || this.tigrePartiendo) return;
-      this.parpadoTigre.setVisible(true);
-      this.time.delayedCall(DURACION_PARPADEO_TIGRE, () => this.parpadoTigre?.setVisible(false));
-      this.programarParpadeoTigre(numero + 1);
-    });
+      .setVisible(false));
   }
 
   // ¿Está el Pacbel cerca del Tigre y mirándolo?
   puedeHablarConTigre() {
-    if (!this.tigre || this.tigrePartiendo || conversacionTerminada('tigre')) return false;
+    if (!this.tigre || this.tigre.partiendo || conversacionTerminada('tigre')) return false;
     const pies = this.pacbel.pies;
     const dx = this.cuerpoTigre.x - pies.x;
     const dy = this.cuerpoTigre.y - pies.y;
@@ -249,43 +224,10 @@ export class Bosque extends Phaser.Scene {
 
   // El Tigre se levanta, camina hacia el Este y se desvanece entre los árboles
   despedirTigre() {
-    this.tigrePartiendo = true;
     // Su claro queda libre
     this.physics.world.removeCollider(this.colisionTigre);
     this.cuerpoTigre.destroy();
-    this.time.delayedCall(700, () => {
-      // Primero se detiene el parpadeo del resplandor (si no, cancelaría el desplazamiento)
-      this.tweens.killTweensOf(this.resplandor);
-      // De pie: la cola y los párpados sueltos ya no hacen falta
-      this.colaTigre.destroy();
-      this.colaTigre = null;
-      this.parpadoTigre.destroy();
-      this.parpadoTigre = null;
-      this.tigre.play('tigre_andar');
-      this.tweens.add({
-        targets: [this.tigre, this.resplandor],
-        x: '+=64',
-        duration: 3200,
-      });
-      this.tweens.add({
-        targets: this.tigre,
-        alpha: 0,
-        delay: 1400,
-        duration: 1800,
-      });
-      this.tweens.add({
-        targets: this.resplandor,
-        alpha: 0,
-        delay: 1000,
-        duration: 2200,
-        onComplete: () => {
-          this.tigre.destroy();
-          this.resplandor.destroy();
-          this.tigre = null;
-          this.resplandor = null;
-        },
-      });
-    });
+    this.tigre.partir();
   }
 
   // La pista "E" aparece y desaparece con suavidad
@@ -348,10 +290,10 @@ export class Bosque extends Phaser.Scene {
   // Texto fijo en pantalla con una sombra oscura de 1 píxel debajo, para que se lea
   // sobre cualquier fondo (también sobre las copas claras). Devuelve [sombra, texto].
   textoInterfaz(x, y, texto, color, origenX, origenY, alfa) {
-    return [[0, 1, 0x141b1b], [0, 0, color]].map(([dx, dy, tono]) => new TextoPixel(this, x + dx, y + dy, texto, { color: tono, origenX, origenY })
+    return [[0, 1, 0x141b1b], [0, 0, color]].map(([dx, dy, tono]) => this.ponerEncima(new TextoPixel(this, x + dx, y + dy, texto, { color: tono, origenX, origenY })
       .setScrollFactor(0, 0, true)
       .setAlpha(alfa)
-      .setDepth(PROFUNDIDAD_INTERFAZ));
+      .setDepth(PROFUNDIDAD_INTERFAZ)));
   }
 
   update(tiempo, delta) {
@@ -376,6 +318,32 @@ export class Bosque extends Phaser.Scene {
       }
     }
     this.aclararCopas(dt);
+    this.animarNoche(tiempo, dt);
+  }
+
+  // Tigre, luces, copas, partículas y sonido
+  animarNoche(tiempo, dt) {
+    const vista = this.cameras.main.worldView;
+    const pies = this.pacbel.pies;
+    const tigre = this.tigre && !this.tigre.terminado ? this.tigre : null;
+
+    if (tigre) tigre.actualizar(dt, pies);
+    // Quieto cerca del Tigre, el Pacbel vuelve la cabeza hacia él
+    const cercaTigre = tigre && !tigre.partiendo && Math.hypot(tigre.x - pies.x, tigre.pies - pies.y) < MOVIMIENTO.distanciaMirarTigre;
+    this.pacbel.mirarA = cercaTigre ? { x: tigre.x, y: tigre.pies - 6 } : null;
+
+    this.luces.actualizar(dt, vista);
+    mecerCopas(this.arboles, tiempo, vista);
+    this.particulas.actualizar(tiempo, dt, vista);
+
+    // El fuego suena más fuerte cuanto más cerca está el Pacbel
+    let nivelFuego = 0;
+    if (tigre) {
+      const cercania = Math.max(0, 1 - Math.hypot(tigre.x - pies.x, tigre.pies - pies.y) / AMBIENTE.sonido.distanciaFuego);
+      nivelFuego = cercania ** 1.6 * tigre.intensidad;
+    }
+    this.sonido.fuego(nivelFuego);
+    this.sonido.actualizar(dt);
   }
 
   moverPacbel(dt) {

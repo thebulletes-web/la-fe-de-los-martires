@@ -6,6 +6,10 @@
 // - Convierte en texturas los dibujos hechos con matrices de letras
 //   (data/sprites/): el Pacbel, el Tigre, los árboles medianos y grandes, las raíces
 //   y la flor del cielo.
+// - Carga la música y los sonidos (src/sonido.js).
+// - Carga los efectos de pixelfx (assets/efectos/): cada uno es una hoja PNG con
+//   su JSON, del que salen los cuadros, su duración y si se repite.
+// - Dibuja las texturas de la noche (luces, sombras, niebla…).
 
 import { crearTextura } from '../dibujo.js';
 import { crearFuentePixel } from '../fuente.js';
@@ -20,6 +24,11 @@ import { TIGRE } from '../../data/sprites/tigre.js';
 import { ARBOLES } from '../../data/sprites/arboles.js';
 import { FLOR_DEL_CIELO } from '../../data/sprites/flores.js';
 import { ARBOLES_PEQUENOS, DECORADOS, MATAS } from '../../data/decorados.js';
+import { cargarSonidos } from '../sonido.js';
+import { crearTexturasNoche } from '../texturasNoche.js';
+
+// Efectos de pixelfx que usa el juego (assets/efectos/<nombre>.png y .json)
+const EFECTOS = ['brasas', 'destello', 'luciernaga'];
 
 const CARPETA_PAQUETE = 'assets/ninja-adventure/tilesets';
 
@@ -34,6 +43,8 @@ export class Arranque extends Phaser.Scene {
     this.load.image('ninja_naturaleza', `${CARPETA_PAQUETE}/TilesetNature.png`);
     this.load.image('ninja_suelo', `${CARPETA_PAQUETE}/TilesetFloor.png`);
     this.load.image('ninja_agua', `${CARPETA_PAQUETE}/TilesetWater.png`);
+    cargarSonidos(this);
+    for (const efecto of EFECTOS) this.load.aseprite(efecto, `assets/efectos/${efecto}.png`, `assets/efectos/${efecto}.json`);
   }
 
   create() {
@@ -47,6 +58,8 @@ export class Arranque extends Phaser.Scene {
     this.crearDecorados();
     this.crearFlorDelCielo();
     this.crearSombraYPolvo();
+    crearTexturasNoche(this);
+    this.crearEfectos();
     for (const personaje of Object.values(PERSONAJES)) asegurarRetrato(this, personaje);
 
     this.scene.start('Bosque');
@@ -141,6 +154,22 @@ export class Arranque extends Phaser.Scene {
       ctx.putImageData(datos, 0, 0);
     }
     lienzo.refresh();
+  }
+
+  // ---------- Efectos de pixelfx ----------
+  // Cada JSON trae sus cuadros y la duración de cada uno; si el efecto se repite
+  // (meta.pixelfx.loop), la animación también.
+
+  crearEfectos() {
+    for (const efecto of EFECTOS) {
+      const datos = this.cache.json.get(efecto);
+      if (!datos || this.anims.exists(efecto)) continue;
+      this.anims.create({
+        key: efecto,
+        frames: datos.frames.map((cuadro) => ({ key: efecto, frame: cuadro.filename, duration: cuadro.duration })),
+        repeat: datos.meta.pixelfx?.loop ? -1 : 0,
+      });
+    }
   }
 
   // ---------- La flor del cielo (matriz de data/sprites/flores.js) ----------

@@ -9,7 +9,7 @@ import { Bosque } from './scenes/Bosque.js';
 import { Dialogo } from './scenes/Dialogo.js';
 
 // Versión del juego que se muestra en pantalla
-export const VERSION = 'v0.3';
+export const VERSION = 'v0.3.1';
 
 // Ampliación entera más grande que cabe en la ventana (×1, ×2, ×3…).
 // Nunca se amplía por un número con decimales: los píxeles quedarían desiguales.

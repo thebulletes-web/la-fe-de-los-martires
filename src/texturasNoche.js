@@ -1,9 +1,9 @@
-// Texturas de la noche, dibujadas con código: manchas de luz, sombras suaves,
-// halos, el brillo del agua, hojas, motas y la niebla de los bordes.
+// Texturas de la noche, dibujadas con código: manchas de luz, rayos de luna,
+// halos, el brillo del agua, hojas, motas y la niebla (bordes y lago).
 // Las luces son blancas y se tiñen al usarlas (luna fría, fuego cálido…).
 
 import { crearTextura } from './dibujo.js';
-import { ANCHO, ALTO } from './medidas.js';
+import { ANCHO, ALTO } from '../data/pantalla.js';
 
 // Curva suave de 1 (centro) a 0 (borde)
 const suave = (d) => {
@@ -32,10 +32,40 @@ function mancha(escena, clave, tamano, color, fuerza = 1, curva = suave) {
 }
 
 export function crearTexturasNoche(escena) {
-  // Luz blanca redonda (claros de luna, luz del fuego en el suelo)
+  // Luz blanca redonda (donde el rayo de luna toca el suelo)
   mancha(escena, 'luz_suave', 128, [255, 255, 255]);
-  // Sombra redonda (se estira en óvalo bajo cada copa)
-  mancha(escena, 'sombra_suave', 64, [6, 10, 14], 1, (d) => suave(d) ** 0.8);
+
+  // Rayo de luna: una columna de luz algo inclinada, de bordes suaves, que se
+  // desvanece arriba y se aviva abajo. Se estira al ancho y alto de cada rayo.
+  crearTextura(escena, 'rayo_luna', 48, 128, (ctx) => {
+    const datos = ctx.createImageData(48, 128);
+    for (let y = 0; y < 128; y++) {
+      const centro = 24 + (y - 64) * 0.08;
+      const alto = (y / 127) ** 0.7 * 0.85 + 0.15;
+      for (let x = 0; x < 48; x++) {
+        const a = suave(Math.abs(x + 0.5 - centro) / 20) * alto;
+        const i = (y * 48 + x) * 4;
+        datos.data[i] = datos.data[i + 1] = datos.data[i + 2] = 255;
+        datos.data[i + 3] = Math.round(a * 255);
+      }
+    }
+    ctx.putImageData(datos, 0, 0);
+  });
+
+  // Niebla baja sobre el agua: una franja suave, más densa abajo
+  crearTextura(escena, 'niebla_baja', 64, 16, (ctx) => {
+    const datos = ctx.createImageData(64, 16);
+    for (let y = 0; y < 16; y++) {
+      for (let x = 0; x < 64; x++) {
+        const lados = suave(Math.abs(x + 0.5 - 32) / 32);
+        const a = lados * Math.sin((y / 15) * Math.PI * 0.5 + 0.2) * (0.7 + 0.3 * Math.sin(x * 0.4));
+        const i = (y * 64 + x) * 4;
+        datos.data[i] = 170; datos.data[i + 1] = 188; datos.data[i + 2] = 205;
+        datos.data[i + 3] = Math.round(Math.max(0, a) * 255);
+      }
+    }
+    ctx.putImageData(datos, 0, 0);
+  });
   // Halo pequeño de una flor del cielo
   mancha(escena, 'halo_flor', 14, [255, 255, 255], 1, (d) => suave(d) ** 1.6);
 
@@ -50,8 +80,8 @@ export function crearTexturasNoche(escena) {
   // Hojas que caen: dos formas de 3×2 en verdes de copa
   crearTextura(escena, 'hoja', 6, 2, (ctx) => {
     const p = (c, x, y) => { ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); };
-    p('#4f7a3a', 0, 0); p('#3b5f2e', 1, 0); p('#3b5f2e', 1, 1); p('#6d9846', 2, 1);
-    p('#6d9846', 3, 1); p('#4f7a3a', 4, 1); p('#3b5f2e', 4, 0); p('#2f4b27', 5, 0);
+    p('#2f5047', 0, 0); p('#223b37', 1, 0); p('#223b37', 1, 1); p('#3f6656', 2, 1);
+    p('#3f6656', 3, 1); p('#2f5047', 4, 1); p('#223b37', 4, 0); p('#19292f', 5, 0);
   });
   const hoja = escena.textures.get('hoja');
   if (!hoja.has('a')) {

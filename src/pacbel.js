@@ -1,311 +1,399 @@
-// El Pacbel en el mundo: cómo se mueve y cómo se anima.
+// El Pacbel visto de lado: cómo se mueve y cómo se anima.
 //
-// - Acelera y frena en una décima de segundo, más o menos (data/movimiento.js).
-//   En diagonal va a la misma velocidad que en línea recta.
-// - El cuadro de caminar avanza con la distancia recorrida, no con el reloj:
-//   así los pies nunca resbalan.
-// - Al echar a andar se ve un cuadro de impulso; al girar, un cuadro intermedio; al
-//   detenerse, el manto, la capucha y la barba se asientan en cuatro cuadros (frenar).
-// - Quieto, respira y parpadea; cada pocos segundos mira a los lados o se acomoda la
-//   capucha. Si el Tigre está cerca, vuelve la cabeza hacia él.
-// - Cada vez que un pie toca el suelo salen unas motas de polvo que se desvanecen
-//   y se avisa a la escena (alPisar), que hace sonar el paso.
+// Movimiento (valores en data/movimiento.js):
+// - Acelera y frena en poco más de una décima de segundo, con peso. Shift corre.
+// - Salto de altura variable: si se suelta la tecla mientras sube, la subida se corta.
+//   Aún puede saltar un instante después de salir de un borde, y un salto pulsado un
+//   poco antes de tocar el suelo también vale.
+// - Impulso horizontal corto (X o K), también en el aire una vez por salto, con una
+//   pausa breve antes de repetirlo y una estela de siluetas plateadas.
+// - Sube solo los escalones bajos y las pendientes suaves; la figura sube el
+//   escalón con suavidad.
 //
-// Las texturas son las tiras "arastor_<animación>" creadas en Arranque.
+// La física avanza a pasos fijos de 1/120 s, pase lo que pase con los fotogramas, y la
+// figura se dibuja entre el paso anterior y el último: igual de fluido a 60, 120 o
+// 144 Hz. El cuerpo se mueve de píxel en píxel contra el escenario, sin atravesar nada.
+//
+// Animación (hoja assets/sprites/pacbel.png, hecha con arte/pxl/pacbel.px.js):
+// - Caminar y correr avanzan con la distancia recorrida, no con el reloj: los pies
+//   no patinan, ni al acelerar ni al frenar.
+// - Girar (3 cuadros, de frente en medio) y frenar (4 cuadros en que el manto sigue y se
+//   asienta). Quieto respira y, cada pocos segundos, mira atrás o se acomoda la capucha.
+// - Salto: se agacha, sube, punto alto, cae y se encoge un instante al aterrizar.
+//
+// Avisa a la escena con alPisar(material, x, y), alAterrizar(material, x, y, fuerte)
+// y alPolvo(tipo, x, y, dir) para los sonidos y el polvo.
 
 import { MOVIMIENTO } from '../data/movimiento.js';
+import { PROFUNDIDAD } from './escenario.js';
 
 const M = MOVIMIENTO;
+const PASO = 1000 / 120;                     // ms por paso de física
 
-// Hacia dónde apunta cada dirección
-export const VECTOR_DIRECCION = {
-  abajo: { x: 0, y: 1 },
-  arriba: { x: 0, y: -1 },
-  izquierda: { x: -1, y: 0 },
-  derecha: { x: 1, y: 0 },
-};
+// Caja del cuerpo, desde los pies (x en el centro, y = fila justo debajo de los pies)
+const CAJA = { izq: -4, der: 3, alto: 26 };
+const PUNTOS_X = [CAJA.izq, 0, CAJA.der];
+const PUNTOS_Y = [1, 8, 16, CAJA.alto - 1];
+const PIES_X = [-3, 0, 2];
 
-const CUADROS_CAMINAR = 6;
-
-// Velocidad por debajo de la cual se considera que no avanza (px/s)
-const CASI_QUIETO = 4;
-
-// Tiempo sin moverse (ms) para darlo por detenido, por ejemplo al chocar con algo
-const TIEMPO_PARA_QUIETO = 60;
-
-// Caja de choque: solo los pies (en píxeles dentro del cuadro de 16×32)
-const CAJA = { ancho: 10, alto: 6, x: 3, y: 26 };
+// Cuadro de la hoja: 34×38; los pies acaban en la fila 37 y el cuerpo es la columna 16
+const CUADRO_ANCHO = 34;
+const ORIGEN_Y = 37 / 38;
 
 export class Pacbel {
-  constructor(escena, x, piesY) {
+  constructor(escena, escenario, x, y) {
     this.escena = escena;
+    this.escenario = escenario;
+    this.x = Math.round(x);
+    this.y = Math.round(y);
+    this.antes = { x: this.x, y: this.y };
+    this.vx = 0;
+    this.vy = 0;
+    this.restoX = 0;
+    this.restoY = 0;
+    this.acumulado = 0;
+    this.dir = 1;                // hacia dónde quiere ir (1 Este, -1 Oeste)
+    this.mira = 1;               // hacia dónde mira la figura
+    this.enSuelo = true;
+    this.margenBorde = 0;
+    this.margenSalto = 0;
+    this.saltando = false;
+    this.impulso = 0;            // ms que quedan de impulso
+    this.pausaImpulso = 0;
+    this.impulsoUsado = false;
+    this.hastaSilueta = 0;
+    this.escalon = 0;            // píxeles que la figura va por detrás del cuerpo al subir un escalón
+    this.distancia = 0;
+    this.caidaMaxima = 0;
 
-    this.sombra = escena.add.image(x, piesY, 'sombra').setOrigin(0.5, 0.6).setDepth(1);
-    this.figura = escena.physics.add.sprite(x, piesY, 'arastor_reposo_abajo', 0).setOrigin(0.5, 1);
-    this.figura.setCollideWorldBounds(true);
-    this.figura.body.setSize(CAJA.ancho, CAJA.alto);
-    this.figura.body.setOffset(CAJA.x, CAJA.y);
-
-    this.direccion = 'abajo';
-    this.velocidad = { x: 0, y: 0 };
-    this.distancia = 0;           // distancia recorrida desde que empezó a caminar
-    this.cuadroCaminar = 0;
-    this.estado = 'reposo';       // reposo · caminar · frenar
-    this.tiempoEstado = 0;        // tiempo en el estado actual (ms)
-    this.giro = null;             // { nombre, resta } mientras se ve el cuadro de giro
-    this.parpadeoNumero = 0;
-    this.hastaParpadeo = M.pausasParpadeo[0];
-    this.posicionAnterior = { x: this.figura.body.x, y: this.figura.body.y };
-    this.tiempoSinAvanzar = TIEMPO_PARA_QUIETO;
-
-    this.impulso = 0;             // tiempo que queda del cuadro de impulso
+    // Animación
+    this.agachado = 0;           // ms del cuadro en que se agacha al saltar
+    this.aterrizaje = -1;        // ms desde que aterrizó (-1 = no)
+    this.giro = -1;              // ms desde que empezó a girar
+    this.frenar = -1;            // ms desde que empezó a frenar
+    this.tiempoQuieto = 0;
+    this.variacion = null;       // { nombre, t }
     this.hastaVariacion = M.esperaVariaciones;
-    this.variacion = null;        // { pasos: [[animación, cuadro, duración]…], resta }
     this.numeroVariacion = 0;
-    // Punto al que vuelve la cabeza estando quieto (el Tigre, si está cerca), o null
-    this.mirarA = null;
-    // Se llama en cada pisada con la posición de los pies: alPisar(x, y)
-    this.alPisar = null;
+    this.cuadroAnterior = null;
+    this.ejeAnterior = 0;
 
-    // Motas de polvo reutilizables
-    this.motas = [];
+    this.alPisar = null;
+    this.alAterrizar = null;
+    this.alPolvo = null;
+
+    this.figura = escena.add.sprite(this.x, this.y, 'pacbel', 'pacbel_reposo_0')
+      .setOrigin(16 / CUADRO_ANCHO, ORIGEN_Y)
+      .setDepth(PROFUNDIDAD.pacbel);
   }
 
   get pies() {
-    return { x: this.figura.body.center.x, y: this.figura.body.bottom };
+    return { x: this.x, y: this.y };
   }
 
-  detener() {
-    this.velocidad.x = 0;
-    this.velocidad.y = 0;
-    this.figura.setVelocity(0, 0);
+  // ---------- Choques ----------
+
+  choca(x, y) {
+    for (const dx of PUNTOS_X) for (const dy of PUNTOS_Y) if (this.escenario.solido(x + dx, y - dy)) return true;
+    return false;
   }
 
-  // dx, dy: dirección pedida (-1, 0 o 1). dt en milisegundos.
-  actualizar(dx, dy, dt) {
-    // ---- Velocidad: se acerca a la pedida, sin pasar nunca de la máxima ----
-    const quiere = dx !== 0 || dy !== 0;
-    const largo = Math.hypot(dx, dy) || 1;
-    const objetivo = { x: (dx / largo) * M.velocidad, y: (dy / largo) * M.velocidad };
-    const paso = M.velocidad * (dt / (quiere ? M.aceleracion : M.frenado));
-    const difX = objetivo.x - this.velocidad.x;
-    const difY = objetivo.y - this.velocidad.y;
-    const dif = Math.hypot(difX, difY);
-    if (dif <= paso) {
-      this.velocidad.x = objetivo.x;
-      this.velocidad.y = objetivo.y;
-    } else {
-      this.velocidad.x += (difX / dif) * paso;
-      this.velocidad.y += (difY / dif) * paso;
+  sobreSuelo(x = this.x, y = this.y) {
+    return PIES_X.some((dx) => this.escenario.solido(x + dx, y, true));
+  }
+
+  // ---------- Movimiento ----------
+
+  // dt en milisegundos; c = estado de los controles (src/controles.js)
+  actualizar(dt, c, recien) {
+    if (recien.saltar) this.margenSalto = M.margenSalto;
+    let pedirImpulso = recien.impulso;
+    this.acumulado += dt;
+    while (this.acumulado >= PASO) {
+      this.paso(PASO, c, pedirImpulso);
+      pedirImpulso = false;
+      this.acumulado -= PASO;
     }
-    this.figura.setVelocity(this.velocidad.x, this.velocidad.y);
+    this.animar(dt, c);
+    this.dibujar();
+  }
 
-    // ---- Distancia real recorrida en el último paso (tras los choques) ----
-    const cuerpo = this.figura.body;
-    const avance = Math.hypot(cuerpo.x - this.posicionAnterior.x, cuerpo.y - this.posicionAnterior.y);
-    this.posicionAnterior.x = cuerpo.x;
-    this.posicionAnterior.y = cuerpo.y;
-    // La física avanza 60 veces por segundo; en pantallas más rápidas hay fotogramas
-    // sin movimiento. Solo se considera quieto tras un rato sin avanzar.
-    if (avance > 0.01) this.tiempoSinAvanzar = 0;
-    else this.tiempoSinAvanzar += dt;
+  paso(ms, c, pedirImpulso) {
+    const s = ms / 1000;
+    this.antes.x = this.x;
+    this.antes.y = this.y;
+    this.margenSalto -= ms;
+    this.margenBorde -= ms;
+    this.pausaImpulso -= ms;
+    const agua = this.escenario.enAgua(this.x, this.y - 2);
+    if (c.eje !== 0) this.dir = c.eje;
 
-    // ---- Dirección a la que mira ----
-    if (quiere) this.mirarHacia(dx, dy);
-    if (this.giro) {
-      this.giro.resta -= dt;
-      if (this.giro.resta <= 0) this.giro = null;
+    // Impulso
+    if (pedirImpulso && this.pausaImpulso <= 0 && (this.enSuelo || !this.impulsoUsado)) {
+      this.impulso = M.duracionImpulso;
+      this.pausaImpulso = M.duracionImpulso + M.pausaImpulso;
+      if (!this.enSuelo) this.impulsoUsado = true;
+      this.vx = this.dir * M.velocidadImpulso;
+      this.vy = 0;
+      this.mira = this.dir;
+      this.giro = -1;
+      this.frenar = -1;
+      this.hastaSilueta = 0;
+      this.siluetasPuestas = 0;
     }
 
-    // ---- Estado ----
-    const avanzando = this.tiempoSinAvanzar < TIEMPO_PARA_QUIETO && Math.hypot(this.velocidad.x, this.velocidad.y) > CASI_QUIETO;
-    if (avanzando) {
-      if (this.estado !== 'caminar') {
-        // Desde quieto, primero el impulso
-        this.impulso = this.estado === 'reposo' ? M.duracionImpulso : 0;
-        this.estado = 'caminar';
-        this.distancia = 0;
-        this.cuadroCaminar = -1;
+    if (this.impulso > 0) {
+      this.impulso -= ms;
+      this.vy = 0;
+      this.hastaSilueta -= ms;
+      if (this.hastaSilueta <= 0 && this.siluetasPuestas < M.siluetas) {
+        this.ponerSilueta();
+        this.siluetasPuestas++;
+        this.hastaSilueta = M.duracionImpulso / M.siluetas;
       }
-      this.distancia += avance;
-    } else if (this.estado === 'caminar') {
-      // Se acaba de detener (o choca contra algo): el manto sigue un instante
-      this.cambiarEstado('frenar');
-    }
-    this.tiempoEstado += dt;
-    if (this.estado === 'frenar' && this.tiempoEstado >= TOTAL_FRENAR) {
-      this.cambiarEstado('reposo');
+      if (this.impulso <= 0) this.vx *= 0.5;   // al terminar conserva algo de impulso
+    } else {
+      // Caminar o correr
+      const maxima = (c.correr ? M.velocidadCorrer : M.velocidadCaminar) * (agua ? M.enElAgua : 1);
+      const objetivo = c.eje * maxima;
+      const frenando = objetivo === 0 || Math.sign(objetivo) !== Math.sign(this.vx);
+      let ritmo = frenando ? M.velocidadCaminar / (M.tiempoFrenar / 1000) : maxima / (M.tiempoAcelerar / 1000);
+      if (!this.enSuelo) ritmo *= M.controlEnElAire;
+      const cambio = ritmo * s;
+      if (Math.abs(objetivo - this.vx) <= cambio) this.vx = objetivo;
+      else this.vx += Math.sign(objetivo - this.vx) * cambio;
+
+      // Saltar
+      if (this.margenSalto > 0 && (this.enSuelo || this.margenBorde > 0)) {
+        this.vy = -M.velocidadSalto;
+        this.enSuelo = false;
+        this.margenSalto = 0;
+        this.margenBorde = 0;
+        this.saltando = true;
+        this.agachado = M.cuadroImpulsoSalto;
+        this.aterrizaje = -1;
+        this.frenar = -1;
+        this.mira = this.dir;
+        this.giro = -1;
+      }
+      // Salto de altura variable
+      if (this.saltando && this.vy < 0 && !c.saltar) {
+        this.vy *= M.cortarSalto;
+        this.saltando = false;
+      }
+      // Gravedad
+      this.vy = Math.min(this.vy + (this.vy < 0 ? M.gravedad : M.gravedadCaida) * s, M.caidaMaxima);
     }
 
-    this.dibujar(dt);
+    const estabaEnSuelo = this.enSuelo;
+    const xAntes = this.x;
+    this.moverX(this.vx * s);
+    if (estabaEnSuelo) this.distancia += Math.abs(this.x - xAntes);
+    this.moverY(this.vy * s);
 
-    // La sombra acompaña los pies; lo que está más abajo en pantalla se dibuja delante
-    const pies = this.pies;
-    this.sombra.setPosition(Math.round(pies.x), Math.round(pies.y));
-    this.figura.setDepth(pies.y);
+    // ¿Pisa suelo?
+    this.enSuelo = this.vy >= 0 && this.sobreSuelo();
+    if (this.enSuelo) {
+      this.margenBorde = M.margenBorde;
+      this.impulsoUsado = false;
+      this.saltando = false;
+      if (!estabaEnSuelo) this.aterrizar();
+    } else {
+      this.caidaMaxima = Math.max(this.caidaMaxima, this.vy);
+    }
   }
 
-  cambiarEstado(estado) {
-    this.estado = estado;
-    this.tiempoEstado = 0;
-    if (estado === 'reposo') {
+  moverX(cantidad) {
+    this.restoX += cantidad;
+    let n = Math.round(this.restoX);
+    this.restoX -= n;
+    const paso = Math.sign(n);
+    while (n !== 0) {
+      if (!this.choca(this.x + paso, this.y)) {
+        this.x += paso;
+        // Bajando una pendiente o un escalón: sigue pegado al suelo
+        if (this.enSuelo && this.vy >= 0 && !this.sobreSuelo()) {
+          for (let k = 1; k <= M.subidaSola + 1; k++) {
+            if (this.sobreSuelo(this.x, this.y + k)) {
+              this.y += k;
+              if (k > 1) this.escalon -= k;
+              break;
+            }
+          }
+        }
+      } else {
+        // ¿Es un escalón bajo o una pendiente? Lo sube solo
+        let subio = false;
+        for (let k = 1; k <= M.subidaSola; k++) {
+          if (!this.choca(this.x + paso, this.y - k)) {
+            this.x += paso;
+            this.y -= k;
+            if (k > 1) this.escalon += k;
+            subio = true;
+            break;
+          }
+        }
+        if (!subio) {
+          this.vx = 0;
+          this.restoX = 0;
+          if (this.impulso > 0) this.impulso = Math.min(this.impulso, PASO);
+          break;
+        }
+      }
+      n -= paso;
+    }
+  }
+
+  moverY(cantidad) {
+    this.restoY += cantidad;
+    let n = Math.round(this.restoY);
+    this.restoY -= n;
+    const paso = Math.sign(n);
+    while (n !== 0) {
+      if (paso > 0) {
+        if (this.sobreSuelo()) { this.vy = 0; this.restoY = 0; break; }
+        this.y += 1;
+      } else {
+        if (this.choca(this.x, this.y - 1)) { this.vy = 0; this.restoY = 0; this.saltando = false; break; }
+        this.y -= 1;
+      }
+      n -= paso;
+    }
+  }
+
+  aterrizar() {
+    const fuerte = this.caidaMaxima > M.caidaConPolvo;
+    this.aterrizaje = 0;
+    this.giro = -1;
+    this.alAterrizar?.(this.escenario.material(this.x, this.y), this.x, this.y, fuerte);
+    if (fuerte) this.alPolvo?.('aterrizaje', this.x, this.y, this.mira);
+    this.caidaMaxima = 0;
+  }
+
+  ponerSilueta() {
+    const silueta = this.escena.add.image(this.figura.x, this.figura.y, 'pacbel', this.figura.frame.name)
+      .setOrigin(this.figura.originX, this.figura.originY)
+      .setFlipX(this.figura.flipX)
+      .setTint(0xc8d4e6).setTintMode(Phaser.TintModes.FILL)
+      .setAlpha(0.5)
+      .setDepth(PROFUNDIDAD.pacbel - 1);
+    this.escena.tweens.add({ targets: silueta, alpha: 0, duration: M.vidaSilueta, onComplete: () => silueta.destroy() });
+  }
+
+  // ---------- Animación ----------
+
+  animar(dt, c) {
+    const rapidez = Math.abs(this.vx);
+    const moviendo = c.eje !== 0;
+
+    // Disparadores en el suelo: girar y frenar
+    if (this.enSuelo && this.impulso <= 0) {
+      if (moviendo && c.eje !== this.mira && this.giro < 0) {
+        this.giro = 0;
+        this.giroHacia = c.eje;
+        this.frenar = -1;
+      }
+      if (!moviendo && this.ejeAnterior !== 0 && rapidez > M.velocidadParaFrenar && this.frenar < 0) {
+        this.frenar = 0;
+        this.alPolvo?.('polvo', this.x - this.mira * 2, this.y, -this.mira);
+      }
+    } else if (!this.enSuelo && this.impulso <= 0) {
+      if (moviendo) this.mira = c.eje;
+      this.giro = -1;
+    }
+    if (moviendo) this.frenar = -1;
+    this.ejeAnterior = c.eje;
+
+    let nombre;
+    let cuadro = 0;
+    const avanzar = (t) => t + dt;
+
+    if (this.impulso > 0) {
+      nombre = 'impulso';
+      cuadro = Math.min(2, Math.floor((1 - this.impulso / M.duracionImpulso) * 3));
+    } else if (!this.enSuelo) {
+      if (this.agachado > 0) { this.agachado -= dt; nombre = 'salto_impulso'; }
+      else if (this.vy < -110) { nombre = 'salto_subida'; cuadro = 0; }
+      else if (this.vy < -40) { nombre = 'salto_subida'; cuadro = 1; }
+      else if (this.vy <= 40) nombre = 'salto_alto';
+      else { nombre = 'salto_caida'; cuadro = this.vy < 160 ? 0 : 1; }
+    } else if (this.giro >= 0) {
+      this.giro = avanzar(this.giro);
+      cuadro = Math.floor(this.giro / M.cuadroGiro);
+      if (cuadro >= 2) this.mira = this.giroHacia;
+      if (cuadro >= 3) { this.giro = -1; return this.animar(0, c); }
+      nombre = 'girar';
+    } else if (this.aterrizaje >= 0 && (this.aterrizaje < M.cuadrosAterrizaje[0] || !moviendo)) {
+      this.aterrizaje = avanzar(this.aterrizaje);
+      cuadro = this.aterrizaje < M.cuadrosAterrizaje[0] ? 0 : 1;
+      if (this.aterrizaje >= M.cuadrosAterrizaje[0] + M.cuadrosAterrizaje[1]) this.aterrizaje = -1;
+      nombre = 'salto_aterrizaje';
+    } else if (this.frenar >= 0) {
+      this.frenar = avanzar(this.frenar);
+      let t = this.frenar;
+      cuadro = 0;
+      while (cuadro < 4 && t >= M.cuadrosFrenar[cuadro]) { t -= M.cuadrosFrenar[cuadro]; cuadro++; }
+      if (cuadro >= 4) { this.frenar = -1; nombre = 'reposo'; cuadro = 0; }
+      else nombre = 'frenar';
+    } else if (rapidez > 6) {
+      this.aterrizaje = -1;
+      const corre = rapidez > M.velocidadCaminar * 1.15;
+      nombre = corre ? 'correr' : 'caminar';
+      cuadro = Math.floor(this.distancia / (corre ? M.pasoCorrer : M.pasoCaminar)) % 8;
+      if (this.cuadroAnterior !== null && cuadro !== this.cuadroAnterior.cuadro && M.cuadrosConPisada.includes(cuadro)) {
+        const material = this.escenario.material(this.x, this.y);
+        this.alPisar?.(material, this.x, this.y);
+        if (corre && material !== 'agua') this.alPolvo?.('polvo', this.x - this.mira * 3, this.y, -this.mira);
+      }
+    } else {
+      nombre = 'reposo';
+    }
+    if (rapidez > 6 || !this.enSuelo || nombre !== 'reposo') {
+      this.tiempoQuieto = 0;
       this.variacion = null;
       this.hastaVariacion = M.esperaVariaciones;
     }
-  }
 
-  // Elige la dirección: en diagonal manda la horizontal (se ve de lado)
-  mirarHacia(dx, dy) {
-    let nueva = this.direccion;
-    if (dx !== 0) nueva = dx < 0 ? 'izquierda' : 'derecha';
-    else if (dy !== 0) nueva = dy < 0 ? 'arriba' : 'abajo';
-    if (nueva === this.direccion) return;
-    this.giro = { nombre: nombreGiro(this.direccion, nueva), resta: M.duracionGiro };
-    this.direccion = nueva;
-  }
-
-  dibujar(dt) {
-    const d = this.direccion;
-    if (this.giro) {
-      this.mostrar(this.giro.nombre, 0);
-      return;
-    }
-    if (this.estado === 'caminar') {
-      if (this.impulso > 0) {
-        this.impulso -= dt;
-        this.mostrar(`impulso_${d}`, 0);
-        return;
+    if (nombre === 'reposo') {
+      this.tiempoQuieto += dt;
+      if (this.variacion) {
+        this.variacion.t += dt;
+        cuadro = Math.floor(this.variacion.t / M.cuadroVariacion);
+        if (cuadro >= 6) {
+          this.variacion = null;
+          const [a, b] = M.pausaVariaciones;
+          this.hastaVariacion = a + Math.random() * (b - a);
+        } else {
+          nombre = this.variacion.nombre;
+        }
       }
-      const cuadro = Math.floor(this.distancia / M.pasoPorCuadro) % CUADROS_CAMINAR;
-      if (cuadro !== this.cuadroCaminar) {
-        this.cuadroCaminar = cuadro;
-        if (M.cuadrosConPisada.includes(cuadro)) this.levantarPolvo();
+      if (nombre === 'reposo') {
+        this.hastaVariacion -= dt;
+        if (this.hastaVariacion <= 0) {
+          this.variacion = { nombre: this.numeroVariacion++ % 2 === 0 ? 'mirar' : 'acomodar', t: 0 };
+        }
+        cuadro = Math.floor(this.tiempoQuieto / M.cuadroReposo) % 6;
       }
-      this.mostrar(`caminar_${d}`, cuadro);
-      return;
     }
-    if (this.estado === 'frenar') {
-      let cuadro = 0;
-      let acumulado = M.duracionFrenar[0];
-      while (cuadro < M.duracionFrenar.length - 1 && this.tiempoEstado >= acumulado) acumulado += M.duracionFrenar[++cuadro];
-      this.mostrar(`frenar_${d}`, cuadro);
-      return;
-    }
-    // Reposo con el Tigre cerca: vuelve la cabeza hacia él
-    const mirada = this.mirarA ? nombreMirada(d, this.mirarA.x - this.pies.x, this.mirarA.y - this.pies.y) : null;
-    if (mirada) {
-      this.variacion = null;
-      this.hastaVariacion = M.esperaVariaciones;
-      this.mostrar(mirada, 0);
-      return;
-    }
-    // Variación en curso: mirar a los lados o acomodarse la capucha
-    if (this.variacion) {
-      const v = this.variacion;
-      v.resta -= dt;
-      while (v.resta <= 0 && v.pasos.length > 1) {
-        v.pasos.shift();
-        v.resta += v.pasos[0][2];
-      }
-      if (v.resta > 0 && v.pasos[0][0]) {
-        this.mostrar(v.pasos[0][0], v.pasos[0][1]);
-        return;
-      }
-      if (v.resta <= 0) {
-        this.variacion = null;
-        this.hastaVariacion = M.pausaVariaciones[0] + Math.random() * (M.pausaVariaciones[1] - M.pausaVariaciones[0]);
-      }
-    } else {
-      this.hastaVariacion -= dt;
-      if (this.hastaVariacion <= 0) this.empezarVariacion(d);
-    }
-    // Reposo: respira (dos cuadros) y parpadea cada pocos segundos
-    this.hastaParpadeo -= dt;
-    if (this.hastaParpadeo <= -M.duracionParpadeo) {
-      this.parpadeoNumero = (this.parpadeoNumero + 1) % M.pausasParpadeo.length;
-      this.hastaParpadeo = M.pausasParpadeo[this.parpadeoNumero];
-    }
-    const parpadea = this.hastaParpadeo <= 0 && this.escena.textures.exists(`arastor_parpadeo_${d}`);
-    if (parpadea) this.mostrar(`parpadeo_${d}`, 0);
-    else this.mostrar(`reposo_${d}`, Math.floor(this.tiempoEstado / M.duracionRespiracion) % 2);
+
+    this.cuadroAnterior = { nombre, cuadro };
+    this.figura.setFrame(`pacbel_${nombre}_${cuadro}`);
   }
 
-  // Elige la siguiente variación del reposo según hacia dónde mira
-  empezarVariacion(d) {
-    const pausa = 260;
-    const mirar = {
-      abajo: [['mirar_abajo_derecha', 0, M.duracionMirada], [null, 0, pausa], ['mirar_abajo_izquierda', 0, M.duracionMirada]],
-      arriba: [['mirar_arriba_izquierda', 0, M.duracionMirada], [null, 0, pausa], ['mirar_arriba_derecha', 0, M.duracionMirada]],
-      derecha: [['mirar_derecha_atras', 0, M.duracionMirada]],
-      izquierda: [['mirar_izquierda_atras', 0, M.duracionMirada]],
-    }[d];
-    const acomodar = d === 'arriba' ? null : [
-      [`acomodar_${d}`, 0, M.duracionAcomodar],
-      [`acomodar_${d}`, 1, M.duracionAcomodar * 1.6],
-      [`acomodar_${d}`, 0, M.duracionAcomodar],
-    ];
-    this.numeroVariacion++;
-    const pasos = acomodar && this.numeroVariacion % 3 === 0 ? acomodar : mirar;
-    // Al final, un instante de reposo antes de volver a contar
-    this.variacion = { pasos: [...pasos, [null, 0, pausa]], resta: pasos[0][2] };
+  dibujar() {
+    const k = this.acumulado / PASO;
+    const x = this.antes.x + (this.x - this.antes.x) * k;
+    const y = this.antes.y + (this.y - this.antes.y) * k;
+    // La figura alcanza al cuerpo después de subir o bajar un escalón
+    const resta = (Math.abs(M.subidaSola) / M.suavizarEscalon) * (this.escena.game.loop.delta || 16);
+    this.escalon = Math.abs(this.escalon) <= resta ? 0 : this.escalon - Math.sign(this.escalon) * resta;
+    this.figura.setFlipX(this.mira < 0);
+    this.figura.setOrigin((this.mira < 0 ? 17 : 16) / CUADRO_ANCHO, ORIGEN_Y);
+    this.figura.setPosition(Math.round(x), Math.round(y + this.escalon));
   }
 
-  mostrar(animacion, cuadro) {
-    const clave = `arastor_${animacion}`;
-    const f = this.figura;
-    if (f.texture.key !== clave) f.setTexture(clave, cuadro);
-    else if (f.frame.name !== cuadro) f.setFrame(cuadro);
+  // Posición dibujada (para la cámara)
+  get dibujado() {
+    return { x: this.figura.x, y: this.figura.y };
   }
-
-  // Dos o tres motas que se abren un poco y se desvanecen
-  levantarPolvo() {
-    const escena = this.escena;
-    const pies = this.pies;
-    // El pie que pisa queda algo detrás del cuerpo
-    const atras = { x: -Math.sign(this.velocidad.x), y: -Math.sign(this.velocidad.y) };
-    this.alPisar?.(pies.x, pies.y);
-    const cuantas = this.cuadroCaminar === 0 ? 3 : 2;
-    for (let i = 0; i < cuantas; i++) {
-      let mota = this.motas.find((m) => !m.visible);
-      if (!mota) {
-        mota = escena.add.image(0, 0, 'polvo').setDepth(2);
-        this.motas.push(mota);
-      }
-      const lado = i === 0 ? -1 : i === 1 ? 1 : 0;
-      const x = Math.round(pies.x + atras.x * 3 + lado * 3);
-      const y = Math.round(pies.y - 1 + atras.y * 2);
-      mota.setPosition(x, y).setAlpha(0.8).setVisible(true);
-      escena.tweens.add({
-        targets: mota,
-        x: x + lado * 2 + atras.x * 2,
-        y: y - 2 - (i === 2 ? 1 : 0),
-        alpha: 0,
-        duration: M.duracionPolvo,
-        onComplete: () => mota.setVisible(false),
-      });
-    }
-  }
-}
-
-const TOTAL_FRENAR = M.duracionFrenar.reduce((a, b) => a + b, 0);
-
-// Cuadro con la cabeza vuelta hacia un punto (dx, dy desde los pies), o null si ya lo mira
-function nombreMirada(direccion, dx, dy) {
-  if (direccion === 'abajo' || direccion === 'arriba') {
-    const delante = direccion === 'abajo' ? dy > 0 : dy < 0;
-    if (delante && Math.abs(dx) < Math.abs(dy) * 0.6) return null;
-    return `mirar_${direccion}_${dx > 0 ? 'derecha' : 'izquierda'}`;
-  }
-  const detras = direccion === 'derecha' ? dx < -6 : dx > 6;
-  return detras ? `mirar_${direccion}_atras` : null;
-}
-
-// Nombre del cuadro intermedio al girar de una dirección a otra
-function nombreGiro(desde, hacia) {
-  const vertical = (d) => d === 'abajo' || d === 'arriba';
-  if (vertical(desde) && !vertical(hacia)) return `giro_${desde}_${hacia}`;
-  if (!vertical(desde) && vertical(hacia)) return `giro_${hacia}_${desde}`;
-  // Media vuelta: de lado a lado se pasa por delante; de arriba a abajo, por un lado
-  if (!vertical(desde)) return `giro_abajo_${hacia}`;
-  return `giro_${hacia}_derecha`;
 }

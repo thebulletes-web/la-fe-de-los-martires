@@ -1,91 +1,248 @@
-// Mapa del bosque del prólogo (60 × 40 casillas de 16 × 16 píxeles).
+// El Bosque de la Frontera Este, visto de lado.
 //
-// Cada carácter es una casilla. Para editar el bosque basta con cambiar letras,
-// manteniendo todas las filas del mismo largo (60).
+// Cada bloque es una pantalla de ancho (24 baldosas de 16 px), de Oeste a Este.
+// Las pantallas se ponen una al lado de la otra; todas tienen 24 filas, de arriba
+// (fila 0) a abajo (fila 23). Para cambiar el terreno basta con cambiar letras.
 //
-//   T  zona de bosque. No es un árbol exacto: el juego reparte árboles de varios
-//      tipos y tamaños, algo desordenados y con las copas solapadas. Siempre salen
-//      igual, porque se colocan con una semilla fija. Si la zona es grande
-//      (más de 4 casillas juntas), toda ella bloquea el paso, para que el Pacbel no
-//      quede atrapado entre troncos. Si es pequeña, solo bloquean los troncos y se
-//      puede pasar por detrás de las copas.
-//   ~  agua del lago (bloquea el paso; las orillas se ajustan solas)
-//   .  hierba (de vez en cuando lleva una mata, también colocada con semilla fija)
-//   ,  sendero de tierra (sus bordes se ajustan solos)
-//   *  flores del cielo, plateadas (se pueden pisar)
-//   b  arbusto pequeño          (bloquea)
-//   B  arbusto grande           (bloquea)
-//   o  piedra                   (bloquea)
-//   l  tronco caído             (bloquea)
-//   u  tocón                    (bloquea)
-//   r  raíces que asoman        (se pueden pisar)
-//   A  punto de inicio del Pacbel (sobre hierba)
-//   G  el gran Tigre rojo, sentado (sobre hierba; ocupa unas 2 casillas de ancho)
+// Letras del terreno:
+//   .  aire
+//   #  tierra: si tiene aire encima, lleva hierba (pasos de hierba)
+//   R  roca: si tiene aire encima, roca desnuda con musgo (pasos de roca)
+//   a  pendiente suave que sube hacia el Este, mitad baja   ┐ siempre en pareja y en la
+//   b  pendiente suave que sube hacia el Este, mitad alta   ┘ misma fila: "ab" sube 1 fila
+//   c  pendiente suave que baja hacia el Este, mitad alta   ┐ siempre en pareja y en la
+//   d  pendiente suave que baja hacia el Este, mitad baja   ┘ misma fila: "cd" baja 1 fila
+//   _  escalón bajo (media baldosa): el Pacbel lo sube solo, sin saltar
+//   =  raíz gruesa: plataforma que se atraviesa desde abajo y se pisa desde arriba
+//   ~  agua poco honda del lago (media baldosa): se camina por dentro
+//   Debajo de una pendiente, un escalón o el agua tiene que haber suelo (# o R).
 //
-// Todo lo que no es T, ~ ni , lleva hierba debajo.
+// Letras de cosas (van en la casilla de aire justo encima del suelo):
+//   P  dónde empieza el Pacbel
+//   T  dónde estará el Tigre (P4b; por ahora no hay nada)
+//   m  arbusto nevado grande      n  arbusto nevado pequeño
+//   f  flor del cielo             h  mata de hierba que se mece
+//   p  piedra con musgo
+//
+// Las raíces que cuelgan bajo los salientes salen solas.
+// Los claros de luna, las luciérnagas y demás están en data/ambiente.js; las capas
+// del fondo, en data/capas.js.
 
-export const MAPA_BOSQUE = {
-  nombre: 'Bosque del prólogo',
-
-  leyenda: {
-    'T': 'bosque',
-    '~': 'agua',
-    '.': 'hierba',
-    ',': 'sendero',
-    '*': 'flor',
-    'b': 'arbusto',
-    'B': 'arbusto_grande',
-    'o': 'piedra',
-    'l': 'tronco_caido',
-    'u': 'tocon',
-    'r': 'raices',
-    'A': 'inicio',
-    'G': 'tigre',
-  },
-
-  // Semilla de la colocación de árboles y matas: cámbiala para otro bosque con la misma forma
-  semilla: 1,
-
-  filas: [
-  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-  "TTT......TTT....b*TTTb.....TTT....B.TTT......TTT....b.TTT.TT",
-  "TT........b*............................*.o...............TT",
-  "TT...*.o....l............bT.......*..................T....TT",
-  "TT.......r.T..b........TTTTTTT.......*...*...*......TTT..TTT",
-  "TT....u.TTTTTTT.......TTTTTTTTT....o..*...*...*....TTTTT.TTT",
-  "TTT...TTTTTTTTTTT....TTTTTTTTTTTB..*.o~~~~~~~*.*.o.TTTTT.TTT",
-  "TTT...TTTTTTTTTTT.....TTTTTTTTT.....*~~~~~~~~~..*..TTTTT..TT",
-  "TTT.*TTTTTTTTTTTTT....rTTTTTTT...*..~~~~~~~~~~~..*.TTTTT..TT",
-  "TT....TTTTTTTTTTTb......r.T*......*.~~~~~~~~~~~...TTTTTTT.TT",
-  "TT....TTTTTTTTTTT....*....B........*~~~~~~~~~~~*..*TTTTT..TT",
-  "TT.....rTTTTTTT*.l..T.........b..o..*~~~~~~~~~..*..TTTTT..TT",
-  "TTb......*.T..................T......*~~~~~~~*.o...TTTTT.TTT",
-  "TTT*.......B....................*.....*...*...*....TTTTT.TTT",
-  "TTTb..b...............r...*........rT..*...*........TTT*.TTT",
-  "TTT...T...........o.*.T............TTT..............TTTT.TTT",
-  "TT.....l......*....TTTTTTT........TTTTT....*....o..TT......T",
-  "TTb.....*.........TTTTTTTTT........TTT.............T...*...T",
-  "TT*....u..T.....bTTTTTTTTTTT...*....T.......T..,,,,,,,,,.G.T",
-  "TT.....TTTTTTT....TTTTTTTTT....................,...T.......T",
-  "TTTb..TTTTTTTTT....TTTTTTT..,,,,,,,,,,,,,,,,,,,,...TT..*...T",
-  "TTT...TTTTTTTTT....b..T..,,,,.............*.........TTTTTTTT",
-  "TTT...TTTTTTTTT..........,.....T....*........TTTTTTT.....TTT",
-  "TT...TTTTTTTTTTT.....,,,,,.TTTTTTTTT........TTTTTTTTT.....TT",
-  "TT..o.TTTTTTTTTb.....,..*TTTTTTTTTTTTTB....TTTTTTTTTTTb...TT",
-  "TT....TTTTTTTTT...*..,...TTTTTTTTTTTTT.....TTTTTTTTTTT....TT",
-  "TT....TTTTTTTTT......,.bTTTTTTTTTTTTTTTB.*TTTTTTTTTTTTT..rTT",
-  "TTTb..*TTTTTTT...,,,,,...TTTTTTTTTTTTT.....TTTTTTTTTTTb...TT",
-  "TTT....r..T....T.,.......TTTTTTTTTTTTTb.o.TTTTTTTTTTTT..rTTT",
-  "TTT........,,,,,,,.....*.u.TTTTTTTTTr.....b.TTTTTTTTTb...TTT",
-  "TT....,,,,,,.....*T........b...T.............TTTTTTT.....TTT",
-  "TT....,....*.TTTTTTTTTTTb........o......*......BT..b.l....TT",
-  "TT...*,.....TTTTTTTTTTTTT.....o...*...b.T.r...............TT",
-  "TT.o..A......TTTTTTTTTTT....*........TTTTTTTu............*TT",
-  "TTT...............T...*.....Tu......TTTTTTTTT......*l.....TT",
-  "TTTr......r.....*...............b....TTTTTTT.*............TT",
-  "TTT....TTTT..r.B.rTTTT..b.b..TTTT......*TTTT..r.b..TTTT..TTT",
-  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+export const PANTALLAS = [
+  // Pantalla 1 · prado del Oeste, con ruinas
+  [
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    'R.......................',
+    'R.......................',
+    'R.......................',
+    'R.......................',
+    'RR......................',
+    'RR......................',
+    'RR......................',
+    'RR................======',
+    'RR..........n.f.==......',
+    'RR.mP.f.h.ab####cd......',
+    '####################cd..',
+    '######################cd',
+    '########################',
+    '########################',
+    '########################',
+    '########################',
+    '########################',
+    '########################',
   ],
-};
+  // Pantalla 2 · bajada al lago; arriba, las raíces
+  [
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    'p.h..h..........n.f.....',
+    '#RRR##RRR#...R##RRR#====',
+    'RRRRRRRRRR...RRRRRRR....',
+    '........................',
+    '........................',
+    '........................',
+    'cd......................',
+    '##cd.nh.~~~~~~~~~~~~~~.f',
+    '########################',
+    '########################',
+    '########################',
+    '########################',
+  ],
+  // Pantalla 3 · orilla del lago bajo el camino alto
+  [
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '..m.f...h.....p...n..h..',
+    '##RRR##RRR##RRR##RRR##RR',
+    'RRRRRRRRRRRR............',
+    '........................',
+    '................f..h...f',
+    '.............h.._#######',
+    '........abRRRRRR########',
+    '.h.p.nab################',
+    '########################',
+    '########################',
+    '########################',
+    '########################',
+  ],
+  // Pantalla 4 · los caminos se unen en un claro
+  [
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    'R........f.m..f.h.......',
+    '....hab############cdn..',
+    '...ab################cd.',
+    '.ab#####################',
+    '########################',
+    '########################',
+    '########################',
+    '########################',
+    '########################',
+    '########################',
+    '########################',
+  ],
+  // Pantalla 5 · se separan otra vez: rocas altas
+  [
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '.......hf...p..m..h.....',
+    '....RRR##RRR##RRR##RRR..',
+    '....RRRRRRRRRRRRRRRRRR..',
+    '..==....................',
+    '...h.f....h.............',
+    'RRRRRR###cd.............',
+    '###########cd.f.........',
+    '#############cd..~~~~~~~',
+    '########################',
+    '########################',
+    '########################',
+    '########################',
+    '########################',
+  ],
+  // Pantalla 6 · segunda orilla del lago
+  [
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........h.f...m..h.f.n.h',
+    '.===..RR##RRR##RRR##RRR#',
+    '......RRRRRRRRRRRRRRRRRR',
+    '........................',
+    '........................',
+    '........................',
+    '..............ab########',
+    '~~~~~~.m.h.fab##########',
+    '########################',
+    '########################',
+    '########################',
+    '########################',
+    '########################',
+  ],
+  // Pantalla 7 · subida hacia el Este
+  [
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '#R......................',
+    'RR......................',
+    '........n...h.....f...h.',
+    '....ab##################',
+    '..ab####################',
+    '########################',
+    '########################',
+    '########################',
+    '########################',
+    '########################',
+    '########################',
+    '########################',
+  ],
+  // Pantalla 8 · el claro del Este (aquí estará el Tigre)
+  [
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '.......................R',
+    '.......................R',
+    '.......................R',
+    '.......................R',
+    '......................RR',
+    '......................RR',
+    '......................RR',
+    '......................RR',
+    '.....................#RR',
+    '.....................#RR',
+    '..f...m.T...f..h..f..#RR',
+    '########################',
+    '########################',
+    '########################',
+    '########################',
+    '########################',
+    '########################',
+    '########################',
+    '########################',
+    '########################',
+  ],
+];

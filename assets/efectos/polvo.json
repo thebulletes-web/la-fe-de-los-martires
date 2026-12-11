@@ -1,0 +1,281 @@
+{
+ "frames": [
+  {
+   "filename": "polvo 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 12
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 12
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 12
+   },
+   "duration": 42
+  },
+  {
+   "filename": "polvo 1",
+   "frame": {
+    "x": 24,
+    "y": 0,
+    "w": 24,
+    "h": 12
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 12
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 12
+   },
+   "duration": 42
+  },
+  {
+   "filename": "polvo 2",
+   "frame": {
+    "x": 48,
+    "y": 0,
+    "w": 24,
+    "h": 12
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 12
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 12
+   },
+   "duration": 42
+  },
+  {
+   "filename": "polvo 3",
+   "frame": {
+    "x": 0,
+    "y": 12,
+    "w": 24,
+    "h": 12
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 12
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 12
+   },
+   "duration": 42
+  },
+  {
+   "filename": "polvo 4",
+   "frame": {
+    "x": 24,
+    "y": 12,
+    "w": 24,
+    "h": 12
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 12
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 12
+   },
+   "duration": 42
+  },
+  {
+   "filename": "polvo 5",
+   "frame": {
+    "x": 48,
+    "y": 12,
+    "w": 24,
+    "h": 12
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 12
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 12
+   },
+   "duration": 42
+  },
+  {
+   "filename": "polvo 6",
+   "frame": {
+    "x": 0,
+    "y": 24,
+    "w": 24,
+    "h": 12
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 12
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 12
+   },
+   "duration": 42
+  },
+  {
+   "filename": "polvo 7",
+   "frame": {
+    "x": 24,
+    "y": 24,
+    "w": 24,
+    "h": 12
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 12
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 12
+   },
+   "duration": 42
+  },
+  {
+   "filename": "polvo 8",
+   "frame": {
+    "x": 48,
+    "y": 24,
+    "w": 24,
+    "h": 12
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 12
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 12
+   },
+   "duration": 42
+  },
+  {
+   "filename": "polvo 9",
+   "frame": {
+    "x": 0,
+    "y": 36,
+    "w": 24,
+    "h": 12
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 12
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 12
+   },
+   "duration": 42
+  },
+  {
+   "filename": "polvo 10",
+   "frame": {
+    "x": 24,
+    "y": 36,
+    "w": 24,
+    "h": 12
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 12
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 12
+   },
+   "duration": 42
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "polvo.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 72,
+   "h": 48
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "polvo",
+    "from": 0,
+    "to": 10,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "polvo",
+   "name": "Polvo",
+   "fps": 24,
+   "loop": false,
+   "frames": 11,
+   "frameSize": [
+    24,
+    12
+   ],
+   "pivot": [
+    14,
+    10
+   ],
+   "columns": 3
+  }
+ }
+}

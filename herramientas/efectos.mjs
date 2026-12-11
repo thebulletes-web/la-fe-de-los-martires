@@ -1,0 +1,22 @@
+// Vuelve a generar los efectos de polvo (arte/efectos/*.js) con la biblioteca pixelfx.
+//
+//   node herramientas/efectos.mjs
+//
+// Necesita pixelfx (MIT) en F:\recursos\pixelfx\pixelfx-main. Cada efecto queda en
+// assets/efectos/<nombre>.png con su .json (cuadros y duración de cada uno).
+
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const PIXELFX = 'F:/recursos/pixelfx/pixelfx-main';
+const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const { loadEffect, renderFrames, spriteSheet, save } = await import(pathToFileURL(`${PIXELFX}/tools/lib/fxlib.mjs`).href);
+
+for (const nombre of ['polvo', 'aterrizaje']) {
+  const efecto = await loadEffect(nombre, path.join(RAIZ, 'arte/efectos'));
+  const cuadros = renderFrames(efecto, { bg: 'none' });
+  const hoja = spriteSheet(efecto, cuadros, nombre);
+  save(path.join(RAIZ, `assets/efectos/${nombre}.png`), hoja.png);
+  save(path.join(RAIZ, `assets/efectos/${nombre}.json`), JSON.stringify(hoja.json, null, 1));
+  console.log(`${nombre}: ${cuadros.n} cuadros`);
+}

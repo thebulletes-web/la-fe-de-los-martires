@@ -1,0 +1,325 @@
+{
+ "frames": [
+  {
+   "filename": "aterrizaje 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 12
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 12
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 12
+   },
+   "duration": 42
+  },
+  {
+   "filename": "aterrizaje 1",
+   "frame": {
+    "x": 40,
+    "y": 0,
+    "w": 40,
+    "h": 12
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 12
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 12
+   },
+   "duration": 42
+  },
+  {
+   "filename": "aterrizaje 2",
+   "frame": {
+    "x": 0,
+    "y": 12,
+    "w": 40,
+    "h": 12
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 12
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 12
+   },
+   "duration": 42
+  },
+  {
+   "filename": "aterrizaje 3",
+   "frame": {
+    "x": 40,
+    "y": 12,
+    "w": 40,
+    "h": 12
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 12
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 12
+   },
+   "duration": 42
+  },
+  {
+   "filename": "aterrizaje 4",
+   "frame": {
+    "x": 0,
+    "y": 24,
+    "w": 40,
+    "h": 12
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 12
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 12
+   },
+   "duration": 42
+  },
+  {
+   "filename": "aterrizaje 5",
+   "frame": {
+    "x": 40,
+    "y": 24,
+    "w": 40,
+    "h": 12
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 12
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 12
+   },
+   "duration": 42
+  },
+  {
+   "filename": "aterrizaje 6",
+   "frame": {
+    "x": 0,
+    "y": 36,
+    "w": 40,
+    "h": 12
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 12
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 12
+   },
+   "duration": 42
+  },
+  {
+   "filename": "aterrizaje 7",
+   "frame": {
+    "x": 40,
+    "y": 36,
+    "w": 40,
+    "h": 12
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 12
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 12
+   },
+   "duration": 42
+  },
+  {
+   "filename": "aterrizaje 8",
+   "frame": {
+    "x": 0,
+    "y": 48,
+    "w": 40,
+    "h": 12
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 12
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 12
+   },
+   "duration": 42
+  },
+  {
+   "filename": "aterrizaje 9",
+   "frame": {
+    "x": 40,
+    "y": 48,
+    "w": 40,
+    "h": 12
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 12
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 12
+   },
+   "duration": 42
+  },
+  {
+   "filename": "aterrizaje 10",
+   "frame": {
+    "x": 0,
+    "y": 60,
+    "w": 40,
+    "h": 12
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 12
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 12
+   },
+   "duration": 42
+  },
+  {
+   "filename": "aterrizaje 11",
+   "frame": {
+    "x": 40,
+    "y": 60,
+    "w": 40,
+    "h": 12
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 12
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 12
+   },
+   "duration": 42
+  },
+  {
+   "filename": "aterrizaje 12",
+   "frame": {
+    "x": 0,
+    "y": 72,
+    "w": 40,
+    "h": 12
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 12
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 12
+   },
+   "duration": 42
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "aterrizaje.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 80,
+   "h": 84
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "aterrizaje",
+    "from": 0,
+    "to": 12,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "aterrizaje",
+   "name": "Aterrizaje",
+   "fps": 24,
+   "loop": false,
+   "frames": 13,
+   "frameSize": [
+    40,
+    12
+   ],
+   "pivot": [
+    20,
+    10
+   ],
+   "columns": 2
+  }
+ }
+}

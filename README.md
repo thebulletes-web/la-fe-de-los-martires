@@ -1,19 +1,27 @@
 # La fe de los Mártires
 
-Videojuego de aventura 2D con vista desde arriba, basado en la novela *La fe de los Mártires* de Lukas Gutiérrez Montoya. Es una aventura de exploración y lectura: sin marcadores, sin números en pantalla y sin menús de más.
+Videojuego de aventura 2D visto de lado, basado en la novela *La fe de los Mártires* de Lukas Gutiérrez Montoya. Es una aventura de exploración tranquila: sin marcadores, sin números en pantalla y sin menús de más.
 
-**Versión actual: v0.3.1b, «La noche del bosque».** El Pacbel, protagonista del prólogo, explora el bosque y encuentra a un gran Tigre rojo en la frontera Este. Conversa con él y toma la primera decisión del juego. En esta versión el bosque es de noche: colores fríos y apagados, claros de luna, luciérnagas, niebla en los bordes y el fuego del Tigre como única luz cálida. Hay música y sonidos, el Pacbel tiene barba y más vida al moverse, y el Tigre respira, mueve las orejas y la cola y mira al Pacbel cuando se acerca.
+**Versión actual: v0.4, «El bosque de lado».** El juego deja la vista desde arriba y pasa a verse de lado, como un juego de plataformas suave. El Pacbel, el más viejo y sabio de los suyos, recorre de Oeste a Este el Bosque de la Frontera Este, de noche: un camino bajo junto al lago y uno alto sobre raíces y rocas, que se separan y se vuelven a juntar, hasta un gran claro al Este. Detrás, siete capas de fondo que se mueven a distinta velocidad: el cielo con la luna, la cordillera Déin Nártex con nieve plateada, el bosque lejano con la copa del Colosal Roble, el bosque medio, árboles grandes y ruinas con musgo, el suelo y, por delante, hierba alta y ramas. En esta versión todavía no hay personajes con quien hablar: el Tigre vuelve en la siguiente (P4b), en el claro del Este.
 
 ## Jugar en línea
 
 https://thebulletes-web.github.io/la-fe-de-los-martires/
 
-Controles:
+Controles con teclado:
 
-- Flechas o WASD: caminar.
-- E, Espacio o Enter: hablar y avanzar el texto. Si el texto todavía se está escribiendo, la primera pulsación lo muestra completo.
-- En las respuestas: flechas arriba/abajo (o W/S) para elegir y E, Espacio o Enter para confirmar. También se puede elegir con el ratón.
+- Flechas o A/D: caminar.
+- Shift (mantener): correr.
+- Espacio, W o flecha arriba: saltar. Si sueltas pronto, el salto es más bajo.
+- X o K: impulso, un avance corto y rápido. También vale una vez en cada salto, en el aire.
+- E: hablar (en esta versión no hay nadie con quien hablar).
 - M: silenciar o devolver el sonido.
+
+Con mando (Xbox, PlayStation u otro que el navegador reconozca):
+
+- Palanca izquierda o cruceta: caminar. Con la palanca a fondo, corre.
+- Gatillo derecho o botón superior derecho (mantener): correr.
+- A (cruz en PlayStation): saltar. X (cuadrado): impulso. B (círculo): hablar.
 
 El sonido empieza con la primera tecla que pulses (los navegadores no dejan sonar una página antes) y entra poco a poco.
 
@@ -31,7 +39,7 @@ El juego se abre en el navegador y se recarga solo cada vez que guardas un archi
 
 ## Escribir y corregir los diálogos con Inky
 
-Los diálogos están en `data/dialogos/`, un archivo `.ink` por conversación (por ejemplo `tigre.ink`). Se escriben en **Ink**, un lenguaje para historias con opciones, y se editan con **Inky**, el editor gratuito de sus autores.
+Los diálogos están en `data/dialogos/`, un archivo `.ink` por conversación (por ejemplo `tigre.ink`, que se conserva para cuando el Tigre vuelva en P4b; en v0.4 no se lanza). Se escriben en **Ink**, un lenguaje para historias con opciones, y se editan con **Inky**, el editor gratuito de sus autores.
 
 1. Descarga Inky desde https://github.com/inkle/inky/releases (en la última versión, el archivo para Windows termina en `windows-x64.zip`). Descomprímelo y abre `Inky.exe`. No necesita instalación.
 2. En Inky, elige **File → Open…** y abre `data/dialogos/tigre.ink`.
@@ -55,136 +63,146 @@ Si un diálogo tiene un error de escritura, el juego lo avisa en la consola del 
 
 ## Tecnología
 
-- Motor: **Phaser 4.2.1** (`lib/phaser.min.js`).
+- Motor: **Phaser 4.2.1** (`lib/phaser.min.js`). El movimiento del Pacbel no usa la física de Phaser: tiene la suya, a paso fijo (120 veces por segundo), para que el salto se sienta igual en cualquier pantalla.
 - Diálogos: **inkjs 2.4.0** con compilador incluido (`lib/ink-full.js`). Se quitó solo su última línea, una referencia a un archivo de depuración que no se incluye.
-- Fuentes: **Ark Pixel 12px** para los textos del juego y **Pixelify Sans** para la caja de diálogo (`assets/fuentes/`). Fuente, tamaño, colores y opacidad de la caja: `data/cajaDialogo.js`.
-- Baldosas y decorados del bosque, música provisional y sonidos: **Ninja Adventure** (CC0), solo los archivos usados (`assets/ninja-adventure/`, `assets/musica/`, `assets/sonidos/`).
-- Efectos de partículas (brasas, destello, luciérnaga): hojas generadas con **pixelfx** (MIT), en `assets/efectos/`.
+- Fuentes: **Ark Pixel 12px** para los textos del juego y **Pixelify Sans** para la caja de diálogo (`assets/fuentes/`). Fuente, tamaños, colores y opacidad de la caja: `data/cajaDialogo.js`.
+- Arte: el Pacbel, las baldosas, los decorados y las capas del fondo están dibujados con código con **pxl** (archivos `.px.js` en `arte/pxl/`), con la paleta del juego. Ver «Retocar el arte».
+- Efectos de partículas (destello, luciérnaga, polvo, aterrizaje): hojas generadas con **pixelfx** (MIT), en `assets/efectos/`.
+- Música provisional y sonidos: **Ninja Adventure** (CC0), solo los archivos usados.
 - Todo está guardado en el repositorio, sin depender de un CDN.
-- Sin herramientas de compilación: solo HTML, JavaScript (módulos ES) y archivos estáticos.
+- Sin herramientas de compilación para jugar: solo HTML, JavaScript (módulos ES) y archivos estáticos. Node.js solo hace falta para volver a dibujar el arte.
 - Publicado con GitHub Pages desde la rama `main`, carpeta raíz.
 
 ## Hoja de escala
 
-Todo el arte respeta estas medidas (en píxeles del juego). La pantalla interna mide 480×270 y se amplía siempre por un número entero (×2, ×3, ×4…), nunca con decimales: lo que sobra de la ventana queda como borde oscuro.
+Todo el arte respeta estas medidas (en píxeles del juego). La pantalla interna mide **384×216** (`data/pantalla.js`) y se amplía siempre por un número entero (×2, ×3, ×4, ×5…), nunca con decimales: lo que sobra de la ventana queda como borde oscuro. En una pantalla Full HD (1920×1080) se ve a ×5, sin bordes.
 
 | Elemento | Medida | Notas |
 | --- | --- | --- |
+| Pantalla | 384×216 | 24 baldosas de ancho y 13,5 de alto |
 | Baldosa | 16×16 | Una letra del mapa = una baldosa |
-| El Pacbel | 16×32 | Cabeza de unos 10 px; llega a un tercio de un árbol grande |
-| El Tigre sentado | 32×32 | Por capas: melena, cuerpo y cabeza; la cola aparte (12×14) |
-| El Tigre caminando | 40×24 | |
-| Árbol pequeño | 32×32 a 48×48 | Del paquete Ninja Adventure |
-| Árbol mediano | 48×64 | Dibujado con matriz |
-| Árbol grande | 64×96 | Dibujado con matriz |
-| Arbustos | 16 a 32 | Del paquete |
-| Piedras | 16 | Del paquete |
-| Flor del cielo | 16×16 | Dibujada con matriz, plateada |
+| El bosque | 192×24 baldosas (3072×384 px) | 8 pantallas de ancho |
+| El Pacbel | 16×32 de cuerpo | El manto puede sobresalir; cada cuadro mide 32×36 (34×38 con el contorno) |
+| Salto | unas 2,5 baldosas de alto | Un escalón de media baldosa (8 px) lo sube solo |
+| Arbustos nevados | 24×14 y 18×12 | |
+| Piedra con musgo | 16×11 | |
+| Flor del cielo | 9×14 | Plateada, con halo |
+| Árboles grandes cercanos | 200×200 y 170×180 | Capa 5, copa ancha |
+| Ruinas | 96×110 y 34×90 | Capa 5, con musgo |
+| Copa del Colosal Roble | 300×200 | Capa 3, sobresale por encima de todo |
 
-Estilo de lo dibujado con matrices: contorno oscuro de 1 px, 2 o 3 tonos por color, luz desde arriba a la izquierda y sombra ovalada suave bajo los pies.
+Estilo: luz de luna desde arriba a la izquierda, rampas de 3 o 4 tonos por color, contorno oscuro solo donde hace falta (contorno selectivo) y el fuego como único acento cálido.
 
-## Retocar un píxel
+## Retocar el arte
 
-El Pacbel, el Tigre, los árboles medianos y grandes, las raíces y la flor del cielo están dibujados con **matrices de letras** en `data/sprites/`:
+Todo el arte nuevo se dibuja con **pxl** (gratuita, licencia MIT, https://github.com/uilianks/pxl), una herramienta que convierte un archivo de texto con instrucciones de dibujo en imágenes PNG. En este computador está en `.claude/skills/pxl-pixel-art/`; esa carpeta no se sube al repositorio. En otro computador, descarga pxl y ponlo en esa misma carpeta.
 
-| Archivo | Contenido |
-| --- | --- |
-| `data/sprites/pacbel.js` | El Pacbel: reposo, parpadeo, mirar a los lados, acomodar la capucha, impulso, caminar (6 cuadros por dirección), frenar (4) y giro |
-| `data/sprites/tigre.js` | El Tigre: cuerpo (respiración), cabeza (3 giros, orejas, ojos cerrados), melena de fuego (6 cuadros por giro), cola y caminando |
-| `data/sprites/arboles.js` | Robles, abetos y árboles viejos medianos y grandes, y las raíces |
-| `data/sprites/flores.js` | La flor del cielo |
-| `data/paleta.js` | Los 24 colores: qué color es cada letra |
+| Archivo | Contenido | Sale en |
+| --- | --- | --- |
+| `arte/pxl/pacbel.px.js` | El Pacbel de lado: cabeza dibujada píxel a píxel y cuerpo por poses; todas sus animaciones | `assets/sprites/pacbel.png` y `.json` |
+| `arte/pxl/escenario.px.js` | Baldosas del suelo (tierra, roca, cimas, pendientes, escalón, raíz, agua) y decorados | `assets/escenario/escenario.png` y `.json` |
+| `arte/pxl/capas.px.js` | Las capas del fondo y del primer plano | `assets/capas/*.png` |
+| `data/paleta.js` | Los colores: qué color es cada letra, y sus rampas | |
 
-Cada cuadro es una lista de filas de texto. Cada letra es un píxel y el punto `.` es transparente. Por ejemplo, en esta fila de la cara del Pacbel, `k` es el contorno, `W` el brillo, `B` la piel y `d` la sombra de la capucha:
+Para volver a dibujar después de un cambio, con [Node.js](https://nodejs.org) instalado (gratuito), abre una terminal en la carpeta del juego y escribe:
 
-```js
-.khdWWkWBWkBddk.,
+```
+node herramientas/arte.mjs            (todo)
+node herramientas/arte.mjs pacbel     (solo el Pacbel)
 ```
 
-Para retocar un píxel:
+Luego recarga el juego. La herramienta copia la paleta de `data/paleta.js` al dibujo, construye las imágenes y las deja en su sitio. También funde los píxeles sueltos que no aportan nada.
 
-1. Abre el archivo en VS Code y busca el cuadro (cada uno empieza con un comentario, por ejemplo `// caminar_derecha, cuadro 3 de 6`).
-2. Cuenta la fila (de arriba abajo, desde 0) y la columna (de izquierda a derecha, desde 0) del píxel.
-3. Cambia esa letra por la del color que quieres (mira `data/paleta.js`). No borres ni añadas letras: todas las filas de un cuadro deben medir lo mismo (16 en el Pacbel).
-4. Guarda y recarga el juego. Las texturas se vuelven a crear al arrancar.
+**Retocar al Pacbel.**
 
-Si una fila queda de otro largo o usas una letra que no está en la paleta, el juego lo avisa en la consola del navegador (F12) y dice qué cuadro y qué fila.
+- La **cabeza** (`_cabeza`, mirando a la derecha) es una matriz de letras: cada letra es un píxel del color que dice `data/paleta.js` y el punto `.` es transparente. Cambia una letra y vuelve a dibujar. `_cabeza_ojos_cerrados` y `_cabeza_frente` (para el giro) están justo debajo.
+- El **cuerpo** se dibuja con la función `pacbel(c, pose)`. Cada animación, al final del archivo, es una lista de poses: dónde van los pies, cuánto se inclina, cuánto vuela el manto (`vuelo`), si la barba se retrasa (`barba`), dónde cae la punta de la capucha (`punta`), etc. Por ejemplo, para que corra más inclinado, sube `inclina` en las poses de `pacbel_correr`.
+- Si cambias lo que avanza el pie en cada cuadro de caminar o correr, cambia también `pasoCaminar` o `pasoCorrer` en `data/movimiento.js`, para que los pies no resbalen.
+- Para ver un cuadro en letras con su regla de filas y columnas: `node .claude/skills/pxl-pixel-art/bin/pxl.js ascii arte/pxl/pacbel.px.js pacbel_caminar`.
+- Para revisar el dibujo: `node .claude/skills/pxl-pixel-art/bin/pxl.js lint arte/pxl/pacbel.px.js` avisa de píxeles sueltos, esquinas dobles y sombras mal puestas.
 
-Para cambiar un color en todos los dibujos a la vez, cambia su valor en `data/paleta.js`.
+| Animación | Cuadros |
+| --- | --- |
+| `pacbel_reposo` | 6, respirando |
+| `pacbel_mirar`, `pacbel_acomodar` | 6 cada una: mira hacia atrás o se acomoda la capucha, cada pocos segundos |
+| `pacbel_caminar` | 8 |
+| `pacbel_correr` | 8, inclinado hacia delante |
+| `pacbel_salto_impulso`, `_subida`, `_alto`, `_caida`, `_aterrizaje` | 1, 2, 1, 2 y 2 (al aterrizar se encoge un instante) |
+| `pacbel_impulso` | 3, con estela de siluetas plateadas |
+| `pacbel_girar`, `pacbel_frenar` | 3 y 4: el manto sigue un momento y se asienta |
 
-Consejo: VS Code tiene la opción **Ver → Ajuste de línea** (Alt + Z). Desactívala para que las filas no se partan y el dibujo se vea entero.
+## Movimiento del Pacbel: `data/movimiento.js`
 
-## Movimiento del Pacbel
-
-Los números que deciden cómo se siente caminar están en `data/movimiento.js`: velocidad, tiempo de aceleración y de frenado, el cuadro de impulso al echar a andar, los cuatro cuadros de frenar, cuánto dura el cuadro de giro, el ritmo de la respiración y del parpadeo, las variaciones en reposo (mirar a los lados, acomodarse la capucha), a qué distancia vuelve la cabeza hacia el Tigre y las motas de polvo. En el mismo archivo, `MOVIMIENTO_TIGRE` tiene los ritmos del Tigre: fuego, respiración, cola, orejas, parpadeo y a qué distancia mira al Pacbel.
-
-El balanceo de la cabeza con retraso, la inclinación al caminar, el vaivén de los brazos y el ondeo del manto y la barba están dibujados en los cuadros de `data/sprites/pacbel.js`.
-
-El cuadro de caminar avanza con la distancia recorrida (`pasoPorCuadro`: 3 px por cuadro), no con el reloj: así los pies nunca resbalan sobre el suelo, ni al acelerar ni al frenar. Si cambias el dibujo de los pasos, ajusta ese número a lo que avanza el pie en cada cuadro.
-
-## La noche: `data/ambiente.js`
-
-Todos los valores de la noche están en `data/ambiente.js`, con comentarios. Los tiempos van en milisegundos y las distancias en píxeles del juego.
-
-**Filtro de color (`noche`).** Se aplica a todo el mundo; la caja de diálogo y los textos quedan fuera.
+Todos los números que deciden cómo se siente moverse están en `data/movimiento.js`, con comentarios. Velocidades en píxeles por segundo y tiempos en milisegundos (una baldosa = 16 px).
 
 | Valor | Qué hace |
 | --- | --- |
-| `brillo` | 1 es como de día; más bajo, más oscuro |
-| `saturacion` | 0 deja los colores como de día; los negativos los apagan (-1 es blanco y negro) |
-| `tinte` | Cuánto se conserva de cada canal (`rojo`, `verde`, `azul`). Bajar el rojo y subir el azul enfría la imagen |
+| `velocidadCaminar`, `velocidadCorrer` | Velocidad máxima al caminar y al correr |
+| `tiempoAcelerar`, `tiempoFrenar` | Cuánto tarda en llegar a esa velocidad y en pararse: más alto = más peso |
+| `controlEnElAire` | Cuánto se puede corregir en el aire (1 = como en el suelo) |
+| `enElAgua` | Lo que frena el agua del lago |
+| `subidaSola` | Altura del escalón que sube sin saltar (8 = media baldosa) |
+| `velocidadSalto` | Fuerza del salto: más alto = salta más |
+| `gravedad`, `gravedadCaida` | Peso al subir y al bajar (cae algo más rápido de lo que sube) |
+| `cortarSalto` | Al soltar el salto pronto, cuánto se conserva de la subida (salto de altura variable) |
+| `caidaMaxima` | Velocidad máxima de caída |
+| `margenBorde` | Tiempo para saltar aún después de salir de un borde |
+| `margenSalto` | Un salto pulsado justo antes de tocar el suelo vale igual |
+| `velocidadImpulso`, `duracionImpulso`, `pausaImpulso` | Fuerza, duración y espera mínima del impulso |
+| `siluetas`, `vidaSilueta` | Cuántas siluetas plateadas deja el impulso y cuánto duran |
+| `pasoCaminar`, `pasoCorrer` | Píxeles que avanza por cuadro de animación (los pies no resbalan) |
+| `cuadroReposo`, `esperaVariaciones`, `pausaVariaciones` | Ritmo de la respiración y cada cuánto mira atrás o se acomoda la capucha |
+| `cuadroGiro`, `cuadrosFrenar`, `velocidadParaFrenar` | Ritmo del giro y del frenazo |
+| `cuadrosAterrizaje`, `caidaConPolvo` | Lo que dura el encogerse al aterrizar y desde qué caída levanta polvo |
+| `adelantoCamara` | Cuánto se adelanta la cámara hacia donde mira el Pacbel |
+| `suavidadCamara`, `suavidadCamaraVertical` | Lo suave que lo sigue (más bajo = más suave) |
+| `franjaVertical`, `alturaPacbelEnPantalla` | Cuándo se mueve la cámara en vertical y a qué altura de la pantalla queda el Pacbel |
 
-Para más adelante (el Silencio): `this.cambiarAmbiente({ brillo: 0.3 }, 6000)` en la escena del bosque pasa a otros valores poco a poco, en el tiempo indicado. Se pueden dar solo algunos valores; los demás se quedan como están.
+La animación de caminar y correr avanza con la distancia recorrida, no con el reloj: así los pies nunca resbalan, ni al acelerar ni al frenar.
+
+## La noche: `data/ambiente.js`
+
+Todos los valores de la noche están en `data/ambiente.js`, con comentarios.
+
+**Filtro de color (`noche`).** Se aplica a todo el mundo; las luces, los textos y la caja de diálogo quedan fuera. El arte ya está pintado de noche, así que el filtro es suave.
+
+| Valor | Qué hace |
+| --- | --- |
+| `brillo` | 1 sin cambio; más bajo, más oscuro |
+| `saturacion` | 0 sin cambio; los negativos apagan los colores |
+| `tinte` | Cuánto se conserva de cada canal (`rojo`, `verde`, `azul`) |
+
+Para más adelante (el Silencio): `this.cambiarAmbiente({ brillo: 0.3 }, 6000)` en la escena del bosque pasa a otros valores poco a poco, en el tiempo indicado.
 
 **Luces (`luces`).**
 
 | Valor | Qué hace |
 | --- | --- |
-| `claros` | Los claros de luna: columna y fila de la casilla (como en `data/bosque.js`) y radio en casillas |
-| `intensidadClaros` | Fuerza de la luz de los claros (0 no se ven, 1 muy marcados) |
-| `colorLuna` | Color de la luz de luna (también del polvo de los claros y del brillo del agua) |
-| `sombraCopas` | Oscuridad de la sombra bajo las copas (0 sin sombra, 1 negra) |
-| `luzTigre.intensidad` | Fuerza de la luz cálida que el fuego del Tigre echa sobre el suelo |
-| `luzTigre.radio` | Tamaño de esa mancha de luz |
-| `luzTigre.pulso` | Cuánto late esa luz con la melena (0 fija) |
-| `luzTigre.color` | Color de esa luz |
-| `resplandorTigre` | Fuerza del resplandor grande del Tigre, el que se ve desde lejos entre los árboles |
-| `brilloFlores` | Fuerza del halo plateado de las flores del cielo |
-| `colorFlores` | Color de ese halo |
-
-**Movimiento del mundo (`mundo`).**
-
-| Valor | Qué hace |
-| --- | --- |
-| `vaivenCopas` | Píxeles que se mece cada copa a cada lado (0 quietas) |
-| `periodoCopas` | Duración mínima y máxima de una ida y vuelta; cada árbol elige la suya |
-| `pausaBrilloAgua` | Pausa mínima y máxima entre brillos sobre el lago |
+| `claros` | Los rayos de luna entre las copas: columna del mapa (`x`) y ancho, en baldosas |
+| `intensidadClaros` | Fuerza de esa luz |
+| `colorLuna` | Color de la luz de luna (también del polvo de los rayos y del brillo del agua) |
+| `brilloFlores`, `colorFlores` | Halo plateado de las flores del cielo |
 | `pausaDestelloFlores` | Pausa mínima y máxima entre destellos de flores |
+| `pausaBrilloAgua` | Pausa entre brillos que se deslizan sobre el lago |
 
 **Partículas (`particulas`).** Pocas y suaves: nada debe tapar al Pacbel.
 
 | Valor | Qué hace |
 | --- | --- |
-| `luciernagas` | Luciérnagas en todo el bosque |
-| `luciernagasLago` | Cuántas de ellas viven junto al lago |
-| `pausaHojas` | Pausa mínima y máxima entre hojas que caen de las copas cercanas |
-| `polvoPorClaro` | Motas de polvo que flotan en cada claro de luna |
-| `niebla` | Opacidad de la niebla de los bordes de la pantalla (0 sin niebla) |
-| `brasasTigre` | Cuántas columnas de brasas suben de la melena del Tigre |
+| `luciernagas`, `luciernagasLago` | Luciérnagas en todo el bosque y cuántas de ellas viven junto al lago |
+| `pausaHojas` | Pausa entre hojas que caen |
+| `polvoPorClaro` | Motas de polvo que flotan en cada rayo de luna |
+| `niebla`, `nieblaLago` | Niebla de los bordes de la pantalla y niebla baja sobre el agua |
+| `mecerHierba` | Cuánto se mece la hierba |
 
 **Sonido (`sonido`).** Volúmenes de 0 (silencio) a 1 (máximo).
 
 | Valor | Qué hace |
 | --- | --- |
 | `fundidoEntrada` | Tiempo que tarda todo en llegar a su volumen tras la primera tecla |
-| `pasosHierba` | Volumen de los pasos sobre la hierba |
-| `pasosSendero` | Volumen de los pasos sobre el sendero |
-| `fuego.volumen` | Volumen del crepitar del fuego del Tigre estando a su lado |
-| `fuego.distanciaPlena` | Distancia (en baldosas) a la que ya suena con todo su volumen |
-| `fuego.distanciaSilencio` | Distancia (en baldosas) a partir de la cual no se oye nada |
-| `fuego.curva` | Cómo sube al acercarse (1 = parejo; más alto = más suave al principio) |
-| `fuego.suavizado` | Milisegundos que tarda el volumen en seguir al Pacbel |
-| `fuego.fundidoSalida` | Milisegundos del fundido cuando el Tigre se va |
+| `pasosHierba`, `pasosRoca`, `pasosAgua` | Volumen de los pasos según lo que pisa |
+| `aterrizaje` | Volumen del golpe al caer |
+| `lago.volumen`, `lago.distanciaPlena`, `lago.distanciaSilencio`, `lago.curva`, `lago.suavizado` | El agua del lago, que solo se oye cerca (distancias en baldosas) |
 
 El volumen de la música está en `data/musica.js`.
 
@@ -192,7 +210,7 @@ El volumen de la música está en `data/musica.js`.
 
 La música del bosque se carga siempre del mismo archivo: `assets/musica/bosque.ogg` (y, si el navegador no reproduce OGG, `assets/musica/bosque.mp3`). Para poner tu música basta con reemplazar ese archivo por el tuyo, con el mismo nombre. No hay que tocar el código.
 
-- **Formato:** OGG (Vorbis) es el principal. Añade también una copia en MP3 con el nombre `bosque.mp3` para Safari en Mac y iPhone, que no siempre reproduce OGG. Ahora solo está el OGG.
+- **Formato:** OGG (Vorbis) es el principal. Añade también una copia en MP3 con el nombre `bosque.mp3` para Safari en Mac y iPhone, que no siempre reproduce OGG. Ahora están los dos.
 - **Calidad recomendada:** 44,1 kHz, estéreo, OGG calidad 5 o 6 (unos 160 kbps) y MP3 de 160 a 192 kbps. Más calidad pesa más y tarda más en cargar, sin que se note en un juego.
 - **Volumen:** cámbialo en `data/musica.js` (`volumen`, de 0 a 1). Ahí también se elige si se repite (`bucle`).
 - **Bucle sin cortes:** la pieza vuelve a empezar al terminar. Para que no se note el salto:
@@ -210,71 +228,113 @@ Para añadir otra pieza (por ejemplo, para otra zona), añade una entrada en `da
 | --- | --- |
 | `index.html` | Página del juego |
 | `src/main.js` | Configuración de Phaser, la versión (`VERSION`) y la ampliación entera |
-| `src/medidas.js` | Resolución interna y medida de la baldosa |
-| `src/scenes/Arranque.js` | Carga el paquete y los diálogos, y crea todas las texturas |
-| `src/scenes/Bosque.js` | El bosque, el orden de dibujo, las copas transparentes, las dos cámaras y la conversación con el Tigre |
+| `src/scenes/Arranque.js` | Carga imágenes, sonidos y diálogos, y crea las texturas hechas con código |
+| `src/scenes/Bosque.js` | El bosque: escenario, capas, el Pacbel, la cámara y las conversaciones |
 | `src/scenes/Dialogo.js` | La caja de diálogo, reutilizable por todos los personajes |
-| `src/pacbel.js` | Movimiento y animación del Pacbel |
-| `src/tigre.js` | El Tigre: capas, respiración, mirada, fuego, su luz y su partida |
+| `src/escenario.js` | Lee `data/bosque.js`: qué es sólido, pendientes, raíces, agua, y dibuja el suelo eligiendo cada baldosa según sus vecinas |
+| `src/fondo.js` | Las capas del fondo y del primer plano, con su desplazamiento (parallax) |
+| `src/pacbel.js` | Movimiento, salto, impulso y animación del Pacbel |
+| `src/controles.js` | Teclado y mando juntos |
 | `src/ambiente.js` | El filtro de color de la noche y `cambiarAmbiente` |
-| `src/luces.js` | Claros de luna, sombras, halos y destellos de flores, brillo del agua y vaivén de las copas |
-| `src/particulas.js` | Luciérnagas, hojas, polvo de los claros y niebla |
-| `src/sonido.js` | Música, pasos, fuego y la tecla M |
+| `src/luces.js` | Rayos de luna, halos y destellos de flores y brillo del agua |
+| `src/particulas.js` | Luciérnagas, hojas, polvo de los rayos, niebla, hierba que se mece y polvo de los pasos |
+| `src/sonido.js` | Música, pasos según el suelo, el lago y la tecla M |
 | `src/sonidoCercano.js` | Sonido en bucle que sale de un punto y solo se oye cerca (reutilizable) |
 | `src/capaNitida.js` | Lienzo encima del juego, a resolución real: letras de la caja de diálogo (y, más adelante, retratos) |
-| `src/texturasNoche.js` | Texturas de luz, sombra, niebla, hojas y motas, dibujadas con código |
-| `src/suelo.js` | Hierba, senderos y lago: elige cada baldosa según sus vecinas |
-| `src/vegetacion.js` | Reparte árboles, matas, flores y decorados (con semilla fija) |
-| `src/matrices.js` | Convierte las matrices de letras en texturas |
+| `src/texturasNoche.js` | Texturas de luz, niebla, hojas y motas, dibujadas con código |
 | `src/dialogos.js` | Lee y compila los archivos `.ink` |
 | `src/estado.js` | Estado de la partida y balance oculto |
-| `src/fuente.js` | Texto pixel nítido (normal y cursiva) |
+| `src/fuente.js` | Texto pixel nítido |
 | `src/retratos.js` | Retratos de la caja de diálogo |
-| `src/dibujo.js` | Ayudas para dibujar con código (retratos, caja, sombra) |
-| `data/bosque.js` | Mapa del bosque, editable como texto |
-| `data/decorados.js` | Qué recorte del paquete usa cada decorado y qué parte bloquea |
-| `data/movimiento.js` | Cómo se mueven el Pacbel y el Tigre |
-| `data/ambiente.js` | La noche: color, luces, movimiento del mundo, partículas y volúmenes |
+| `src/dibujo.js` | Ayudas para dibujar con código (retratos, caja) |
+| `data/pantalla.js` | Resolución interna (384×216) y medida de la baldosa |
+| `data/bosque.js` | El Bosque de la Frontera Este, editable como texto |
+| `data/capas.js` | Las capas del fondo: imagen, velocidad y altura |
+| `data/movimiento.js` | Cómo se mueve el Pacbel y cómo lo sigue la cámara |
+| `data/ambiente.js` | La noche: color, luces, partículas y volúmenes |
 | `data/cajaDialogo.js` | La caja de diálogo: fuente, tamaños, colores y opacidad |
-| `data/musica.js` | Lista de música: archivo, volumen y bucle |
-| `data/paleta.js` | Paleta de los dibujos con matrices |
-| `data/sprites/` | El Pacbel, el Tigre, los árboles y la flor, píxel a píxel |
+| `data/musica.js` | Lista de música: archivos, volumen y bucle |
+| `data/paleta.js` | Paleta del juego y sus rampas |
 | `data/personajes.js` | Personajes que hablan: nombre, colores y retrato |
 | `data/dialogos/` | Diálogos en Ink y su lista |
-| `assets/ninja-adventure/` | Las tres láminas de baldosas usadas del paquete y su licencia |
-| `assets/fuentes/` | Fuentes y sus licencias |
-| `assets/musica/` | Música (`bosque.ogg`) |
-| `assets/sonidos/` | Pasos y fuego |
+| `arte/pxl/` | El arte dibujado con pxl (`.px.js`); `out/` es temporal y no se sube |
+| `arte/efectos/` | Los efectos de polvo y aterrizaje, para pixelfx |
+| `assets/sprites/` | El Pacbel (hoja PNG y JSON) |
+| `assets/escenario/` | Baldosas y decorados (hoja PNG y JSON) |
+| `assets/capas/` | Imágenes de las capas del fondo y del primer plano |
 | `assets/efectos/` | Hojas de efectos de pixelfx (PNG y JSON) y su licencia |
-| `assets/retratos/` | Retratos reales (vacía por ahora) |
+| `assets/fuentes/` | Fuentes y sus licencias |
+| `assets/musica/` | Música (`bosque.ogg` y `bosque.mp3`) |
+| `assets/sonidos/` | Pasos, aterrizaje, lago y (para P4b) fuego |
+| `assets/retratos/` | Retratos |
+| `assets/ninja-adventure/` | Licencia del paquete Ninja Adventure |
 | `lib/` | Phaser e inkjs |
+| `herramientas/arte.mjs` | Vuelve a dibujar el arte de `arte/pxl/` (`node herramientas/arte.mjs`) |
+| `herramientas/efectos.mjs` | Vuelve a generar los efectos de polvo con pixelfx (necesita pixelfx en `F:\recursos\pixelfx\pixelfx-main`) |
 | `herramientas/crepitar.mjs` | Genera el sonido del fuego (`node herramientas/crepitar.mjs`) |
 
 ### Retratos
 
 Los retratos miden 64×64. Para usar uno real, guarda la imagen en `assets/retratos/` con el `id` del personaje (por ejemplo `el-tigre.png`) y cambia `imagen: false` a `imagen: true` en `data/personajes.js`.
 
-### Editar el mapa
+### Editar el bosque: `data/bosque.js`
 
-`data/bosque.js` tiene el bosque como filas de texto, una letra por baldosa. Todas las filas deben tener el mismo largo (60).
+El bosque son **8 bloques de 24×24 letras**, uno por pantalla, de Oeste a Este. Cada letra es una baldosa de 16×16. Para cambiar el terreno basta con cambiar letras, guardar y recargar: nada es al azar, el bosque sale igual siempre. Todas las filas de un bloque deben medir 24 y cada bloque tener 24 filas.
+
+Terreno:
 
 | Letra | Qué es |
 | --- | --- |
-| `T` | Zona de bosque: el juego reparte árboles de varios tipos y tamaños, con las copas solapadas. Las zonas grandes bloquean enteras; en las pequeñas solo bloquean los troncos |
-| `~` | Agua del lago (bloquea; las orillas se ajustan solas) |
-| `.` | Hierba (a veces con una mata) |
-| `,` | Sendero de tierra (sus bordes se ajustan solos) |
-| `*` | Flores del cielo, plateadas |
-| `b` | Arbusto pequeño (bloquea) |
-| `B` | Arbusto grande (bloquea) |
-| `o` | Piedra (bloquea) |
-| `l` | Tronco caído (bloquea) |
-| `u` | Tocón (bloquea) |
-| `r` | Raíces que asoman (se pisan) |
-| `A` | Punto de inicio del Pacbel |
-| `G` | El Tigre |
+| `.` | Aire |
+| `#` | Tierra. Si tiene aire encima, lleva hierba (pasos de hierba) |
+| `R` | Roca. Si tiene aire encima, roca desnuda con musgo (pasos de roca) |
+| `a` `b` | Pendiente suave que sube hacia el Este. Siempre juntas y en la misma fila, `ab`: suben una baldosa en dos |
+| `c` `d` | Pendiente suave que baja hacia el Este. Siempre juntas y en la misma fila, `cd` |
+| `_` | Escalón bajo (media baldosa): el Pacbel lo sube solo, sin saltar |
+| `=` | Raíz gruesa: se atraviesa desde abajo y se pisa desde arriba |
+| `~` | Agua poco honda del lago: se camina por dentro, más despacio |
 
-Los árboles y las matas se colocan con una semilla fija (`semilla` en el mismo archivo): el bosque sale idéntico en cada recarga. Cambiar la semilla da otro reparto con la misma forma.
+Debajo de una pendiente, un escalón o el agua tiene que haber suelo (`#` o `R`). Una pared de más de media baldosa hay que saltarla; el salto llega a unas 2,5 baldosas.
+
+Cosas (van en la casilla de aire justo encima del suelo):
+
+| Letra | Qué es |
+| --- | --- |
+| `P` | Dónde empieza el Pacbel |
+| `T` | Dónde estará el Tigre (P4b; por ahora no hay nada) |
+| `m`, `n` | Arbusto nevado grande y pequeño |
+| `f` | Flor del cielo |
+| `h` | Mata de hierba que se mece |
+| `p` | Piedra con musgo |
+
+Las raíces que cuelgan bajo los salientes, la hierba de las cimas y los bordes de roca cortada salen solos.
+
+### Las capas del fondo: `data/capas.js`
+
+Siete capas, de lejos a cerca. Cada una es una imagen de `assets/capas/` que se puede reemplazar por otra con el mismo nombre (por ejemplo, un fondo pintado a mano), o volver a dibujar con `arte/pxl/capas.px.js`.
+
+| Capa | Imágenes | Velocidad |
+| --- | --- | --- |
+| 1. Cielo con degradado, luna y estrellas | `cielo.png` | 0 (quieto) |
+| 2. Cordillera Déin Nártex con nieve plateada, y nubes | `montanas.png`, `nubes.png` | 0,05 y 0,08 |
+| 3. Bosque lejano y copa del Colosal Roble | `bosque_lejano.png`, `pieza_roble.png` | 0,2 y 0,16 |
+| 4. Bosque medio | `bosque_medio.png` | 0,38 |
+| 5. Árboles grandes y ruinas con musgo | `pieza_arbol_*.png`, `pieza_ruina_*.png` | 0,7 |
+| 6. Plano del juego | el suelo de `data/bosque.js` | 1 |
+| 7. Primer plano: hierba alta y ramas, semitransparentes | `pieza_hierba_alta.png`, `pieza_rama.png` | 1,3 |
+
+En cada capa:
+
+| Valor | Qué hace |
+| --- | --- |
+| `velocidad` | Cuánto se desplaza al moverse la cámara: 0 quieta, 1 como el suelo, más de 1 por delante |
+| `velocidadY` | Lo mismo en vertical |
+| `y` | Altura en la pantalla del borde de arriba de la imagen |
+| `repetir` | La imagen se repite a lo ancho, sin fin |
+| `relleno` | Color que rellena por debajo de la imagen, para que nunca se vea un hueco |
+| `deriva` | Píxeles por segundo que se mueve sola (las nubes) |
+| `alfa` | Transparencia (1 = opaca) |
+| `piezas` | Imágenes sueltas: `en` es la columna del mapa donde la pieza queda en el centro de la pantalla |
 
 ## Derechos
 

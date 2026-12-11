@@ -1,5 +1,5 @@
-// Ayudas para dibujar con código las texturas que no son matrices de letras
-// (retratos, caja de diálogo, sombra, polvo…). Las matrices están en src/matrices.js.
+// Ayudas para dibujar con código texturas pequeñas (retratos provisionales,
+// marcas de la caja de diálogo…). El arte del juego se hace con pxl (arte/pxl/).
 //
 // Todas las texturas se crean con crearTextura(): si ya existe una textura con
 // esa clave (por ejemplo, una imagen real cargada en Arranque), no se dibuja.

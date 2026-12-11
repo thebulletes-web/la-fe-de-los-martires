@@ -1,76 +1,62 @@
-// Cómo se mueve el Pacbel. Cambia estos números para ajustar la sensación al caminar.
+// Cómo se mueve el Pacbel. Cambia estos números para ajustar la sensación.
 //
-// Todas las distancias van en píxeles del juego (no de la pantalla) y los tiempos
-// en milisegundos.
+// Distancias en píxeles del juego (una baldosa = 16), velocidades en píxeles por
+// segundo y tiempos en milisegundos.
 
 export const MOVIMIENTO = {
-  // Velocidad al caminar, en píxeles por segundo (en diagonal es la misma)
-  velocidad: 60,
+  // ---------- Caminar y correr ----------
+  velocidadCaminar: 66,
+  velocidadCorrer: 124,        // con Shift (o el gatillo derecho del mando)
+  tiempoAcelerar: 130,         // de quieto a la velocidad máxima
+  tiempoFrenar: 110,           // de la velocidad máxima a quieto, al soltar
+  controlEnElAire: 0.65,       // cuánto se puede corregir en el aire (1 = igual que en el suelo)
+  enElAgua: 0.75,              // dentro del agua del lago se va algo más despacio
 
-  // Tiempo para llegar a la velocidad máxima desde quieto
-  aceleracion: 100,
+  // Escalones: altura que el Pacbel sube solo, sin saltar (media baldosa = 8)
+  subidaSola: 8,
+  // Tiempo en que la figura sube suavemente el escalón (el cuerpo ya está arriba)
+  suavizarEscalon: 90,
 
-  // Tiempo para frenar del todo al soltar las teclas
-  frenado: 90,
+  // ---------- Salto ----------
+  velocidadSalto: 272,         // impulso hacia arriba al saltar (unas 2,5 baldosas de alto)
+  gravedad: 920,               // mientras sube
+  gravedadCaida: 1350,         // mientras baja (cae algo más rápido que sube: más peso)
+  cortarSalto: 0.42,           // al soltar la tecla mientras sube, la subida se corta a esta parte
+  caidaMaxima: 330,
+  margenBorde: 100,            // aún puede saltar este tiempo después de salir de un borde
+  margenSalto: 120,            // un salto pulsado este tiempo antes de tocar el suelo vale igual
 
-  // Distancia que avanza el pie apoyado en cada cuadro de la animación de caminar.
-  // El cuadro cambia según la distancia recorrida, no según el reloj: así los pies
-  // nunca resbalan sobre el suelo, ni al acelerar ni al frenar.
-  // Debe coincidir con lo que avanza el pie en data/sprites/pacbel.js (3 px).
-  pasoPorCuadro: 3,
+  // ---------- Impulso (X o K) ----------
+  velocidadImpulso: 270,
+  duracionImpulso: 150,
+  pausaImpulso: 320,           // tiempo mínimo entre dos impulsos
+  siluetas: 3,                 // siluetas plateadas de la estela
+  vidaSilueta: 220,            // lo que tarda cada silueta en desvanecerse
 
-  // Cuadros de la animación de caminar en que un pie toca el suelo (salen motas de polvo)
-  cuadrosConPisada: [0, 3],
+  // ---------- Animación ----------
+  // El cuadro de caminar y de correr cambia según la distancia recorrida, no según el
+  // reloj: así los pies no resbalan. Deben coincidir con lo que retrocede el pie apoyado
+  // en cada cuadro de arte/pxl/pacbel.px.js (4 px al caminar, 6 al correr).
+  pasoCaminar: 4,
+  pasoCorrer: 6,
+  cuadrosConPisada: [0, 4],    // cuadros de caminar/correr en que un pie toca el suelo
+  cuadroReposo: 170,           // duración de cada cuadro de la respiración
+  esperaVariaciones: 4000,     // tiempo quieto antes de mirar atrás o acomodarse la capucha
+  pausaVariaciones: [4500, 7500],
+  cuadroVariacion: 150,
+  cuadroGiro: 55,
+  cuadrosFrenar: [70, 80, 100, 130],   // el manto sigue un instante y se asienta
+  velocidadParaFrenar: 45,     // por debajo de esta velocidad se detiene sin la animación de frenar
+  cuadroImpulsoSalto: 60,      // el cuadro en que se agacha antes de despegar
+  cuadrosAterrizaje: [60, 90], // se encoge un instante al tocar el suelo
+  caidaConPolvo: 160,          // velocidad de caída a partir de la cual levanta polvo al aterrizar
 
-  // Cuánto dura el cuadro intermedio al girar (por ejemplo, de mirar abajo a mirar a un lado)
-  duracionGiro: 70,
-
-  // Al echar a andar desde quieto: un cuadro de impulso (se inclina y adelanta un pie)
-  duracionImpulso: 90,
-
-  // Al detenerse, el manto, la capucha y la barba siguen moviéndose y se asientan
-  // poco a poco: cuatro cuadros, cada uno algo más largo que el anterior
-  duracionFrenar: [80, 100, 120, 150],
-
-  // Respiración en reposo: duración de cada uno de los dos cuadros
-  duracionRespiracion: 900,
-
-  // Parpadeo: pausas entre parpadeos (se repiten en este orden) y lo que dura cada uno
-  pausasParpadeo: [3200, 4700, 2600],
-  duracionParpadeo: 130,
-
-  // Variaciones en reposo: tras este tiempo quieto empieza a mirar a los lados o a
-  // acomodarse la capucha, con una pausa entre variaciones elegida entre estos dos valores
-  esperaVariaciones: 3500,
-  pausaVariaciones: [3500, 6500],
-  // Lo que dura cada mirada a un lado y cada cuadro de acomodar la capucha
-  duracionMirada: 750,
-  duracionAcomodar: 200,
-
-  // Si el Tigre está a menos de esta distancia (de pies a pies), el Pacbel vuelve
-  // la cabeza hacia él cuando está quieto
-  distanciaMirarTigre: 70,
-
-  // Motas de polvo al pisar: cuánto tardan en desvanecerse
-  duracionPolvo: 320,
-};
-
-// Cómo se mueve el Tigre sentado
-export const MOVIMIENTO_TIGRE = {
-  // Cuadros por segundo del fuego de la melena (6 cuadros)
-  fuegoPorSegundo: 9,
-  // Respiración: duración de inspirar y de espirar (el pecho y la cabeza suben un píxel)
-  duracionRespiracion: 1300,
-  // Pausas entre movimientos de cola: se elige una al azar entre estos dos valores
-  pausaCola: [2000, 4000],
-  // Pausas entre movimientos de oreja, y lo que dura cada uno
-  pausaOrejas: [2500, 6000],
-  duracionOreja: 220,
-  // Parpadeo: pausas y duración
-  pausaParpadeo: [2600, 4800],
-  duracionParpadeo: 140,
-  // Si el Pacbel se acerca a menos de esta distancia, el Tigre lo mira
-  distanciaMirar: 110,
-  // Diferencia horizontal a partir de la cual gira la cabeza a un lado
-  margenGiro: 14,
+  // ---------- Cámara ----------
+  adelantoCamara: 36,          // cuánto se adelanta hacia donde mira el Pacbel
+  suavidadCamara: 0.08,        // 0 a 1: más bajo = más suave
+  suavidadCamaraVertical: 0.05,
+  // La cámara solo se mueve en vertical cuando el Pacbel pisa suelo a otra altura, o
+  // si se sale de esta franja de la pantalla (de arriba a abajo, en partes de la altura)
+  franjaVertical: [0.3, 0.78],
+  alturaPacbelEnPantalla: 0.72, // dónde queda el Pacbel (pies) cuando la cámara está quieta
 };

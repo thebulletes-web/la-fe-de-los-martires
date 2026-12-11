@@ -4,13 +4,13 @@
 
 import { cargarFuente } from './fuente.js';
 import { cargarFuenteNitida } from './capaNitida.js';
-import { ANCHO, ALTO } from './medidas.js';
+import { ANCHO, ALTO } from '../data/pantalla.js';
 import { Arranque } from './scenes/Arranque.js';
 import { Bosque } from './scenes/Bosque.js';
 import { Dialogo } from './scenes/Dialogo.js';
 
 // Versión del juego que se muestra en pantalla
-export const VERSION = 'v0.3.1b';
+export const VERSION = 'v0.4';
 
 // Ampliación entera más grande que cabe en la ventana (×1, ×2, ×3…).
 // Nunca se amplía por un número con decimales: los píxeles quedarían desiguales.
@@ -33,10 +33,8 @@ const configuracion = {
     zoom: zoomEntero(),
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  physics: {
-    default: 'arcade',
-    arcade: { debug: false },
-  },
+  // El mando se lee junto con el teclado (src/controles.js)
+  input: { gamepad: true },
   callbacks: {
     // Deja la versión disponible para todas las escenas
     preBoot: (juego) => juego.registry.set('version', VERSION),

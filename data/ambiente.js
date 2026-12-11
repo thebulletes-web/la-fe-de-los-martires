@@ -1,104 +1,61 @@
-// La noche del bosque: color, luces, movimiento del mundo, partículas y volúmenes.
+// La noche del bosque: color, luces, partículas y volúmenes.
 //
 // Todo lo de aquí se puede cambiar sin tocar el código. Los tiempos van en
-// milisegundos y las distancias en píxeles del juego (no de la pantalla).
+// milisegundos; las posiciones, en columnas del mapa (data/bosque.js).
 
 export const AMBIENTE = {
   // ---------- Filtro de color de la noche ----------
-  // Se aplica a todo el mundo (suelo, árboles, personajes). La caja de diálogo y
-  // los textos quedan fuera: se ven siempre con sus colores.
-  // Más adelante el Silencio podrá cambiar estos valores poco a poco con
-  // cambiarAmbiente() (src/ambiente.js).
+  // Se aplica a todo el mundo (capas, suelo, el Pacbel). Las luces, las luciérnagas,
+  // los textos y la caja de diálogo quedan fuera. El arte ya está pintado de noche,
+  // así que el filtro es suave. Más adelante el Silencio podrá cambiarlo poco a poco
+  // con cambiarAmbiente() (src/ambiente.js).
   noche: {
-    // Brillo: 1 = como de día; más bajo = más oscuro
-    brillo: 0.46,
-    // Saturación: 0 = colores de día; -1 = blanco y negro; valores negativos apagan el color
-    saturacion: -0.45,
-    // Tinte: cuánto se conserva de cada canal (rojo, verde, azul). Bajar el rojo y
-    // subir el azul enfría la imagen
-    tinte: { rojo: 0.8, verde: 0.96, azul: 1.24 },
+    brillo: 0.96,              // 1 = sin cambio; más bajo = más oscuro
+    saturacion: -0.08,         // 0 = sin cambio; negativo = colores más apagados
+    tinte: { rojo: 0.95, verde: 1, azul: 1.06 },
   },
 
   // ---------- Luces ----------
   luces: {
-    // Claros de luna: casillas del mapa (columna, fila, como en data/bosque.js) y
-    // radio en casillas. Son manchas suaves de luz fría, de bordes difusos.
+    // Claros de luna: rayos de luz fría que caen entre las copas (columna y ancho en baldosas)
     claros: [
-      { x: 8, y: 35, radio: 2.6 },
-      { x: 12, y: 15, radio: 2.4 },
-      { x: 27, y: 32, radio: 2.2 },
-      { x: 33, y: 4, radio: 2.5 },
-      { x: 41, y: 15, radio: 2.2 },
-      { x: 24, y: 3, radio: 2 },
-      { x: 48, y: 33, radio: 2.2 },
-      { x: 3, y: 24, radio: 1.6 },
+      { x: 6, ancho: 3 }, { x: 25, ancho: 2.5 }, { x: 41, ancho: 3 }, { x: 63, ancho: 2 },
+      { x: 84, ancho: 3.5 }, { x: 109, ancho: 2.5 }, { x: 131, ancho: 3 }, { x: 170, ancho: 5 },
     ],
-    // Fuerza de la luz de los claros (0 = no se ven; 1 = muy marcados)
-    intensidadClaros: 0.26,
-    // Color de la luz de luna
+    intensidadClaros: 0.16,    // fuerza de la luz de los rayos (0 a 1)
     colorLuna: 0x9cbde6,
-
-    // Sombra bajo las copas de los árboles (0 = sin sombra; 1 = negra)
-    sombraCopas: 0.32,
-
-    // Luz cálida que el fuego del Tigre echa sobre el suelo
-    luzTigre: {
-      intensidad: 0.42,      // fuerza (0 a 1)
-      radio: 46,             // radio horizontal de la mancha de luz
-      pulso: 0.18,           // cuánto late con la melena (0 = fija)
-      color: 0xff8c3c,
-    },
-    // Resplandor grande del Tigre, visible desde lejos entre los árboles
-    resplandorTigre: 0.55,
-
-    // Halo plateado de las flores del cielo
-    brilloFlores: 0.32,
+    brilloFlores: 0.3,         // halo plateado de las flores del cielo
     colorFlores: 0xc8d8e8,
-  },
-
-  // ---------- Movimiento del mundo ----------
-  mundo: {
-    // Vaivén de las copas: píxeles a cada lado y duración de una ida y vuelta.
-    // Cada árbol elige su duración entre el mínimo y el máximo.
-    vaivenCopas: 1,
-    periodoCopas: [3800, 6400],
-    // Brillo que se desliza sobre el agua del lago: pausa entre brillos
-    pausaBrilloAgua: [900, 2200],
-    // Destello de una flor: pausa entre destellos
     pausaDestelloFlores: [700, 1800],
+    pausaBrilloAgua: [500, 1400],   // brillos que se deslizan sobre el agua
   },
 
   // ---------- Partículas (pocas y suaves: nada debe tapar al Pacbel) ----------
   particulas: {
-    // Luciérnagas en todo el bosque, y cuántas de ellas viven junto al lago
-    luciernagas: 34,
-    luciernagasLago: 16,
-    // Hojas que caen de las copas: pausa entre hojas (solo cerca de la cámara)
-    pausaHojas: [1400, 3200],
-    // Motas de polvo flotando en cada claro de luna
-    polvoPorClaro: 5,
-    // Niebla en los bordes de la pantalla: opacidad (0 = sin niebla)
-    niebla: 0.3,
-    // Brasas que suben de la melena del Tigre (cuántas animaciones a la vez)
-    brasasTigre: 2,
+    luciernagas: 30,
+    luciernagasLago: 16,       // de ellas, cuántas viven junto al lago
+    pausaHojas: [900, 2200],   // hojas que caen de las copas (cerca de la cámara)
+    polvoPorClaro: 6,          // motas de polvo flotando en cada rayo de luna
+    niebla: 0.32,              // niebla en los bordes de la pantalla (0 = sin niebla)
+    nieblaLago: 0.22,          // niebla baja sobre el agua
+    mecerHierba: 0.12,         // cuánto se inclina la hierba (en radianes)
   },
 
   // ---------- Sonido ----------
   // El volumen de la música está en data/musica.js
   sonido: {
-    // Fundido de entrada al empezar a sonar (tras la primera tecla)
-    fundidoEntrada: 2500,
-    // Pasos sobre la hierba y sobre el sendero
+    fundidoEntrada: 2500,      // fundido al empezar a sonar (tras la primera tecla)
     pasosHierba: 0.22,
-    pasosSendero: 0.16,
-    // Crepitar del fuego del Tigre. Las distancias van en baldosas (16 px).
-    fuego: {
-      volumen: 0.4,            // volumen máximo, al lado del Tigre (0 a 1)
-      distanciaPlena: 1.5,     // a esta distancia o menos suena con todo su volumen
-      distanciaSilencio: 8,    // a esta distancia o más, silencio total
-      curva: 1.6,              // 1 = sube parejo al acercarse; más alto = más suave al principio
-      suavizado: 200,          // ms que tarda el volumen en seguir al Pacbel (sin saltos)
-      fundidoSalida: 3000,     // ms del fundido cuando el Tigre se va
+    pasosRoca: 0.16,
+    pasosAgua: 0.2,
+    aterrizaje: 0.26,
+    // El lago suena solo cerca del agua (distancias en baldosas, desde la orilla más cercana)
+    lago: {
+      volumen: 0.32,
+      distanciaPlena: 2,
+      distanciaSilencio: 14,
+      curva: 1.4,
+      suavizado: 300,
     },
   },
 };

@@ -3,14 +3,14 @@
 // - Nada suena hasta la primera tecla (los navegadores no dejan sonar una página
 //   antes de que la persona haga algo); entonces todo entra con un fundido.
 // - La tecla M silencia y devuelve el sonido.
-// - Pasos suaves al ritmo del polvo de cada pisada, distintos sobre el sendero.
-// - El crepitar suave del fuego del Tigre: solo se oye cerca de él (SonidoCercano,
-//   src/sonidoCercano.js) y se apaga con un fundido cuando el Tigre se va.
+// - Pasos al ritmo de los pies: distintos sobre hierba, sobre roca y dentro del agua.
+//   Al aterrizar, un paso más fuerte.
+// - El lago suena solo cerca del agua (SonidoCercano, src/sonidoCercano.js).
 // Volúmenes en data/ambiente.js (sonido) y data/musica.js.
 
 import { AMBIENTE } from '../data/ambiente.js';
 import { MUSICA } from '../data/musica.js';
-import { BALDOSA } from './medidas.js';
+import { BALDOSA } from '../data/pantalla.js';
 import { SonidoCercano } from './sonidoCercano.js';
 
 const S = AMBIENTE.sonido;
@@ -20,20 +20,23 @@ export function cargarSonidos(escena) {
   for (const [nombre, pieza] of Object.entries(MUSICA)) escena.load.audio(`musica_${nombre}`, pieza.archivos);
   escena.load.audio('paso_hierba_1', 'assets/sonidos/paso_hierba_1.wav');
   escena.load.audio('paso_hierba_2', 'assets/sonidos/paso_hierba_2.wav');
-  escena.load.audio('paso_sendero', 'assets/sonidos/paso_sendero.wav');
-  escena.load.audio('fuego', 'assets/sonidos/fuego_crepitar.wav');
+  escena.load.audio('paso_roca', 'assets/sonidos/paso_roca.wav');
+  escena.load.audio('paso_agua', 'assets/sonidos/paso_agua.wav');
+  escena.load.audio('lago', 'assets/sonidos/lago.wav');
 }
 
 export class Sonido {
-  constructor(escena, nombreMusica) {
+  // aguas: casillas de agua del mapa ({ x, y } en baldosas); el lago suena cerca de ellas
+  constructor(escena, nombreMusica, aguas = []) {
     this.escena = escena;
     this.nombreMusica = nombreMusica;
     this.activo = false;
     this.pasoNumero = 0;
-    this.fuegoApagado = false;
+    this.aguas = aguas.map(({ x, y }) => ({ x: x * BALDOSA + BALDOSA / 2, y: (y + 1) * BALDOSA }));
 
     const teclado = escena.input.keyboard;
     teclado.once('keydown', () => this.empezar());
+    escena.input.gamepad?.once('down', () => this.empezar());
     teclado.on('keydown-M', () => { escena.sound.mute = !escena.sound.mute; });
   }
 
@@ -54,54 +57,52 @@ export class Sonido {
       this.musica.play();
       this.volumenMusica = pieza.volumen;
     }
-    // El fuego del Tigre (si ya se fue antes de que empezara el sonido, no se crea)
-    if (!this.fuegoApagado) {
-      const F = S.fuego;
-      this.fuegoCercano = new SonidoCercano(this.escena, 'fuego', {
-        volumen: F.volumen,
-        distanciaPlena: F.distanciaPlena * BALDOSA,
-        distanciaSilencio: F.distanciaSilencio * BALDOSA,
-        curva: F.curva,
-        suavizado: F.suavizado,
+    if (this.aguas.length) {
+      const L = S.lago;
+      this.lago = new SonidoCercano(this.escena, 'lago', {
+        volumen: L.volumen,
+        distanciaPlena: L.distanciaPlena * BALDOSA,
+        distanciaSilencio: L.distanciaSilencio * BALDOSA,
+        curva: L.curva,
+        suavizado: L.suavizado,
       });
     }
   }
 
-  // Un paso: "sendero" o cualquier otro suelo (hierba)
-  paso(suelo) {
+  // Un paso: material 'hierba', 'roca' o 'agua'
+  paso(material, fuerza = 1) {
     if (!this.activo) return;
     this.pasoNumero++;
-    const sendero = suelo === 'sendero';
-    const clave = sendero ? 'paso_sendero' : `paso_hierba_${1 + (this.pasoNumero % 2)}`;
+    const claves = { hierba: `paso_hierba_${1 + (this.pasoNumero % 2)}`, roca: 'paso_roca', agua: 'paso_agua' };
+    const volumenes = { hierba: S.pasosHierba, roca: S.pasosRoca, agua: S.pasosAgua };
+    const clave = claves[material] ?? claves.hierba;
     if (!this.escena.cache.audio.exists(clave)) return;
     this.escena.sound.play(clave, {
-      volume: (sendero ? S.pasosSendero : S.pasosHierba) * this.fundidoActual(),
-      detune: (sendero ? -300 : 0) + (Math.random() - 0.5) * 200,
-      rate: sendero ? 1.1 : 1,
+      volume: (volumenes[material] ?? S.pasosHierba) * fuerza * this.fundidoActual(),
+      detune: (material === 'roca' ? -300 : 0) + (Math.random() - 0.5) * 200,
+      rate: material === 'roca' ? 1.1 : 1,
     });
   }
 
-  // Dónde está el fuego y quién lo escucha, en cada fotograma (puntos { x, y })
-  fuego(oyente, fuente) {
-    this.oyenteFuego = oyente;
-    this.fuenteFuego = fuente;
-  }
-
-  // El Tigre se va: el fuego se apaga con un fundido y no vuelve a sonar
-  apagarFuego() {
-    this.fuegoApagado = true;
-    this.fuegoCercano?.apagar(S.fuego.fundidoSalida);
+  aterrizaje(material) {
+    this.paso(material, S.aterrizaje / Math.max(0.01, S.pasosHierba));
   }
 
   fundidoActual() {
     return Math.min(1, this.fundido / S.fundidoEntrada);
   }
 
-  actualizar(dt) {
+  // oyente: los pies del Pacbel
+  actualizar(dt, oyente) {
     if (!this.activo) return;
     this.fundido += dt;
     const f = this.fundidoActual();
     if (this.musica) this.musica.setVolume(this.volumenMusica * f);
-    this.fuegoCercano?.actualizar(dt, this.oyenteFuego, this.fuenteFuego, f);
+    if (this.lago) {
+      // La fuente es la casilla de agua más cercana al Pacbel
+      const distancia = (a) => Math.hypot(a.x - oyente.x, a.y - oyente.y);
+      const fuente = this.aguas.reduce((mejor, a) => (distancia(a) < distancia(mejor) ? a : mejor), this.aguas[0]);
+      this.lago.actualizar(dt, oyente, fuente, f);
+    }
   }
 }

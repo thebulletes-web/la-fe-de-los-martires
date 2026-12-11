@@ -19,45 +19,45 @@ Recursos de terceros usados en *La fe de los Mártires*. Todo lo que no aparece 
 | pixelfx (núcleo de dibujo y herramienta de hojas de sprites), usado para generar los efectos de `assets/efectos/` | Patch y Hugo Duprez | MIT (texto y avisos en `assets/efectos/LICENCIA-pixelfx.txt`) | https://github.com/patch-gg/pixelfx |
 | inkjs 2.4.0, con compilador (`lib/ink-full.js`) | inkle Ltd. y colaboradores de inkjs | MIT (texto en `lib/LICENCIA-inkjs.md`) | https://github.com/y-lohse/inkjs |
 
-## Archivos usados del paquete Ninja Adventure
-
-Se copiaron solo estos archivos, sin cambios, desde la carpeta `Backgrounds/Tilesets/` del paquete. Algunos colores se ajustan al arrancar el juego, en memoria (los archivos quedan intactos).
-
-| Archivo | Qué se usa |
-| --- | --- |
-| `assets/ninja-adventure/tilesets/TilesetFloor.png` | Hierba (5 variantes), sendero de tierra con sus bordes y esquinas interiores; bajo el bosque, la hierba se oscurece |
-| `assets/ninja-adventure/tilesets/TilesetWater.png` | Lago con sus orillas y esquinas interiores; su hierba pasa al verde de TilesetFloor y el agua se oscurece un poco |
-| `assets/ninja-adventure/tilesets/TilesetNature.png` | Árboles pequeños (roble, con el tronco pasado a marrón; abeto; árbol seco), arbustos, arbusto grande, piedras, tronco caído (con la madera pasada a marrón), tocón y matas de hierba |
-| `assets/ninja-adventure/LICENSE.txt` | Licencia CC0 del paquete |
-
 ## Música y sonidos (Ninja Adventure)
 
-Copiados sin cambios desde la carpeta `Audio/` del paquete, con otro nombre.
+Copiados desde la carpeta `Audio/` del paquete, con otro nombre.
 
 | Archivo en el juego | Archivo original del paquete | Uso |
 | --- | --- | --- |
 | `assets/musica/bosque.ogg` | `Audio/Musics/22 - Dream.ogg` | Música provisional del bosque, en bucle |
+| `assets/musica/bosque.mp3` | La misma pieza, pasada a MP3 por Lukas Gutiérrez Montoya | Copia para Safari |
 | `assets/sonidos/paso_hierba_1.wav` | `Audio/Sounds/Elemental/Grass.wav` | Paso sobre la hierba (se alterna con el siguiente) |
 | `assets/sonidos/paso_hierba_2.wav` | `Audio/Sounds/Elemental/Grass2.wav` | Paso sobre la hierba |
-| `assets/sonidos/paso_sendero.wav` | `Audio/Sounds/Hit & Impact/Impact3.wav` | Paso sobre el sendero |
+| `assets/sonidos/paso_roca.wav` | `Audio/Sounds/Hit & Impact/Impact3.wav` | Paso sobre la roca (antes se llamaba `paso_sendero.wav`) |
+| `assets/sonidos/paso_agua.wav` | `Audio/Sounds/Elemental/Water1.wav` | Paso dentro del agua del lago |
+| `assets/sonidos/lago.wav` | `Audio/Sounds/Ambient/River.wav` | Agua del lago, que solo se oye cerca. Pasado a un solo canal (mono) y 22 050 Hz para que pese menos |
+
+Las láminas de baldosas del paquete (`TilesetFloor.png`, `TilesetWater.png`, `TilesetNature.png`) se usaron hasta la v0.3.1b y se quitaron en la v0.4: el bosque visto de lado está dibujado entero para este juego. Siguen en el historial del repositorio. Se conserva `assets/ninja-adventure/LICENSE.txt` por la música y los sonidos.
 
 ## Sonido hecho para el juego
 
-`assets/sonidos/fuego_crepitar.wav` (crepitar suave del fuego del Tigre, bucle de 8 s) lo genera `herramientas/crepitar.mjs`; es obra de Lukas Gutiérrez Montoya. Reemplaza al `Fire2.wav` de Ninja Adventure, que sonaba a golpe.
+`assets/sonidos/fuego_crepitar.wav` (crepitar suave del fuego del Tigre, bucle de 8 s) lo genera `herramientas/crepitar.mjs`; es obra de Lukas Gutiérrez Montoya. Reemplaza al `Fire2.wav` de Ninja Adventure, que sonaba a golpe. En la v0.4 no suena (no hay Tigre); vuelve en P4b.
 
 ## Efectos de partículas (pixelfx)
 
-Tres efectos escritos para este juego y dibujados con el núcleo de pixelfx (MIT). Cada uno es una hoja PNG con su JSON (cuadros, duración de cada cuadro y si se repite).
+Efectos escritos para este juego y dibujados con el núcleo de pixelfx (MIT). Cada uno es una hoja PNG con su JSON (cuadros, duración de cada cuadro y si se repite).
 
 | Archivo | Efecto | Uso |
 | --- | --- | --- |
-| `assets/efectos/brasas.png` y `.json` | Brasas que suben ondulando, se enfrían y se apagan (16×28, 24 cuadros) | Brasas de la melena del Tigre |
+| `assets/efectos/brasas.png` y `.json` | Brasas que suben ondulando, se enfrían y se apagan (16×28, 24 cuadros) | Brasas de la melena del Tigre (para P4b) |
 | `assets/efectos/destello.png` y `.json` | Estrella plateada diminuta que se abre y se cierra (9×9, 10 cuadros); usa la función `sparkle` de pixelfx | Destellos de las flores del cielo |
 | `assets/efectos/luciernaga.png` y `.json` | Punto de luz cuyo halo late despacio (7×7, 24 cuadros) | Luciérnagas |
+| `assets/efectos/polvo.png` y `.json` | Nubecilla de polvo que se abre y se deshace (11 cuadros) | Pasos al correr y frenazos. Fuente: `arte/efectos/polvo.js` |
+| `assets/efectos/aterrizaje.png` y `.json` | Polvo que sale a los dos lados (13 cuadros) | Al aterrizar. Fuente: `arte/efectos/aterrizaje.js` |
 | `assets/efectos/LICENCIA-pixelfx.txt` | Licencia MIT de pixelfx y su aviso sobre Hugo Duprez | |
 
 No se usa la fuente Patch Pixel ni nada de VfxSmith.
 
-Los recortes exactos de cada decorado están en `data/decorados.js`; los del suelo, en `src/suelo.js`.
+## Arte dibujado para el juego
 
-Dibujado para este juego con matrices de letras (obra de Lukas Gutiérrez Montoya, con los colores del paquete como referencia): el Pacbel, el Tigre, los árboles medianos y grandes, las raíces y la flor del cielo (`data/sprites/`).
+El Pacbel, las baldosas y decorados del bosque y todas las capas del fondo son obra de Lukas Gutiérrez Montoya, dibujados con código para este juego (`arte/pxl/`), con la paleta propia del juego. No se copió ni se calcó arte de ningún otro juego. Se dibujan con la herramienta pxl:
+
+| Herramienta | Autor | Licencia | Enlace |
+| --- | --- | --- | --- |
+| pxl (lenguaje para dibujar pixel art con código) | crsolver y uilianks | MIT. Solo se usa para crear las imágenes: no forma parte del juego ni se sube al repositorio | https://github.com/uilianks/pxl |

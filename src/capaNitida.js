@@ -20,7 +20,7 @@
 // Los elementos devueltos son objetos simples: cambiar sus campos (color, visibles,
 // oculto…) se nota en el siguiente dibujar().
 
-import { ANCHO, ALTO } from './medidas.js';
+import { ANCHO, ALTO } from '../data/pantalla.js';
 import { CAJA_DIALOGO } from '../data/cajaDialogo.js';
 
 // Carga la fuente de la caja de diálogo. Se llama una vez, antes de crear el juego.

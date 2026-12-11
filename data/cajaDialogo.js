@@ -1,15 +1,15 @@
 // La caja de diálogo: fuente, tamaños, colores y opacidad, en un solo lugar.
 //
 // El texto de la caja (nombre, diálogo y opciones) no se dibuja dentro del juego
-// de 480×270: se dibuja encima, a la resolución real de la pantalla
+// de 384×216: se dibuja encima, a la resolución real de la pantalla
 // (src/capaNitida.js), para que se lea nítido a cualquier tamaño de ventana.
 // Aun así, las medidas de aquí van en píxeles del juego, como todo lo demás:
 // la capa las amplía sola.
 
 export const CAJA_DIALOGO = {
   // ---------- Caja (se dibuja en el juego) ----------
-  caja: { x: 8, y: 174, ancho: 464, alto: 88 },
-  relleno: 10,               // margen interior
+  caja: { x: 6, y: 132, ancho: 372, alto: 78 },
+  relleno: 7,                // margen interior
   colorFondo: 0x060608,
   opacidadFondo: 0.9,        // 1 = opaco del todo
   colorBorde: 0xb8995a,      // borde dorado de 1 píxel
@@ -24,8 +24,8 @@ export const CAJA_DIALOGO = {
     archivo: 'assets/fuentes/pixelify-sans.ttf',
     grosores: '400 700',
   },
-  tamano: 13,                // tamaño de letra, en píxeles del juego
-  interlineado: 17,          // distancia entre líneas, en píxeles del juego
+  tamano: 10.5,              // tamaño de letra, en píxeles del juego
+  interlineado: 14,          // distancia entre líneas, en píxeles del juego
   grosorTexto: 500,
   grosorNombre: 600,
   lineasPorCaja: 3,

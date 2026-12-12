@@ -34,9 +34,17 @@ const PASO = 1000 / 120;                     // ms por paso de física
 
 // Caja del cuerpo, desde los pies (x en el centro, y = fila justo debajo de los pies)
 const CAJA = { izq: -4, der: 3, alto: 26 };
-const PUNTOS_X = [CAJA.izq, 0, CAJA.der];
-const PUNTOS_Y = [1, 8, 16, CAJA.alto - 1];
-const PIES_X = [-3, 0, 2];
+// Puntos del cuerpo que no pueden entrar en lo sólido
+const PUNTOS_CHOQUE = [CAJA.izq, 0, CAJA.der].flatMap((dx) => [1, 8, 16, CAJA.alto - 1].map((dy) => [dx, dy]));
+// En una pendiente, abajo solo cuenta el centro: los lados empiezan 3 px más arriba, para
+// que el pie de delante no "choque" con la cuesta (sube menos de 3 px en esos 4 px)
+const PUNTOS_CHOQUE_CUESTA = [[0, 1], ...[CAJA.izq, 0, CAJA.der].flatMap((dx) => [3, 8, 16, CAJA.alto - 1].map((dy) => [dx, dy]))];
+// En una pendiente el centro de los pies sigue la superficie píxel a píxel: lo que
+// cambia la altura de un píxel al siguiente (más es un escalón, que se sube aparte)
+const DESNIVEL_PENDIENTE = 2;
+// Los pies llegan justo hasta los bordes del cuerpo: al subir un escalón, el pie que lo
+// toca queda apoyado en él (si no, el cuerpo quedaba un instante en el aire)
+const PIES_X = [CAJA.izq, 0, CAJA.der];
 
 // Cuadro de la hoja: 34×38; los pies acaban en la fila 37 y el cuerpo es la columna 16
 const CUADRO_ANCHO = 34;
@@ -68,6 +76,7 @@ export class Pacbel {
     this.escalon = 0;            // píxeles que la figura va por detrás del cuerpo al subir un escalón
     this.distancia = 0;
     this.caidaMaxima = 0;
+    this.factorPendiente = 1;    // 1 en llano; menos cuesta arriba, más cuesta abajo
 
     // Animación
     this.agachado = 0;           // ms del cuadro en que se agacha al saltar
@@ -97,9 +106,24 @@ export class Pacbel {
 
   // ---------- Choques ----------
 
-  choca(x, y) {
-    for (const dx of PUNTOS_X) for (const dy of PUNTOS_Y) if (this.escenario.solido(x + dx, y - dy)) return true;
+  choca(x, y, puntos = PUNTOS_CHOQUE) {
+    for (const [dx, dy] of puntos) if (this.escenario.solido(x + dx, y - dy)) return true;
     return false;
+  }
+
+  // Altura del suelo bajo el centro de los pies, buscando de "arriba" a "abajo" píxeles
+  // más arriba/abajo de y. null si no hay suelo en ese tramo.
+  sueloBajoElCentro(x, y, arriba, abajo) {
+    const e = this.escenario;
+    for (let py = y - arriba; py <= y + abajo; py++) {
+      if (e.solido(x, py, true) && !e.solido(x, py - 1, true)) return py;
+    }
+    return null;
+  }
+
+  // ¿Pisa una pendiente? 1 si sube hacia el Este, -1 si baja hacia el Este, 0 si no
+  pendienteBajoLosPies(x = this.x, y = this.y) {
+    return this.escenario.pendiente(x, y);
   }
 
   sobreSuelo(x = this.x, y = this.y) {
@@ -164,7 +188,12 @@ export class Pacbel {
       if (this.impulso <= 0) this.vx *= 0.5;   // al terminar conserva algo de impulso
     } else {
       // Caminar o correr
-      const maxima = (c.correr ? M.velocidadCorrer : M.velocidadCaminar) * (agua ? M.enElAgua : 1);
+      // En las pendientes, algo más lento cuesta arriba y algo más rápido cuesta abajo,
+      // con un cambio suave (factorPendiente se acerca poco a poco al valor que toca)
+      const cuesta = this.enSuelo ? this.pendienteBajoLosPies() * Math.sign(this.vx || c.eje) : 0;
+      const factor = cuesta > 0 ? M.pendienteSubida : cuesta < 0 ? M.pendienteBajada : 1;
+      this.factorPendiente += (factor - this.factorPendiente) * Math.min(1, ms / M.suavizarPendiente);
+      const maxima = (c.correr ? M.velocidadCorrer : M.velocidadCaminar) * (agua ? M.enElAgua : 1) * this.factorPendiente;
       const objetivo = c.eje * maxima;
       const frenando = objetivo === 0 || Math.sign(objetivo) !== Math.sign(this.vx);
       let ritmo = frenando ? M.velocidadCaminar / (M.tiempoFrenar / 1000) : maxima / (M.tiempoAcelerar / 1000);
@@ -207,7 +236,14 @@ export class Pacbel {
       this.margenBorde = M.margenBorde;
       this.impulsoUsado = false;
       this.saltando = false;
-      if (!estabaEnSuelo) this.aterrizar();
+      if (!estabaEnSuelo) {
+        // Si cae sobre una pendiente, el centro de los pies se asienta en ella (sin quedar en el aire)
+        if (this.escenario.pendiente(this.x, this.y + 2) !== 0) {
+          const suelo = this.sueloBajoElCentro(this.x, this.y, 0, 3);
+          if (suelo !== null) this.y = suelo;
+        }
+        this.aterrizar();
+      }
     } else {
       this.caidaMaxima = Math.max(this.caidaMaxima, this.vy);
     }
@@ -219,6 +255,21 @@ export class Pacbel {
     this.restoX -= n;
     const paso = Math.sign(n);
     while (n !== 0) {
+      // En el suelo, el centro de los pies sigue la superficie: pendientes sin saltitos,
+      // sin flotar al bajar y sin frenar al subir
+      if (this.enSuelo && this.vy >= 0) {
+        const suelo = this.sueloBajoElCentro(this.x + paso, this.y, DESNIVEL_PENDIENTE, DESNIVEL_PENDIENTE);
+        // Basta con que un pie (o el centro) esté sobre una pendiente: así el paso del llano a
+        // la cuesta, y de la cuesta al llano, también es continuo
+        const e = this.escenario, nx = this.x + paso;
+        const enCuesta = suelo !== null && PIES_X.some((dx) => e.pendiente(nx + dx, suelo) !== 0 || e.pendiente(nx + dx, this.y) !== 0);
+        if (suelo !== null && enCuesta && !this.choca(this.x + paso, suelo, PUNTOS_CHOQUE_CUESTA)) {
+          this.x += paso;
+          this.y = suelo;
+          n -= paso;
+          continue;
+        }
+      }
       if (!this.choca(this.x + paso, this.y)) {
         this.x += paso;
         // Bajando una pendiente o un escalón: sigue pegado al suelo
@@ -264,7 +315,9 @@ export class Pacbel {
         if (this.sobreSuelo()) { this.vy = 0; this.restoY = 0; break; }
         this.y += 1;
       } else {
-        if (this.choca(this.x, this.y - 1)) { this.vy = 0; this.restoY = 0; this.saltando = false; break; }
+        // Al subir, la parte baja de los lados no cuenta: en una pendiente el pie de delante
+        // está un poco dentro de la cuesta y, si contara, cortaría el salto
+        if (this.choca(this.x, this.y - 1, PUNTOS_CHOQUE_CUESTA)) { this.vy = 0; this.restoY = 0; this.saltando = false; break; }
         this.y -= 1;
       }
       n -= paso;

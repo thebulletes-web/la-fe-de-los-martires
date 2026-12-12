@@ -1,5 +1,5 @@
 // Polvo al aterrizar: dos bocanadas bajas que ruedan hacia los lados. Efecto para pixelfx.
-import { Particles, P, Rng, fit } from "../../../recursos/pixelfx/pixelfx-main/src/core/index.js";
+import { Particles, P, Rng, fit } from "../../recursos/pixelfx/pixelfx-main/src/core/index.js";
 
 export const meta = {
   name: "Aterrizaje", desc: "Polvo que rueda a los lados al tocar el suelo", tags: ["dust", "landing"],

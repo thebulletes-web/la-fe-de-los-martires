@@ -14,7 +14,19 @@ export const CAJA_DIALOGO = {
   opacidadFondo: 0.9,        // 1 = opaco del todo
   colorBorde: 0xb8995a,      // borde dorado de 1 píxel
   opacidadBorde: 0.9,
-  colorMarcoRetrato: 0x9a917f,
+
+  // ---------- Retrato (se dibuja a resolución real, con suavizado) ----------
+  // Las imágenes pintadas de la novela no pasan por el juego de 384×216: se pintan
+  // encima, con los píxeles de la pantalla. Medidas en píxeles del juego.
+  retrato: {
+    tamano: 64,              // lado del retrato; cabe en la caja con el relleno (7 + 64 + 7 = 78)
+    colorMarco: 'rgba(184, 153, 90, 0.9)',   // dorado fino, como el borde de la caja
+    grosorMarco: 1,
+    vineta: 0.8,             // oscurecido de los bordes (0 = nada, 1 = mucho)
+    fundido: 200,            // ms del fundido al cambiar de personaje
+    // Respiración mientras habla: se acerca apenas y vuelve (casi imperceptible)
+    respiracion: { cuanto: 0.015, periodo: 3600 },
+  },
 
   // ---------- Letras (se dibujan a resolución real) ----------
   // Pixelify Sans (SIL OFL 1.1, ver CREDITOS.md). Es variable: admite cualquier

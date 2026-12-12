@@ -1,8 +1,9 @@
-// Retratos de 64×64 que aparecen en la caja de diálogo.
+// Retratos de la caja de diálogo.
 //
-// Mientras no haya arte, cada retrato se dibuja con código: un rostro simple
-// sobre el color de fondo del personaje. Para usar una imagen real, mira las
-// instrucciones de data/personajes.js.
+// Los personajes con imagen: true usan su imagen pintada de assets/retratos/ (la caja
+// la dibuja a resolución real, ver src/scenes/Dialogo.js). Si no tienen imagen, o si
+// la imagen falta o no se pudo cargar, se usa un retrato provisional de 64×64 dibujado
+// con código: un rostro simple sobre el color de fondo del personaje.
 
 import { PERSONAJES } from '../data/personajes.js';
 import { crearTextura, rect, pixel, circulo, elipse, dibujarLlamas } from './dibujo.js';
@@ -17,7 +18,7 @@ export function claveRetrato(personaje) {
 export function cargarRetratos(escena) {
   for (const personaje of Object.values(PERSONAJES)) {
     if (personaje.imagen) {
-      escena.load.image(claveRetrato(personaje), `assets/retratos/${personaje.id}.png`);
+      escena.load.image(claveRetrato(personaje), `assets/retratos/${personaje.archivo ?? `${personaje.id}.png`}`);
     }
   }
 }

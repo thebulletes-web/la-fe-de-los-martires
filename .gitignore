@@ -1,1 +1,4 @@
 arte/pxl/out/
+
+# Paquetes de terceros y música sin publicar: nunca se suben (el juego usa copias en assets/)
+recursos/

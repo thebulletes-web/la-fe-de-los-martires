@@ -87,6 +87,18 @@ export class Escenario {
     return false;
   }
 
+  // ¿Hay una pendiente justo bajo este punto de los pies (en su baldosa o en la de abajo)?
+  // 1 si sube hacia el Este (a, b), -1 si baja hacia el Este (c, d), 0 si no
+  pendiente(px, py) {
+    const tx = Math.floor(px / BALDOSA);
+    for (const ty of [Math.floor((py - 1) / BALDOSA), Math.floor(py / BALDOSA)]) {
+      const l = this.letra(tx, ty);
+      if (l === 'a' || l === 'b') return 1;
+      if (l === 'c' || l === 'd') return -1;
+    }
+    return 0;
+  }
+
   // Fila (en píxeles) de la primera superficie sólida a partir de "desde" hacia abajo
   superficieDebajo(px, desde) {
     for (let py = Math.max(0, Math.floor(desde)); py < this.altoPx; py++) {

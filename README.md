@@ -2,7 +2,9 @@
 
 Videojuego de aventura 2D visto de lado, basado en la novela *La fe de los Mártires* de Lukas Gutiérrez Montoya. Es una aventura de exploración tranquila: sin marcadores, sin números en pantalla y sin menús de más.
 
-**Versión actual: v0.4.1, «El Tigre majestuoso».** El Pacbel, el más viejo y sabio de los suyos, recorre de Oeste a Este el Bosque de la Frontera Este, de noche, visto de lado: un camino bajo junto a dos lagos hundidos, uno alto sobre raíces y rocas, saltos entre rocas y raíces y una subida opcional a un rincón alto con flores del cielo. Detrás, siete capas de fondo con la luna, la cordillera Déin Nártex y la copa del Colosal Roble. En el claro del Este espera el **Tigre**: grande, oscuro, con una melena de fuego que es la única luz cálida del bosque. No se le vence: se le encuentra. Si el Pacbel corre cerca, el Tigre se incorpora y gruñe; hay que alejarse y volver caminando. Sentarse frente a él (flecha abajo) o guardar la distancia y hablarle (E) son las dos maneras de empezar la conversación. Al terminar se levanta, se va hacia el Este entre los árboles y deja una brasa de su melena. En celulares y tabletas hay controles táctiles.
+**Versión actual: v0.4.2, «Retratos de la novela y pendientes suaves».** La caja de diálogo muestra los retratos pintados de la novela (el Pacbel y el Tigre), nítidos a cualquier tamaño. Las pendientes se recorren pegado al suelo, el Pacbel corre y salta con brazos y piernas visibles, el sonido funciona en celulares y una tecla equivocada ya no saca del juego.
+
+Lo que trajo la v0.4.1, «El Tigre majestuoso»: El Pacbel, el más viejo y sabio de los suyos, recorre de Oeste a Este el Bosque de la Frontera Este, de noche, visto de lado: un camino bajo junto a dos lagos hundidos, uno alto sobre raíces y rocas, saltos entre rocas y raíces y una subida opcional a un rincón alto con flores del cielo. Detrás, siete capas de fondo con la luna, la cordillera Déin Nártex y la copa del Colosal Roble. En el claro del Este espera el **Tigre**: grande, oscuro, con una melena de fuego que es la única luz cálida del bosque. No se le vence: se le encuentra. Si el Pacbel corre cerca, el Tigre se incorpora y gruñe; hay que alejarse y volver caminando. Sentarse frente a él (flecha abajo) o guardar la distancia y hablarle (E) son las dos maneras de empezar la conversación. Al terminar se levanta, se va hacia el Este entre los árboles y deja una brasa de su melena. En celulares y tabletas hay controles táctiles.
 
 ## Jugar en línea
 
@@ -33,7 +35,13 @@ En celular o tableta (se ven solo en aparatos con pantalla táctil):
 
 Partida guardada: el juego recuerda en el navegador si ya hablaste con el Tigre y si recogiste la brasa, y el Tigre no vuelve a aparecer. Para empezar de cero, abre el juego con `?nueva` al final de la dirección (por ejemplo https://thebulletes-web.github.io/la-fe-de-los-martires/?nueva).
 
-El sonido empieza con la primera tecla que pulses (los navegadores no dejan sonar una página antes) y entra poco a poco.
+El sonido empieza con el primer toque, clic o tecla (los navegadores no dejan sonar una página antes) y entra poco a poco. En celulares, si el aparato lo sigue bloqueando, arriba aparece «Toca para activar el sonido». Al volver al juego después de cambiar de aplicación o bloquear la pantalla, el sonido se reanuda.
+
+### Teclas que no sacan del juego
+
+Mientras se juega, el navegador no hace nada con estas teclas (el juego las bloquea): Tab, Alt sola, F1, F3, F5, F6, F7, F8, F9, F10, Espacio, flechas, Retroceso, Re Pág, Av Pág, Inicio, Fin, la tecla de menú y los atajos Ctrl+S, Ctrl+P, Ctrl+F, Ctrl+G, Ctrl+H, Ctrl+J, Ctrl+D, Ctrl+O, Ctrl+U, Ctrl+R, Ctrl+E, Ctrl+K y Ctrl+L. La página nunca se desplaza y el juego recupera el foco solo (también al hacer clic o tocar en él). F11 (pantalla completa) y F12 (herramientas del navegador) siguen funcionando.
+
+Una página no puede bloquear la tecla de Windows, Alt+Tab, Ctrl+W, Ctrl+T, Ctrl+N, Alt+F4 ni Esc al salir de pantalla completa. Si por una de ellas la ventana pierde el foco, el juego entra en una **pausa suave** con el aviso «Pulsa una tecla o toca para continuar» y, al volver, sigue exactamente donde estaba, también en mitad de una conversación. La tecla o el toque que despierta el juego no cuenta como jugada. Esta pausa está en `src/foco.js` y se puede usar desde cualquier parte (por ejemplo, en combate) con `pausa.pausar('combate')` y `pausa.reanudar('combate')`.
 
 ## Probarlo en tu computador
 
@@ -132,6 +140,8 @@ Luego recarga el juego. La herramienta copia la paleta de `data/paleta.js` al di
 - La **cabeza** (`_cabeza`, mirando a la derecha) es una matriz de letras: cada letra es un píxel del color que dice `data/paleta.js` y el punto `.` es transparente. Cambia una letra y vuelve a dibujar. `_cabeza_ojos_cerrados` y `_cabeza_frente` (para el giro) están justo debajo.
 - El **cuerpo** se dibuja con la función `pacbel(c, pose)`. Cada animación, al final del archivo, es una lista de poses: dónde van los pies, cuánto se inclina, cuánto vuela el manto (`vuelo`), si la barba se retrasa (`barba`), dónde cae la punta de la capucha (`punta`), etc. Por ejemplo, para que corra más inclinado, sube `inclina` en las poses de `pacbel_correr`.
 - Si cambias lo que avanza el pie en cada cuadro de caminar o correr, cambia también `pasoCaminar` o `pasoCorrer` en `data/movimiento.js`, para que los pies no resbalen.
+- **Brazos**: cada pose puede llevar `brazos: { cerca: [hombro, codo], lejos: [hombro, codo] }`, en grados (0 = colgando, 90 = horizontal hacia delante, negativos hacia atrás). El brazo cercano va por delante con la manga gris (`g`); el lejano, detrás del manto, más oscuro. Al caminar y correr se balancean al revés que las piernas (`balanceo`); sin `brazos`, quedan dentro del manto. `recoge` sube el borde del manto (se ven más las piernas) y `abre` levanta su borde delantero con el paso.
+- Para comprobar que un cuadro se lee, míralo como sombra negra: deben distinguirse brazos y piernas.
 - Para ver un cuadro en letras con su regla de filas y columnas: `node .claude/skills/pxl-pixel-art/bin/pxl.js ascii arte/pxl/pacbel.px.js pacbel_caminar`.
 - Para revisar el dibujo: `node .claude/skills/pxl-pixel-art/bin/pxl.js lint arte/pxl/pacbel.px.js` avisa de píxeles sueltos, esquinas dobles y sombras mal puestas.
 
@@ -140,9 +150,9 @@ Luego recarga el juego. La herramienta copia la paleta de `data/paleta.js` al di
 | `pacbel_reposo` | 6, respirando |
 | `pacbel_mirar`, `pacbel_acomodar` | 6 cada una: mira hacia atrás o se acomoda la capucha, cada pocos segundos |
 | `pacbel_caminar` | 8 |
-| `pacbel_correr` | 8, inclinado hacia delante |
+| `pacbel_correr` | 8, torso casi erguido, zancada larga y brazos amplios |
 | `pacbel_salto_impulso`, `_subida`, `_alto`, `_caida`, `_aterrizaje` | 1, 2, 1, 2 y 2 (al aterrizar se encoge un instante) |
-| `pacbel_impulso` | 3, con estela de siluetas plateadas |
+| `pacbel_impulso` | 3, brazos atrás, con estela de siluetas plateadas |
 | `pacbel_girar`, `pacbel_frenar` | 3 y 4: el manto sigue un momento y se asienta |
 
 **Retocar al Tigre.** Está dibujado mirando a la derecha, con dos poses (`SENTADO` y `DE_PIE`: dónde van cadera, hombro, cabeza, patas y cola). La función `tigre(c, pose, cuadro)` dibuja cola, cuerpo, cabeza y, encima, la melena de fuego. Sentado se arma por capas en el juego (cuerpo que respira, cola, cabeza que gira y melena que arde), para que cada parte vaya a su ritmo. Los colores del Tigre están en `data/paleta.js` (`@ $ % & +` el pelaje, `q r R O Y` el fuego).
@@ -186,6 +196,8 @@ Todos los números que deciden cómo se siente moverse están en `data/movimient
 | `controlEnElAire` | Cuánto se puede corregir en el aire (1 = como en el suelo) |
 | `enElAgua` | Lo que frena el agua del lago |
 | `subidaSola` | Altura del escalón que sube sin saltar (8 = media baldosa) |
+| `pendienteSubida`, `pendienteBajada` | En las pendientes, cuánto cambia la velocidad máxima: algo más lento cuesta arriba (0,86) y algo más rápido cuesta abajo (1,1) |
+| `suavizarPendiente` | Tiempo en que la velocidad pasa de un valor a otro al entrar o salir de una pendiente |
 | `velocidadSalto` | Fuerza del salto: más alto = salta más |
 | `gravedad`, `gravedadCaida` | Peso al subir y al bajar (cae algo más rápido de lo que sube) |
 | `cortarSalto` | Al soltar el salto pronto, cuánto se conserva de la subida (salto de altura variable) |
@@ -203,6 +215,8 @@ Todos los números que deciden cómo se siente moverse están en `data/movimient
 | `franjaVertical`, `alturaPacbelEnPantalla` | Cuándo se mueve la cámara en vertical y a qué altura de la pantalla queda el Pacbel |
 
 La animación de caminar y correr avanza con la distancia recorrida, no con el reloj: así los pies nunca resbalan, ni al acelerar ni al frenar.
+
+**Pendientes.** En el suelo, el centro de los pies del Pacbel sigue la superficie de la pendiente píxel a píxel (`src/pacbel.js`): no se sube como un escalón ni se baja cayendo. Basta con que un pie toque una pendiente para seguirla, así el paso del llano a la cuesta es continuo. El escenario se sigue escribiendo igual, con `ab` y `cd`.
 
 ## La noche: `data/ambiente.js`
 
@@ -284,9 +298,10 @@ Para añadir otra pieza (por ejemplo, para otra zona), añade una entrada en `da
 | `src/ambiente.js` | El filtro de color de la noche y `cambiarAmbiente` |
 | `src/luces.js` | Rayos de luna, halos y destellos de flores y brillo del agua |
 | `src/particulas.js` | Luciérnagas, hojas, polvo de los rayos, niebla, hierba que se mece y polvo de los pasos |
-| `src/sonido.js` | Música, pasos según el suelo, el lago y la tecla M |
+| `src/sonido.js` | Música, pasos según el suelo, el lago, la tecla M y el desbloqueo del sonido en celulares |
 | `src/sonidoCercano.js` | Sonido en bucle que sale de un punto y solo se oye cerca (reutilizable) |
-| `src/capaNitida.js` | Lienzo encima del juego, a resolución real: letras de la caja de diálogo (y, más adelante, retratos) |
+| `src/capaNitida.js` | Lienzo encima del juego, a resolución real: letras y retratos de la caja de diálogo |
+| `src/foco.js` | Teclas bloqueadas, foco del juego y pausa suave |
 | `src/texturasNoche.js` | Texturas de luz, niebla, hojas y motas, dibujadas con código |
 | `src/dialogos.js` | Lee y compila los archivos `.ink` |
 | `src/estado.js` | Estado de la partida y balance oculto; lo guarda en el navegador |
@@ -318,13 +333,22 @@ Para añadir otra pieza (por ejemplo, para otra zona), añade una entrada en `da
 | `assets/ninja-adventure/` | Licencia del paquete Ninja Adventure |
 | `lib/` | Phaser e inkjs |
 | `herramientas/arte.mjs` | Vuelve a dibujar el arte de `arte/pxl/` (`node herramientas/arte.mjs`) |
-| `herramientas/efectos.mjs` | Vuelve a generar los efectos de polvo con pixelfx (necesita pixelfx en `F:\recursos\pixelfx\pixelfx-main`) |
+| `recursos/` | Tus paquetes de recursos (Ninja Adventure, pixelfx, música propia). No se sube a GitHub (está en `.gitignore`) y el juego no carga nada de aquí: lo que usa se copia a `assets/` |
+| `herramientas/efectos.mjs` | Vuelve a generar los efectos de polvo con pixelfx (necesita pixelfx en `recursos/pixelfx/pixelfx-main`, que no se sube) |
 | `herramientas/crepitar.mjs` | Genera el sonido del fuego (`node herramientas/crepitar.mjs`) |
 | `herramientas/grunido.mjs` | Genera el gruñido del Tigre (`node herramientas/grunido.mjs`) |
 
 ### Retratos
 
-Los retratos miden 64×64. Para usar uno real, guarda la imagen en `assets/retratos/` con el `id` del personaje (por ejemplo `el-tigre.png`) y cambia `imagen: false` a `imagen: true` en `data/personajes.js`.
+Los retratos de la caja de diálogo son imágenes pintadas (de las ilustraciones de la novela). No pasan por el juego de 384×216: se dibujan encima, con los píxeles reales de la pantalla y suavizados (`src/capaNitida.js`), siempre alineados con la caja, en cualquier ventana, en pantalla completa y en celular. Llevan un marco dorado fino y un oscurecido en los bordes; al cambiar de personaje hay un fundido corto y, mientras habla, el retrato «respira» apenas. Ajustes en `data/cajaDialogo.js` (`retrato`: tamaño, marco, oscurecido, fundido y respiración).
+
+**Agregar el retrato de un personaje nuevo:**
+
+1. Prepara una imagen **cuadrada** de al menos 300×300 píxeles (PNG o JPG). Se ve a unos 64×64 píxeles del juego, que en pantalla grande son unos 300 píxeles reales; si no es cuadrada, se recorta por los lados, sin deformarla.
+2. Guárdala en `assets/retratos/`, con un nombre sin tildes ni espacios (por ejemplo `ermitano.png`).
+3. En `data/personajes.js`, agrega al personaje con el nombre EXACTO que usa en los `.ink` y pon `imagen: true` y `archivo: 'ermitano.png'`.
+
+Si la imagen falta o no se puede abrir, la caja usa un retrato provisional dibujado por el juego. El narrador no tiene retrato.
 
 ### Editar el bosque: `data/bosque.js`
 

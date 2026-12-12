@@ -41,6 +41,30 @@ const BASE = {
   mano: null,       // { x, y } mano al acomodarse la capucha
   capuchaBaja: 0,   // la capucha baja un píxel al acomodarla
   manto: 0,         // el borde del manto baja (sentado: se extiende sobre el suelo)
+  recoge: 0,        // el borde del manto sube (al correr y saltar: se ven más las piernas)
+  abre: 0,          // el borde delantero del manto se abre hacia arriba con el paso
+  // Brazos: null = dentro del manto. Si no, ángulos en grados de cada brazo
+  // (0 = colgando, positivo = hacia delante, 90 = horizontal delante, 180 = arriba)
+  // y del codo (cuánto se dobla el antebrazo hacia delante).
+  // cerca = el brazo del lado que se ve; lejos = el del otro lado (más oscuro, detrás).
+  brazos: null,     // { cerca: [hombro, codo], lejos: [hombro, codo] }
+}
+
+// Brazo: manga gris oscura (más que el manto, para que se distinga) y mano blanca.
+// Hombro en (hx, hy); brazo de 6 y antebrazo de 5: largos, para que asomen del manto.
+function brazo(c, hx, hy, angulo, codo, manga, borde) {
+  const rad = (g) => (g * Math.PI) / 180
+  const ex = hx + Math.sin(rad(angulo)) * 6, ey = hy + Math.cos(rad(angulo)) * 6
+  const mx = ex + Math.sin(rad(angulo + codo)) * 5, my = ey + Math.cos(rad(angulo + codo)) * 5
+  const R = Math.round
+  c.line(R(hx), R(hy), R(ex), R(ey), borde, 3)
+  c.line(R(ex), R(ey), R(mx), R(my), borde, 3)
+  c.line(R(hx), R(hy), R(ex), R(ey), manga, 2)
+  c.line(R(ex), R(ey), R(mx), R(my), manga, 2)
+  // Mano blanca que sale de la manga
+  const ux = R(mx + Math.sin(rad(angulo + codo)) * 1.5), uy = R(my + Math.cos(rad(angulo + codo)) * 1.5)
+  c.rect(ux - 1, uy - 1, 2, 2, "B")
+  c.px(ux, uy, "b")
 }
 
 function pacbel(c, pose) {
@@ -58,25 +82,34 @@ function pacbel(c, pose) {
   const linea = (x0, y0, x1, y1, col) => c.line(X(x0, y0), y0, X(x1, y1), y1, col)
 
   // ---------- Piernas y pies (debajo de todo) ----------
-  const cadera = BAJO - 1 - P.piernasArriba
+  const cadera = BAJO - 3 - P.piernasArriba - P.recoge
   P.pies.forEach((pie, i) => {
     const fx = AX + pie.x, fy = SUELO - pie.y - P.piernasArriba
     const col = i === 0 ? "p" : "d"
-    c.line(AX + (i === 0 ? -1 : 1), cadera, fx, fy - 1, col)
-    c.hline(fx - 1, fy, 3, col)                 // pie con la punta hacia delante
+    // Piernas de 2 píxeles: se leen bajo el manto aunque sea pequeño
+    c.line(AX + (i === 0 ? -1 : 1), cadera, fx, fy - 1, col, 2)
+    c.hline(fx - 1, fy, 4, col)                 // pie con la punta hacia delante
   })
 
+  // ---------- Brazo lejano (detrás del manto: asoma cuando se separa del cuerpo) ----------
+  const hombro = (dx) => [X(AX + dx, 17), 17 + b]
+  if (P.brazos) {
+    const [hx, hy] = hombro(-2)
+    brazo(c, hx, hy, P.brazos.lejos[0], P.brazos.lejos[1], "d", "p")
+  }
+
   // ---------- Manto ----------
-  const BJ = BAJO + P.manto
+  const BJ = BAJO + P.manto - P.recoge
   const v = P.vuelo, a = P.alza
   const atras = AX - 6 - v           // punta trasera del borde
   const delante = AX + 5 + P.bordeDelante
   const yAtras = BJ - a
-  poly([AX - 5, 14 + b, AX + 3, 14 + b, AX + 3, 19 + b, delante, BJ, atras, yAtras, AX - 6 - Math.round(v / 2), 24 + b, AX - 7, 18 + b], "m")
+  const yDelante = BJ - P.abre        // el borde delantero se abre con el paso
+  poly([AX - 5, 14 + b, AX + 3, 14 + b, AX + 3, 19 + b, delante, yDelante, AX + 1, BJ, atras, yAtras, AX - 6 - Math.round(v / 2), 24 + b, AX - 7, 18 + b], "m")
   // luz de la luna desde atrás y arriba
   poly([AX - 5, 14 + b, AX - 1, 14 + b, AX - 2, 19 + b, AX - 4, 26 + b, AX - 6 - Math.round(v / 2), 24 + b, AX - 7, 18 + b], "M")
   // sombra delante y abajo
-  poly([AX + 2, 19 + b, AX + 3, 19 + b, delante, BJ, AX + 1, BJ, AX + 1, 25 + b], "h")
+  poly([AX + 2, 19 + b, AX + 3, 19 + b, delante, yDelante, AX + 1, BJ, AX + 1, 25 + b], "h")
   // pliegues
   linea(AX - 1, 21 + b, AX - 2, BJ - 1, "h")
   linea(AX - 3, 16 + b, AX - 1, 24 + b, "h")
@@ -92,6 +125,12 @@ function pacbel(c, pose) {
 
   // ---------- Cabeza (capucha, cara, barba) ----------
   cabeza(c, P, X)
+
+  // ---------- Brazo cercano (por delante de todo) ----------
+  if (P.brazos) {
+    const [hx, hy] = hombro(0)
+    brazo(c, hx, hy, P.brazos.cerca[0], P.brazos.cerca[1], "g", "d")
+  }
 }
 
 // Capucha y cara, dibujadas a mano (16×13), mirando al Este. La luz viene de atrás y arriba.
@@ -148,8 +187,9 @@ function cabeza(c, P, X) {
   // Punta de la capucha, caída hacia atrás (o hacia delante si mira atrás)
   const tx = (x) => (d === 1 ? x : 2 * (AX + 1) - x)
   // cae por la espalda, sobre el manto
-  poly([tx(AX - 3), 6 + b, tx(AX - 7), 10 + b, tx(AX - 9 + t.x * d), 17 + b + t.y, tx(AX - 9 + t.x * d), 21 + b + t.y, tx(AX - 7), 19 + b, tx(AX - 5), 14 + b], "g")
-  c.line(X(tx(AX - 6), 14), 14 + b, X(tx(AX - 9 + t.x * d), 20), 20 + b + t.y, "d")
+  // (pegada a la espalda: si se separa, de lado parece una oreja o una crin)
+  poly([tx(AX - 3), 6 + b, tx(AX - 7), 10 + b, tx(AX - 8 + t.x * d), 17 + b + t.y, tx(AX - 8 + t.x * d), 21 + b + t.y, tx(AX - 6), 19 + b, tx(AX - 5), 14 + b], "g")
+  c.line(X(tx(AX - 6), 14), 14 + b, X(tx(AX - 8 + t.x * d), 20), 20 + b + t.y, "d")
   // Capucha y cara
   const nombre = P.ojo === "cerrado" ? "_cabeza_ojos_cerrados" : "_cabeza"
   c.stamp(nombre, X(AX - 7, 10) + (d === 1 ? 0 : -1), 4 + b, d === 1 ? {} : { flip: "x" })
@@ -203,52 +243,66 @@ animacion("pacbel_acomodar", 6, [
 // Caminar: 8 cuadros. El pie apoyado retrocede 4 px por cuadro (pasoPorCuadro en data/movimiento.js)
 const pieCaminar = { x: [6, 2, -2, -6, -5, -1, 3, 6], y: [0, 0, 0, 0, 1, 2, 2, 1] }
 const bobCaminar = [1, 1, 0, 0, 1, 1, 0, 0]
+// Los brazos se balancean al revés que las piernas: el brazo cercano va con la pierna lejana
+const balanceo = (pieLejano, amplitud, codo) => {
+  const g = (pieLejano / 8) * amplitud
+  return { cerca: [g, codo + Math.max(0, g) * 0.4], lejos: [-g, codo + Math.max(0, -g) * 0.4] }
+}
 animacion("pacbel_caminar", 12, bobCaminar.map((bob, i) => {
   const j = (i + 4) % 8
   return {
-    bob, inclina: 1, vuelo: 2 + (i % 4 === 1 ? 1 : 0), alza: 1, ola: i % 3,
+    bob, inclina: 1, vuelo: 2 + (i % 4 === 1 ? 1 : 0), alza: 1, ola: i % 3, recoge: 1,
+    abre: Math.max(0, Math.round(pieCaminar.x[i] / 3)),
     pies: [{ x: pieCaminar.x[j], y: pieCaminar.y[j] }, { x: pieCaminar.x[i], y: pieCaminar.y[i] }],
-    barba: -1, punta: { x: -1, y: bobCaminar[(i + 7) % 8] },
+    brazos: balanceo(pieCaminar.x[j], 55, 15),
+    barba: -1, punta: { x: 0, y: bobCaminar[(i + 7) % 8] },
   }
 }))
 
 // Correr: 8 cuadros, inclinado hacia delante. El pie apoyado retrocede 6 px por cuadro
 const pieCorrer = { x: [8, 2, -4, -8, -5, 0, 5, 9], y: [0, 0, 0, 1, 3, 4, 3, 1] }
 const bobCorrer = [1, 0, -1, -1, 1, 0, -1, -1]
+// Torso casi erguido (inclinación leve), cabeza sobre los hombros, zancada larga y brazos
+// amplios: el delantero adelante y arriba, el otro atrás
 animacion("pacbel_correr", 16, bobCorrer.map((bob, i) => {
   const j = (i + 4) % 8
   return {
-    bob, inclina: 4, vuelo: 5 + (i % 2), alza: 3 + (i % 4 === 2 ? 1 : 0), ola: i % 3,
+    bob, inclina: 3, vuelo: 3 + (i % 2), alza: 1 + (i % 4 === 2 ? 1 : 0), ola: i % 3, recoge: 3,
+    abre: Math.max(0, Math.round(pieCorrer.x[i] / 2.5)),
     pies: [{ x: pieCorrer.x[j], y: pieCorrer.y[j] }, { x: pieCorrer.x[i], y: pieCorrer.y[i] }],
-    barba: -2, punta: { x: -2, y: bobCorrer[(i + 7) % 8] },
+    brazos: balanceo(pieCorrer.x[j], 100, 35),
+    barba: -1, punta: { x: -1 + (i % 2), y: 1 + (i % 2) },
   }
 }))
 
 // Salto, por partes: impulso, subida (2), punto alto, caída (2), aterrizaje (2)
+// Brazos: al agacharse bajan y van atrás; al subir se levantan; arriba, abiertos para
+// equilibrarse; al caer, un poco hacia arriba; al aterrizar bajan con el cuerpo.
 animacion("pacbel_salto_impulso", 10, [
-  { bob: 2, pies: [{ x: -3, y: 0 }, { x: 3, y: 0 }], vuelo: 1, punta: { x: 0, y: 1 } },
+  { bob: 2, pies: [{ x: -3, y: 0 }, { x: 3, y: 0 }], vuelo: 1, punta: { x: 0, y: 1 }, brazos: { cerca: [-45, 10], lejos: [-55, 10] } },
 ])
 animacion("pacbel_salto_subida", 10, [
-  { bob: -1, inclina: 1, piernasArriba: 1, pies: [{ x: -3, y: 1 }, { x: 2, y: 2 }], vuelo: 1, alza: -1, barba: -1, punta: { x: -1, y: 2 } },
-  { bob: -1, inclina: 1, piernasArriba: 1, pies: [{ x: -2, y: 2 }, { x: 2, y: 3 }], vuelo: 2, alza: 0, ola: 1, barba: -1, punta: { x: -1, y: 1 } },
+  { bob: -1, inclina: 1, piernasArriba: 1, recoge: 2, pies: [{ x: -4, y: 1 }, { x: 3, y: 3 }], vuelo: 1, alza: -1, barba: -1, punta: { x: 0, y: 2 }, brazos: { cerca: [95, -10], lejos: [-100, 10] } },
+  { bob: -1, inclina: 1, piernasArriba: 1, recoge: 2, pies: [{ x: -3, y: 2 }, { x: 3, y: 4 }], vuelo: 2, alza: 0, ola: 1, barba: -1, punta: { x: 0, y: 1 }, brazos: { cerca: [105, -10], lejos: [-110, 10] } },
 ])
 animacion("pacbel_salto_alto", 10, [
-  { piernasArriba: 2, pies: [{ x: -2, y: 2 }, { x: 2, y: 3 }], vuelo: 3, alza: 2, ola: 2, punta: { x: -1, y: 0 } },
+  { piernasArriba: 1, recoge: 3, pies: [{ x: -4, y: 2 }, { x: 4, y: 4 }], vuelo: 3, alza: 2, ola: 2, punta: { x: 0, y: 0 }, brazos: { cerca: [100, 0], lejos: [-105, 0] } },
 ])
 animacion("pacbel_salto_caida", 10, [
-  { piernasArriba: 1, pies: [{ x: -3, y: 1 }, { x: 3, y: 1 }], vuelo: 3, alza: 4, ola: 0, barbaAlza: 1, punta: { x: 0, y: -1 } },
-  { piernasArriba: 1, pies: [{ x: -3, y: 0 }, { x: 3, y: 1 }], vuelo: 4, alza: 5, ola: 1, barbaAlza: 1, punta: { x: 0, y: -2 } },
+  { piernasArriba: 1, recoge: 2, pies: [{ x: -3, y: 1 }, { x: 4, y: 2 }], vuelo: 3, alza: 3, ola: 0, barbaAlza: 1, punta: { x: 0, y: -1 }, brazos: { cerca: [118, -5], lejos: [-120, 5] } },
+  { piernasArriba: 1, recoge: 2, pies: [{ x: -3, y: 0 }, { x: 3, y: 1 }], vuelo: 4, alza: 4, ola: 1, barbaAlza: 1, punta: { x: 0, y: -1 }, brazos: { cerca: [125, -5], lejos: [-125, 5] } },
 ])
 animacion("pacbel_salto_aterrizaje", 12, [
-  { bob: 3, pies: [{ x: -4, y: 0 }, { x: 4, y: 0 }], vuelo: 3, alza: 1, ola: 2, punta: { x: 0, y: 2 } },
-  { bob: 1, pies: [{ x: -3, y: 0 }, { x: 3, y: 0 }], vuelo: 1, alza: 0, ola: 0, punta: { x: 0, y: 1 } },
+  { bob: 3, pies: [{ x: -4, y: 0 }, { x: 4, y: 0 }], vuelo: 3, alza: 1, ola: 2, punta: { x: 0, y: 2 }, brazos: { cerca: [45, 15], lejos: [-40, 5] } },
+  { bob: 1, pies: [{ x: -3, y: 0 }, { x: 3, y: 0 }], vuelo: 1, alza: 0, ola: 0, punta: { x: 0, y: 1 }, brazos: { cerca: [12, 10], lejos: [-10, 5] } },
 ])
 
 // Impulso: 3 cuadros, el manto estirado hacia atrás (las siluetas las pone el juego)
+// Brazos hacia atrás y el cuerpo estirado hacia delante
 animacion("pacbel_impulso", 12, [
-  { inclina: 5, bob: 1, pies: [{ x: -7, y: 1 }, { x: 3, y: 1 }], vuelo: 7, alza: 6, ola: 0, barba: -2, punta: { x: -3, y: -1 } },
-  { inclina: 6, bob: 1, pies: [{ x: -8, y: 2 }, { x: 2, y: 2 }], vuelo: 8, alza: 7, ola: 1, barba: -3, punta: { x: -4, y: -2 } },
-  { inclina: 4, bob: 1, pies: [{ x: -6, y: 1 }, { x: 3, y: 1 }], vuelo: 6, alza: 5, ola: 2, barba: -2, punta: { x: -3, y: -1 } },
+  { inclina: 5, bob: 1, recoge: 2, pies: [{ x: -7, y: 1 }, { x: 4, y: 1 }], vuelo: 6, alza: 4, ola: 0, barba: -2, punta: { x: -2, y: 0 }, brazos: { cerca: [-70, -10], lejos: [-85, -10] } },
+  { inclina: 6, bob: 1, recoge: 2, pies: [{ x: -8, y: 2 }, { x: 3, y: 2 }], vuelo: 7, alza: 5, ola: 1, barba: -3, punta: { x: -2, y: -1 }, brazos: { cerca: [-80, -10], lejos: [-95, -10] } },
+  { inclina: 4, bob: 1, recoge: 2, pies: [{ x: -6, y: 1 }, { x: 4, y: 1 }], vuelo: 5, alza: 4, ola: 2, barba: -2, punta: { x: -2, y: 0 }, brazos: { cerca: [-65, -10], lejos: [-80, -10] } },
 ])
 
 // Girar: de lado, de frente, de lado (el juego voltea la imagen en el cuadro central)

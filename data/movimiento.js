@@ -17,6 +17,13 @@ export const MOVIMIENTO = {
   // Tiempo en que la figura sube suavemente el escalón (el cuerpo ya está arriba)
   suavizarEscalon: 90,
 
+  // ---------- Pendientes ----------
+  // En las pendientes (letras ab y cd de data/bosque.js) el centro de los pies sigue la
+  // cuesta píxel a píxel. La velocidad máxima se multiplica por estos números:
+  pendienteSubida: 0.86,       // cuesta arriba, algo más lento (1 = igual que en llano)
+  pendienteBajada: 1.1,        // cuesta abajo, algo más rápido
+  suavizarPendiente: 180,      // ms en que la velocidad pasa de un valor a otro, sin tirones
+
   // ---------- Salto ----------
   velocidadSalto: 272,         // impulso hacia arriba al saltar (unas 2,5 baldosas de alto)
   gravedad: 920,               // mientras sube

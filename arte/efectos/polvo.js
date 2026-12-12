@@ -1,6 +1,6 @@
 // Polvo de un paso al correr o al frenar: unas bocanadas pequeñas que salen hacia
 // atrás y se deshacen. Mira al Este (el juego lo voltea). Efecto para pixelfx.
-import { Particles, P, Rng, fit } from "../../../recursos/pixelfx/pixelfx-main/src/core/index.js";
+import { Particles, P, Rng, fit } from "../../recursos/pixelfx/pixelfx-main/src/core/index.js";
 
 export const meta = {
   name: "Polvo", desc: "Bocanadas de polvo de un paso", tags: ["dust"],

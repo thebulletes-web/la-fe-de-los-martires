@@ -57,6 +57,10 @@ Efectos escritos para este juego y dibujados con el núcleo de pixelfx (MIT). Ca
 
 No se usa la fuente Patch Pixel ni nada de VfxSmith.
 
+## Retratos de la novela
+
+`assets/retratos/pacbel.png` y `assets/retratos/tigre.png` son recortes de las ilustraciones de la novela *La fe de los Mártires*, de Lukas Gutiérrez Montoya, con todos los derechos reservados. Se muestran en la caja de diálogo.
+
 ## Arte dibujado para el juego
 
 El Tigre (`arte/pxl/tigre.px.js`), el Pacbel, las baldosas y decorados del bosque y todas las capas del fondo son obra de Lukas Gutiérrez Montoya, dibujados con código para este juego (`arte/pxl/`), con la paleta propia del juego. No se copió ni se calcó arte de ningún otro juego. Se dibujan con la herramienta pxl:

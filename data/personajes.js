@@ -7,10 +7,12 @@
 //   colorFondo   fondo del retrato provisional
 //   colorNombre  color del nombre sobre la caja de diálogo
 //   imagen       false = retrato provisional dibujado por el juego
-//                true  = usar assets/retratos/<id>.png (64 × 64 píxeles)
+//                true  = usar la imagen de assets/retratos/
+//   archivo      nombre de esa imagen (si no se pone: <id>.png)
 //
-// Para usar un retrato real: guarda la imagen como assets/retratos/<id>.png
-// (por ejemplo assets/retratos/el-tigre.png) y cambia imagen a true.
+// Para usar un retrato real: guarda una imagen cuadrada (300×300 o más; PNG o JPG)
+// en assets/retratos/, escribe su nombre en archivo y cambia imagen a true. Si la
+// imagen falta o falla, se usa el retrato provisional.
 // El juego no busca la imagen mientras diga false, para no llenar la consola
 // del navegador de avisos de "archivo no encontrado".
 //
@@ -22,13 +24,15 @@ export const PERSONAJES = {
     id: 'el-tigre',
     colorFondo: '#4a1410',
     colorNombre: '#ff9d5c',
-    imagen: false,
+    imagen: true,
+    archivo: 'tigre.png',
   },
   'El Pacbel': {
     id: 'el-pacbel',
     colorFondo: '#2b3142',
     colorNombre: '#c9d4e6',
-    imagen: false,
+    imagen: true,
+    archivo: 'pacbel.png',
   },
 };
 

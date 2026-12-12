@@ -1,7 +1,7 @@
 // Capa nítida: un lienzo HTML encima del juego, a la resolución real de la pantalla.
 //
-// El juego se dibuja a 480×270 y se amplía; las letras finas, ampliadas así, cuestan
-// de leer. Lo que se dibuja en esta capa (textos y, más adelante, retratos) se
+// El juego se dibuja a 384×216 y se amplía; las letras finas, ampliadas así, cuestan
+// de leer. Lo que se dibuja en esta capa (textos y retratos pintados) se
 // pinta directamente con los píxeles de la pantalla, alineado con el juego: se ve
 // nítido con cualquier tamaño de ventana y en pantalla completa (F11).
 //
@@ -13,6 +13,8 @@
 //   const t = capa.texto({ x, y, lineas: ['Hola'], color: '#fff', tamano: 13, interlineado: 17 });
 //   t.visibles = 3;                 // letra por letra (Infinity = todo)
 //   capa.imagen({ fuente: imagenHTML, x, y, ancho: 64, alto: 64 });   // para los retratos
+//     opcionales: alfa (0 a 1), zoom (1 = llena el recuadro; más = se acerca, recortado
+//     dentro del recuadro), vineta (0 a 1: oscurece los bordes), marco: { color, grosor }
 //   capa.alfa = 0.5;                // transparencia de toda la capa
 //   capa.dibujar();                 // en cada fotograma
 //   capa.limpiar();                 // quita todo
@@ -113,9 +115,15 @@ class CapaNitida {
   }
 
   // Imagen (un retrato, por ejemplo): fuente es una imagen o lienzo HTML.
-  // suavizado: false conserva los píxeles duros al ampliar.
+  // suavizado: false conserva los píxeles duros al ampliar (pixel art); true, para
+  // imágenes pintadas. La imagen se escala igual a lo ancho y a lo alto (nunca se
+  // deforma) hasta cubrir el recuadro; lo que sobre se recorta.
   imagen(opciones) {
-    const elemento = { tipo: 'imagen', x: 0, y: 0, ancho: 0, alto: 0, suavizado: true, oculto: false, ...opciones };
+    const elemento = {
+      tipo: 'imagen', x: 0, y: 0, ancho: 0, alto: 0, suavizado: true, oculto: false,
+      alfa: 1, zoom: 1, vineta: 0, marco: null, colorVineta: '6, 6, 8',
+      ...opciones,
+    };
     this.elementos.push(elemento);
     return elemento;
   }
@@ -195,11 +203,50 @@ class CapaNitida {
   }
 
   dibujarImagen(i) {
-    if (!i.fuente) return;
+    if (!i.fuente || i.alfa <= 0) return;
     const ctx = this.ctx;
-    ctx.imageSmoothingEnabled = i.suavizado;
     const x = Math.round(i.x * this.escala);
     const y = Math.round(i.y * this.escalaY);
-    ctx.drawImage(i.fuente, x, y, Math.round(i.ancho * this.escala), Math.round(i.alto * this.escalaY));
+    const w = Math.round((i.x + i.ancho) * this.escala) - x;
+    const h = Math.round((i.y + i.alto) * this.escalaY) - y;
+    const anchoFuente = i.fuente.naturalWidth || i.fuente.width;
+    const altoFuente = i.fuente.naturalHeight || i.fuente.height;
+    if (!anchoFuente || !altoFuente) return;
+
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, this.alfa) * i.alfa;
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+    // La misma escala a lo ancho y a lo alto: cubre el recuadro, centrada
+    const escala = Math.max(w / anchoFuente, h / altoFuente) * i.zoom;
+    const wi = anchoFuente * escala, hi = altoFuente * escala;
+    ctx.imageSmoothingEnabled = i.suavizado;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(i.fuente, x + (w - wi) / 2, y + (h - hi) / 2, wi, hi);
+    // Oscurecido suave en los bordes, para fundirse con el fondo casi negro
+    if (i.vineta > 0) {
+      const cx = x + w / 2, cy = y + h / 2;
+      const degradado = ctx.createRadialGradient(cx, cy, Math.min(w, h) * 0.3, cx, cy, Math.hypot(w, h) / 2);
+      degradado.addColorStop(0, `rgba(${i.colorVineta}, 0)`);
+      degradado.addColorStop(0.55, `rgba(${i.colorVineta}, ${0.25 * i.vineta})`);
+      degradado.addColorStop(1, `rgba(${i.colorVineta}, ${i.vineta})`);
+      ctx.fillStyle = degradado;
+      ctx.fillRect(x, y, w, h);
+    }
+    ctx.restore();
+
+    // Marco fino alrededor, por fuera de la imagen
+    if (i.marco) {
+      const g = Math.max(1, Math.round(i.marco.grosor * this.escala));
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, this.alfa) * i.alfa;
+      ctx.fillStyle = i.marco.color;
+      ctx.fillRect(x - g, y - g, w + 2 * g, g);
+      ctx.fillRect(x - g, y + h, w + 2 * g, g);
+      ctx.fillRect(x - g, y, g, h);
+      ctx.fillRect(x + w, y, g, h);
+      ctx.restore();
+    }
   }
 }

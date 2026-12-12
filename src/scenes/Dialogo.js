@@ -25,12 +25,14 @@ import { capaNitida } from '../capaNitida.js';
 import { crearHistoria, recogerVariables } from '../dialogos.js';
 import { buscarPersonaje } from '../../data/personajes.js';
 import { CAJA_DIALOGO as D } from '../../data/cajaDialogo.js';
-import { asegurarRetrato, TAMANO_RETRATO } from '../retratos.js';
+import { asegurarRetrato } from '../retratos.js';
 import { crearTextura, rect } from '../dibujo.js';
 
 // ---------- Medidas de la caja (pantalla de 384×216) ----------
 const CAJA = D.caja;
 const RELLENO = D.relleno;
+const R = D.retrato;
+const TAMANO_RETRATO = R.tamano;
 // Texto de un personaje: a la derecha del retrato
 const TEXTO_PERSONAJE = {
   x: CAJA.x + RELLENO + TAMANO_RETRATO + 10,
@@ -132,14 +134,8 @@ export class Dialogo extends Phaser.Scene {
     fondo.fillRect(cx, cy + 1, 1, h - 2);
     fondo.fillRect(cx + w - 1, cy + 1, 1, h - 2);
 
-    this.retrato = this.add.image(CAJA.x + RELLENO, CAJA.y + RELLENO, '__DEFAULT').setOrigin(0, 0).setVisible(false);
-    this.marcoRetrato = this.add.graphics().setVisible(false);
-    this.marcoRetrato.fillStyle(D.colorMarcoRetrato, 0.6);
-    const { x, y } = this.retrato;
-    this.marcoRetrato.fillRect(x - 1, y - 1, TAMANO_RETRATO + 2, 1);
-    this.marcoRetrato.fillRect(x - 1, y + TAMANO_RETRATO, TAMANO_RETRATO + 2, 1);
-    this.marcoRetrato.fillRect(x - 1, y, 1, TAMANO_RETRATO);
-    this.marcoRetrato.fillRect(x + TAMANO_RETRATO, y, 1, TAMANO_RETRATO);
+    // Retrato: en la capa nítida (ver mostrarRetrato)
+    this.retrato = null;           // { id, elemento } del que se ve ahora
 
     // Letras (en la capa nítida)
     this.nombre = null;
@@ -150,7 +146,7 @@ export class Dialogo extends Phaser.Scene {
 
     this.marcador = this.add.image(0, 0, 'marcador_opcion').setOrigin(0, 0).setVisible(false);
 
-    this.caja.add([fondo, this.marcoRetrato, this.retrato, this.indicador, this.marcador]);
+    this.caja.add([fondo, this.indicador, this.marcador]);
   }
 
   // ---------- Avance de la conversación ----------
@@ -196,16 +192,13 @@ export class Dialogo extends Phaser.Scene {
 
     const alto = D.interlineado;
     if (personaje) {
-      this.retrato.setTexture(asegurarRetrato(this, personaje)).setVisible(true);
-      this.retrato.setDisplaySize(TAMANO_RETRATO, TAMANO_RETRATO);
-      this.marcoRetrato.setVisible(true);
+      this.mostrarRetrato(personaje);
       const y = CAJA.y + RELLENO - 3;
       this.nombre = this.capa.texto({ ...ESTILO_NOMBRE, x: TEXTO_PERSONAJE.x, y, lineas: [hablante], color: personaje.colorNombre });
       this.texto = this.capa.texto({ ...ESTILO_TEXTO, x: TEXTO_PERSONAJE.x, y: y + alto + 1, lineas, color: D.colorTexto });
     } else {
       // Narrador: sin retrato ni nombre, en plateado y centrado en la caja
-      this.retrato.setVisible(false);
-      this.marcoRetrato.setVisible(false);
+      this.ocultarRetrato();
       const y = CAJA.y + Math.round((CAJA.alto - lineas.length * alto) / 2);
       this.texto = this.capa.texto({ ...ESTILO_NARRADOR, x: TEXTO_ANCHO_COMPLETO.x, y, lineas, color: D.colorNarrador });
     }
@@ -249,8 +242,7 @@ export class Dialogo extends Phaser.Scene {
   mostrarOpciones() {
     this.modo = 'opciones';
     this.quitarTextos();
-    this.retrato.setVisible(false);
-    this.marcoRetrato.setVisible(false);
+    this.ocultarRetrato();
     this.indicador.setVisible(false);
 
     const alto = D.interlineado;
@@ -313,9 +305,44 @@ export class Dialogo extends Phaser.Scene {
     this.texto = null;
   }
 
+  // ---------- Retrato ----------
+
+  // Imagen del retrato: la pintada (assets/retratos/) o, si falta, la provisional
+  fuenteRetrato(personaje) {
+    const fuente = this.textures.get(asegurarRetrato(this, personaje)).getSourceImage();
+    // Las imágenes pintadas se suavizan; el retrato provisional es pixel art
+    return { fuente, suavizado: fuente instanceof HTMLImageElement };
+  }
+
+  // Muestra el retrato de un personaje; si cambia de personaje, fundido corto
+  mostrarRetrato(personaje) {
+    if (this.retrato?.id === personaje.id) return;
+    this.ocultarRetrato();
+    const elemento = this.capa.imagen({
+      ...this.fuenteRetrato(personaje),
+      x: CAJA.x + RELLENO, y: CAJA.y + RELLENO, ancho: TAMANO_RETRATO, alto: TAMANO_RETRATO,
+      vineta: R.vineta, marco: { color: R.colorMarco, grosor: R.grosorMarco }, alfa: 0,
+    });
+    this.tweens.add({ targets: elemento, alfa: 1, duration: R.fundido });
+    this.retrato = { id: personaje.id, elemento };
+  }
+
+  ocultarRetrato() {
+    if (!this.retrato) return;
+    const { elemento } = this.retrato;
+    this.retrato = null;
+    this.tweens.killTweensOf(elemento);
+    this.tweens.add({ targets: elemento, alfa: 0, duration: R.fundido, onComplete: () => this.capa.quitar(elemento) });
+  }
+
   // Las letras siguen a la caja (también en sus fundidos) en cada fotograma
-  update() {
+  update(tiempo) {
     if (!this.capa) return;
+    // El retrato "respira" mientras habla: se acerca y se aleja casi sin notarse
+    if (this.retrato) {
+      const fase = (tiempo % R.respiracion.periodo) / R.respiracion.periodo;
+      this.retrato.elemento.zoom = 1 + R.respiracion.cuanto * (0.5 - 0.5 * Math.cos(fase * Math.PI * 2));
+    }
     this.capa.alfa = this.caja?.alpha ?? 1;
     this.capa.dibujar();
   }

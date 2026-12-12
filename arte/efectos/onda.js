@@ -1,8 +1,8 @@
 // Ondas en el agua del lago a cada paso del Pacbel: dos anillos bajos que se abren
 // y se apagan. Pequeño (28×8), en los colores del agua de la noche. Efecto para
 // pixelfx, con los anillos de su familia "water" (ring), sin el chapoteo.
-import { fit, ease } from "../../../recursos/pixelfx/pixelfx-main/src/core/index.js";
-import { ring } from "../../../recursos/pixelfx/pixelfx-main/src/fx/water/_lib.js";
+import { fit, ease } from "../../recursos/pixelfx/pixelfx-main/src/core/index.js";
+import { ring } from "../../recursos/pixelfx/pixelfx-main/src/fx/water/_lib.js";
 
 export const meta = {
   name: "Onda", desc: "Ondas pequeñas de un paso en agua poco honda", tags: ["water", "ripples"],

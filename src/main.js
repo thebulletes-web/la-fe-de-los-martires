@@ -8,9 +8,10 @@ import { ANCHO, ALTO } from '../data/pantalla.js';
 import { Arranque } from './scenes/Arranque.js';
 import { Bosque } from './scenes/Bosque.js';
 import { Dialogo } from './scenes/Dialogo.js';
+import { cuidarElFoco } from './foco.js';
 
 // Versión del juego que se muestra en pantalla
-export const VERSION = 'v0.4.1';
+export const VERSION = 'v0.4.2';
 
 // Ampliación entera más grande que cabe en la ventana (×1, ×2, ×3…).
 // Nunca se amplía por un número con decimales: los píxeles quedarían desiguales.
@@ -56,4 +57,8 @@ function ajustarZoom() {
   else juego.scale.refresh();
 }
 window.addEventListener('resize', ajustarZoom);
-juego.events.once('ready', ajustarZoom);
+juego.events.once('ready', () => {
+  ajustarZoom();
+  // Teclas que no deben sacar del juego y pausa suave al perder el foco (src/foco.js)
+  cuidarElFoco(juego);
+});

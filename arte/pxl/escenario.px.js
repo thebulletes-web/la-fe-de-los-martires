@@ -212,5 +212,71 @@ sprite("piedra_musgo", { w: 14, h: 9, selout: "k" },
   ellipse(7, 5, 6, 4, "D"), ellipse(6, 4, 4, 2, "E"), rect(1, 7, 12, 2, "A"),
   hline(3, 1, 6, "Q"), hline(4, 0, 3, "K"), px(2, 2, "Q"), px(9, 2, "Q"))
 
+// Robledal vivo: seis formas distintas y detalles reactivos.
+function roble(c, w, h, variante) {
+  const r = c.rng(300 + variante)
+  const cx = Math.round(w / 2)
+  c.rect(cx - 4, Math.round(h * 0.42), 8, Math.round(h * 0.58), "t")
+  c.vline(cx - 3, Math.round(h * 0.42), Math.round(h * 0.58), "X")
+  c.poly([cx - 12, h - 1, cx - 5, h - 7, cx - 1, h - 1], "t")
+  c.poly([cx + 1, h - 1, cx + 6, h - 8, cx + 13, h - 1], "t")
+  const copay = variante === 5 ? 9 : 20 + variante * 2
+  for (let i = 0; i < 12; i++) {
+    const x = cx - w / 3 + Math.floor(r() * (w * 2 / 3))
+    const y = copay + Math.floor(r() * Math.max(12, h * 0.22))
+    c.ellipse(x, y, 8 + Math.floor(r() * 8), 5 + Math.floor(r() * 5), i % 3 ? "v" : "z")
+  }
+  c.line(cx, Math.round(h * 0.48), cx - w * 0.28, Math.round(h * 0.22), "t", 3)
+  c.line(cx, Math.round(h * 0.42), cx + w * 0.31, Math.round(h * 0.18), "t", 3)
+  c.hline(cx - 5, h - 1, 11, "X")
+}
+sprite("roble_joven", { w: 34, h: 70, selout: "k" }, (c) => roble(c, 34, 70, 0))
+sprite("roble_adulto", { w: 48, h: 82, selout: "k" }, (c) => roble(c, 48, 82, 1))
+sprite("roble_anciano", { w: 58, h: 96, selout: "k" }, (c) => {
+  roble(c, 58, 96, 2)
+  c.poly([18, 76, 24, 58, 31, 95, 18, 95], "X")
+  c.line(24, 82, 20, 88, "Q")
+})
+sprite("roble_retorcido", { w: 52, h: 88, selout: "k" }, (c) => {
+  roble(c, 52, 88, 3)
+  c.poly([22, 88, 28, 68, 25, 38, 34, 45, 31, 70, 35, 88], "t")
+})
+sprite("roble_hueco", { w: 54, h: 86, selout: "k" }, (c) => {
+  roble(c, 54, 86, 4)
+  c.ellipse(27, 68, 7, 10, "k")
+  c.ellipse(27, 66, 4, 7, "1")
+})
+sprite("roble_caido", { w: 70, h: 30, selout: "k" }, (c) => {
+  c.ellipse(36, 18, 34, 9, "t")
+  c.hline(5, 22, 61, "X")
+  c.ellipse(10, 14, 8, 7, "v")
+  c.line(52, 14, 68, 5, "t", 3)
+})
+
+// Robles con rostro casi imperceptible.
+sprite("roble_rostro", { w: 58, h: 96, selout: "k" }, (c) => {
+  roble(c, 58, 96, 2)
+  c.px(24, 54, "z"); c.px(34, 54, "z")
+  c.line(27, 66, 31, 66, "X")
+  c.px(23, 68, "Q"); c.px(35, 67, "Q")
+})
+
+sprite("hongos", { w: 18, h: 11, selout: "k" }, (c) => {
+  c.ellipse(5, 4, 5, 3, "Q")
+  c.rect(4, 6, 3, 5, "S")
+  c.ellipse(13, 7, 4, 2, "K")
+  c.rect(12, 8, 2, 3, "S")
+})
+sprite("rana", { w: 12, h: 8, selout: "k" }, (c) => {
+  c.ellipse(6, 5, 5, 3, "H")
+  c.px(3, 3, "F"); c.px(9, 3, "F")
+})
+sprite("ave", { w: 13, h: 8, selout: "k" },
+  ellipse(6, 5, 6, 3, "v"), line(10, 5, 13, 4, "v"),
+  px(11, 4, "F"), px(8, 2, "k"))
+sprite("ardilla", { w: 12, h: 9, selout: "k" },
+  ellipse(6, 6, 5, 3, "D"), ellipse(9, 3, 4, 4, "D"),
+  px(10, 2, "k"), px(11, 6, "D"), hline(2, 8, 7, "D"))
+
 // Hoja con todo, para el juego (assets/escenario/escenario.png y .json)
-sheet("escenario", ["roca_*", "tierra_*", "cima*", "lado_*", "abajo", "pendiente_*", "escalon", "plataforma", "agua*", "raiz_*", "mata_nevada_*", "flor_cielo", "hierba_*", "piedra_musgo"], { pad: 1 })
+sheet("escenario", ["roca_*", "tierra_*", "cima*", "lado_*", "abajo", "pendiente_*", "escalon", "plataforma", "agua*", "raiz_*", "mata_nevada_*", "flor_cielo", "hierba_*", "piedra_musgo", "roble_*", "hongos", "rana", "ave", "ardilla"], { pad: 1 })

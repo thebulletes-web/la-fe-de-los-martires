@@ -28,9 +28,10 @@ const fijo = (a, b, c) => {
 };
 
 export class Particulas {
-  constructor(escena, escenario, claros, ponerEncima) {
+  constructor(escena, escenario, claros, pacbel, ponerEncima) {
     this.escena = escena;
     this.escenario = escenario;
+    this.pacbel = pacbel;
     this.ponerEncima = ponerEncima;
     this.crearLuciernagas();
     this.crearPolvoDeLuz(claros);
@@ -157,8 +158,14 @@ export class Particulas {
 
     for (const l of this.luciernagas) {
       const t = tiempo + l.fase * 1000;
-      const x = l.x + Math.sin((t / l.lentitud[0]) * Math.PI * 2) * l.radio + Math.sin((t / l.lentitud[2]) * Math.PI * 2) * l.radio * 0.5;
-      const y = l.y + Math.sin((t / l.lentitud[1]) * Math.PI * 2) * l.radio * 0.6 - Math.abs(Math.sin((t / l.lentitud[2]) * Math.PI)) * 4;
+      let x = l.x + Math.sin((t / l.lentitud[0]) * Math.PI * 2) * l.radio + Math.sin((t / l.lentitud[2]) * Math.PI * 2) * l.radio * 0.5;
+      let y = l.y + Math.sin((t / l.lentitud[1]) * Math.PI * 2) * l.radio * 0.6 - Math.abs(Math.sin((t / l.lentitud[2]) * Math.PI)) * 4;
+      const dx = x - this.pacbel.x;
+      const dy = y - this.pacbel.y;
+      if (dx * dx + dy * dy < 28 * 28) {
+        const fuerza = 28 / Math.max(28, Math.sqrt(dx * dx + dy * dy));
+        x += Math.sign(dx || 1) * fuerza * 12;
+      }
       const dentro = margen.contains(x, y);
       l.sprite.setVisible(dentro);
       if (dentro) l.sprite.setPosition(Math.round(x), Math.round(y));

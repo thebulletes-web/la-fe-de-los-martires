@@ -39,6 +39,7 @@ import { estado, conversacionTerminada, marcarConversacion, tieneObjeto, guardar
 import { PROFUNDIDAD } from '../escenario.js';
 import { INTERACCIONES } from '../../data/interacciones.js';
 import { ZonaInteraccion } from '../interaccion.js';
+import { Vida } from '../vida.js';
 
 const M = MOVIMIENTO;
 
@@ -65,11 +66,12 @@ export class Bosque extends Phaser.Scene {
 
     const inicio = E.inicio ?? { x: 40, y: E.altoPx / 2 };
     this.pacbel = new Pacbel(this, E, inicio.x, E.superficieDebajo(inicio.x, inicio.y - 16));
+    this.vida = new Vida(this, E, this.pacbel);
 
     // La noche: luces y partículas
     const encima = (objeto) => this.ponerEncima(objeto);
     this.luces = new Luces(this, E, encima);
-    this.particulas = new Particulas(this, E, this.luces.claros, encima);
+    this.particulas = new Particulas(this, E, this.luces.claros, this.pacbel, encima);
 
     // Sonido: empieza con la primera tecla
     this.sonido = new Sonido(this, 'bosque', E.agua);
@@ -354,6 +356,7 @@ export class Bosque extends Phaser.Scene {
     this.luces.actualizar(dt, vista);
     this.particulas.actualizar(tiempo, dt, vista);
     this.sonido.actualizar(dt, this.pacbel.pies);
+    this.vida.actualizar(dt);
   }
 }
 

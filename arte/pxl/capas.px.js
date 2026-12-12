@@ -193,6 +193,26 @@ function arbolGrande(c, cx, w, h, semilla) {
 }
 sprite("pieza_arbol_0", { w: 200, h: 200, selout: "k" }, (c) => arbolGrande(c, 100, 200, 200, 1))
 sprite("pieza_arbol_1", { w: 170, h: 180, selout: "k" }, (c) => arbolGrande(c, 85, 170, 180, 4))
+sprite("pieza_roble_joven", { w: 130, h: 150, selout: "k" }, (c) => arbolGrande(c, 65, 130, 150, 12))
+sprite("pieza_roble_adulto", { w: 190, h: 190, selout: "k" }, (c) => arbolGrande(c, 95, 190, 190, 15))
+sprite("pieza_roble_anciano", { w: 220, h: 210, selout: "k" }, (c) => {
+  arbolGrande(c, 110, 220, 210, 18)
+  c.ellipse(108, 92, 9, 13, "X")
+  c.px(104, 88, "z"); c.px(112, 88, "z")
+})
+sprite("pieza_roble_retorcido", { w: 180, h: 195, selout: "k" }, (c) => {
+  arbolGrande(c, 90, 180, 195, 21)
+  c.poly([78, 194, 88, 145, 82, 95, 104, 110, 98, 150, 106, 194], "t")
+})
+sprite("pieza_roble_hueco", { w: 175, h: 188, selout: "k" }, (c) => {
+  arbolGrande(c, 88, 175, 188, 24)
+  c.ellipse(88, 140, 8, 12, "k")
+})
+sprite("pieza_roble_caido", { w: 180, h: 54, selout: "k" }, (c) => {
+  c.ellipse(90, 28, 86, 19, "t")
+  c.hline(8, 38, 164, "X")
+  c.ellipse(28, 20, 18, 10, "v")
+})
 
 // Ruinas: un arco roto y una columna, de piedra con musgo que cuelga
 function bloque(c, x, y, w, h) {

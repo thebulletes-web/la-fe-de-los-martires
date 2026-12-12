@@ -1019,6 +1019,226 @@
     "w": 16,
     "h": 11
    }
+  },
+  "roble_joven": {
+   "frame": {
+    "x": 37,
+    "y": 102,
+    "w": 36,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 72
+   }
+  },
+  "roble_adulto": {
+   "frame": {
+    "x": 74,
+    "y": 102,
+    "w": 50,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 50,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 50,
+    "h": 84
+   }
+  },
+  "roble_anciano": {
+   "frame": {
+    "x": 125,
+    "y": 102,
+    "w": 60,
+    "h": 98
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 98
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 98
+   }
+  },
+  "roble_retorcido": {
+   "frame": {
+    "x": 186,
+    "y": 102,
+    "w": 54,
+    "h": 90
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 54,
+    "h": 90
+   },
+   "sourceSize": {
+    "w": 54,
+    "h": 90
+   }
+  },
+  "roble_hueco": {
+   "frame": {
+    "x": 241,
+    "y": 102,
+    "w": 56,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 88
+   }
+  },
+  "roble_caido": {
+   "frame": {
+    "x": 0,
+    "y": 201,
+    "w": 72,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 32
+   }
+  },
+  "roble_rostro": {
+   "frame": {
+    "x": 73,
+    "y": 201,
+    "w": 60,
+    "h": 98
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 98
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 98
+   }
+  },
+  "hongos": {
+   "frame": {
+    "x": 134,
+    "y": 201,
+    "w": 20,
+    "h": 13
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 13
+   },
+   "sourceSize": {
+    "w": 20,
+    "h": 13
+   }
+  },
+  "rana": {
+   "frame": {
+    "x": 155,
+    "y": 201,
+    "w": 14,
+    "h": 10
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 14,
+    "h": 10
+   },
+   "sourceSize": {
+    "w": 14,
+    "h": 10
+   }
+  },
+  "ave": {
+   "frame": {
+    "x": 170,
+    "y": 201,
+    "w": 15,
+    "h": 10
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 15,
+    "h": 10
+   },
+   "sourceSize": {
+    "w": 15,
+    "h": 10
+   }
+  },
+  "ardilla": {
+   "frame": {
+    "x": 186,
+    "y": 201,
+    "w": 14,
+    "h": 11
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 14,
+    "h": 11
+   },
+   "sourceSize": {
+    "w": 14,
+    "h": 11
+   }
   }
  },
  "meta": {
@@ -1026,8 +1246,8 @@
   "image": "escenario.png",
   "format": "RGBA8888",
   "size": {
-   "w": 135,
-   "h": 113
+   "w": 297,
+   "h": 299
   },
   "scale": "1"
  }

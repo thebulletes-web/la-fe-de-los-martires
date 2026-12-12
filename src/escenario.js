@@ -24,7 +24,12 @@ const SUPERFICIE = {
 };
 const ALTO_ESCALON = 8;      // el escalón ocupa la mitad de abajo
 const ALTO_AGUA = 8;         // el agua ocupa la mitad de abajo
-const DECORADOS = { m: 'mata_nevada_0', n: 'mata_nevada_1', f: 'flor_cielo', h: 'hierba', p: 'piedra_musgo' };
+const DECORADOS = {
+  m: 'mata_nevada_0', n: 'mata_nevada_1', f: 'flor_cielo', h: 'hierba', p: 'piedra_musgo',
+  j: 'roble_joven', J: 'roble_adulto', O: 'roble_anciano',
+  o: 'roble_retorcido', H: 'roble_hueco', C: 'roble_caido',
+  g: 'hongos', Q: 'roble_rostro',   r: 'rana', A: 'ave', S: 'ardilla',
+};
 
 // Profundidades de dibujo dentro del mundo
 export const PROFUNDIDAD = { suelo: 10, raices: 11, decorados: 12, pacbel: 20, agua: 30 };
@@ -206,6 +211,7 @@ export class Escenario {
       let frame = DECORADOS[d.letra];
       if (d.letra === 'h') frame = `hierba_${elegir(d.col, d.fila, 3)}`;
       const imagen = escena.add.image(d.x, d.y + 1, 'escenario', frame).setOrigin(0.5, 1).setDepth(PROFUNDIDAD.decorados);
+      d.imagen = imagen;
       if (d.letra === 'm' || d.letra === 'n' || d.letra === 'p') imagen.y += 1;      // el contorno queda en el suelo
       if (d.letra === 'h') this.hierbas.push(imagen);
       if (d.letra === 'f') this.flores.push(imagen);

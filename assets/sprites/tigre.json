@@ -831,9 +831,93 @@
    },
    "duration": 125
   },
-  "tigre_alerta_0": {
+  "tigre_lamer_0": {
    "frame": {
     "x": 0,
+    "y": 335,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 250
+  },
+  "tigre_lamer_1": {
+   "frame": {
+    "x": 131,
+    "y": 335,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 250
+  },
+  "tigre_lamer_2": {
+   "frame": {
+    "x": 262,
+    "y": 335,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 250
+  },
+  "tigre_lamer_3": {
+   "frame": {
+    "x": 393,
+    "y": 335,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 250
+  },
+  "tigre_alerta_0": {
+   "frame": {
+    "x": 524,
     "y": 335,
     "w": 130,
     "h": 66
@@ -854,7 +938,7 @@
   },
   "tigre_alerta_1": {
    "frame": {
-    "x": 131,
+    "x": 655,
     "y": 335,
     "w": 130,
     "h": 66
@@ -875,7 +959,7 @@
   },
   "tigre_alerta_2": {
    "frame": {
-    "x": 262,
+    "x": 786,
     "y": 335,
     "w": 130,
     "h": 66
@@ -896,7 +980,7 @@
   },
   "tigre_alerta_3": {
    "frame": {
-    "x": 393,
+    "x": 917,
     "y": 335,
     "w": 130,
     "h": 66
@@ -917,8 +1001,8 @@
   },
   "tigre_alerta_4": {
    "frame": {
-    "x": 524,
-    "y": 335,
+    "x": 0,
+    "y": 402,
     "w": 130,
     "h": 66
    },
@@ -938,8 +1022,8 @@
   },
   "tigre_alerta_5": {
    "frame": {
-    "x": 655,
-    "y": 335,
+    "x": 131,
+    "y": 402,
     "w": 130,
     "h": 66
    },
@@ -958,90 +1042,6 @@
    "duration": 100
   },
   "tigre_caminar_0": {
-   "frame": {
-    "x": 786,
-    "y": 335,
-    "w": 130,
-    "h": 66
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 130,
-    "h": 66
-   },
-   "sourceSize": {
-    "w": 130,
-    "h": 66
-   },
-   "duration": 143
-  },
-  "tigre_caminar_1": {
-   "frame": {
-    "x": 917,
-    "y": 335,
-    "w": 130,
-    "h": 66
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 130,
-    "h": 66
-   },
-   "sourceSize": {
-    "w": 130,
-    "h": 66
-   },
-   "duration": 143
-  },
-  "tigre_caminar_2": {
-   "frame": {
-    "x": 0,
-    "y": 402,
-    "w": 130,
-    "h": 66
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 130,
-    "h": 66
-   },
-   "sourceSize": {
-    "w": 130,
-    "h": 66
-   },
-   "duration": 143
-  },
-  "tigre_caminar_3": {
-   "frame": {
-    "x": 131,
-    "y": 402,
-    "w": 130,
-    "h": 66
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 130,
-    "h": 66
-   },
-   "sourceSize": {
-    "w": 130,
-    "h": 66
-   },
-   "duration": 143
-  },
-  "tigre_caminar_4": {
    "frame": {
     "x": 262,
     "y": 402,
@@ -1062,7 +1062,7 @@
    },
    "duration": 143
   },
-  "tigre_caminar_5": {
+  "tigre_caminar_1": {
    "frame": {
     "x": 393,
     "y": 402,
@@ -1083,7 +1083,7 @@
    },
    "duration": 143
   },
-  "tigre_caminar_6": {
+  "tigre_caminar_2": {
    "frame": {
     "x": 524,
     "y": 402,
@@ -1104,7 +1104,7 @@
    },
    "duration": 143
   },
-  "tigre_caminar_7": {
+  "tigre_caminar_3": {
    "frame": {
     "x": 655,
     "y": 402,
@@ -1125,10 +1125,94 @@
    },
    "duration": 143
   },
-  "brasa_0": {
+  "tigre_caminar_4": {
    "frame": {
     "x": 786,
     "y": 402,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 143
+  },
+  "tigre_caminar_5": {
+   "frame": {
+    "x": 917,
+    "y": 402,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 143
+  },
+  "tigre_caminar_6": {
+   "frame": {
+    "x": 0,
+    "y": 469,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 143
+  },
+  "tigre_caminar_7": {
+   "frame": {
+    "x": 131,
+    "y": 469,
+    "w": 130,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 66
+   },
+   "duration": 143
+  },
+  "brasa_0": {
+   "frame": {
+    "x": 262,
+    "y": 469,
     "w": 11,
     "h": 13
    },
@@ -1148,8 +1232,8 @@
   },
   "brasa_1": {
    "frame": {
-    "x": 798,
-    "y": 402,
+    "x": 274,
+    "y": 469,
     "w": 11,
     "h": 13
    },
@@ -1169,7 +1253,7 @@
   },
   "brasa_2": {
    "frame": {
-    "x": 0,
+    "x": 286,
     "y": 469,
     "w": 11,
     "h": 13
@@ -1190,7 +1274,7 @@
   },
   "brasa_3": {
    "frame": {
-    "x": 12,
+    "x": 298,
     "y": 469,
     "w": 11,
     "h": 13
@@ -1216,7 +1300,7 @@
   "format": "RGBA8888",
   "size": {
    "w": 1047,
-   "h": 482
+   "h": 535
   },
   "scale": "1",
   "frameTags": [
@@ -1252,21 +1336,28 @@
     "direction": "forward"
    },
    {
-    "name": "tigre_alerta",
+    "name": "tigre_lamer",
     "from": 40,
-    "to": 45,
+    "to": 43,
+    "direction": "forward",
+    "repeat": "1"
+   },
+   {
+    "name": "tigre_alerta",
+    "from": 44,
+    "to": 49,
     "direction": "forward"
    },
    {
     "name": "tigre_caminar",
-    "from": 46,
-    "to": 53,
+    "from": 50,
+    "to": 57,
     "direction": "forward"
    },
    {
     "name": "brasa",
-    "from": 54,
-    "to": 57,
+    "from": 58,
+    "to": 61,
     "direction": "forward"
    }
   ]

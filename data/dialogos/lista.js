@@ -6,4 +6,5 @@
 
 export const DIALOGOS = [
   'tigre',
+  'colina',
 ];

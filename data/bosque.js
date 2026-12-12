@@ -29,10 +29,56 @@
 //   Q  roble con rostro       g  hongos brillantes
 //   r  rana                    A  ave nocturna
 //   S  ardilla
+//   B  raíces que cierran la colina hasta hablar con el Tigre
+//   U  comienzo de la colina     V  cima y final del recorrido
 //
 // Las raíces que cuelgan bajo los salientes salen solas.
 // Los claros de luna, las luciérnagas y demás están en data/ambiente.js; las capas
 // del fondo, en data/capas.js.
+
+function crearPantallaColina(filaInicial, posicionesRampa, decorados, rocas, ponerEntrada = true) {
+  const celdas = Array.from({ length: 24 }, () => Array(24).fill('.'));
+  const filasSuelo = Array(24);
+  const rampas = new Set(posicionesRampa);
+  let filaSuelo = filaInicial;
+
+  const rellenarColumna = (x, desde, superficie) => {
+    filasSuelo[x] = superficie;
+    for (let y = desde; y < 24; y++) celdas[y][x] = y === superficie ? '#' : 'R';
+  };
+
+  for (let x = 0; x < 24; x++) {
+    if (rampas.has(x)) {
+      const filaRampa = filaSuelo - 1;
+      celdas[filaRampa][x] = 'a';
+      celdas[filaRampa][x + 1] = 'b';
+      rellenarColumna(x, filaSuelo, filaSuelo);
+      rellenarColumna(x + 1, filaSuelo, filaSuelo);
+      filasSuelo[x] = filaRampa + 1;
+      filasSuelo[x + 1] = filaRampa + 1;
+      filaSuelo = filaRampa;
+      x++;
+    } else {
+      rellenarColumna(x, filaSuelo, filaSuelo);
+    }
+  }
+
+  for (const [x, letra] of Object.entries(decorados)) {
+    const columna = Number(x);
+    const fila = filasSuelo[columna] - 1;
+    if (celdas[fila]?.[columna] === '.') celdas[fila][columna] = letra;
+  }
+  for (const x of rocas) {
+    const fila = filasSuelo[x] - 1;
+    if (celdas[fila]?.[x] === '.') celdas[fila][x] = 'R';
+  }
+
+  if (ponerEntrada) {
+    celdas[filasSuelo[0] - 1][0] = 'B';
+    celdas[filasSuelo[2] - 1][2] = 'U';
+  }
+  return celdas.map((fila) => fila.join(''));
+}
 
 export const PANTALLAS = [
   // Pantalla 1 · prado del Oeste, con ruinas
@@ -251,4 +297,13 @@ export const PANTALLAS = [
     '########################',
     '########################',
   ],
+  // Pantalla 9 · la colina empieza detrás de las raíces
+  crearPantallaColina(15, [4, 9, 14, 19], { 6: 'f', 12: 'p', 18: 'f', 22: 'h' }, [7, 17]),
+  // Pantalla 10 · último ascenso, rocas y cima abierta al cielo
+  (() => {
+    const filas = crearPantallaColina(11, [4, 9, 14, 19], { 2: 'f', 8: 'h', 12: 'f', 18: 'p' }, [7, 17], false).map((fila) => [...fila]);
+    const filaCima = filas[6].findIndex((letra, x) => x >= 18 && letra === '.');
+    filas[6][filaCima >= 0 ? filaCima : 22] = 'V';
+    return filas.map((fila) => fila.join(''));
+  })(),
 ];

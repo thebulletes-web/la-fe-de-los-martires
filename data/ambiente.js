@@ -21,6 +21,7 @@ export const AMBIENTE = {
     claros: [
       { x: 6, ancho: 3 }, { x: 25, ancho: 2.5 }, { x: 41, ancho: 3 }, { x: 63, ancho: 2 },
       { x: 84, ancho: 3.5 }, { x: 109, ancho: 2.5 }, { x: 131, ancho: 3 }, { x: 170, ancho: 5 },
+      { x: 198, ancho: 3 }, { x: 222, ancho: 4 },
     ],
     intensidadClaros: 0.16,    // fuerza de la luz de los rayos (0 a 1)
     colorLuna: 0x9cbde6,

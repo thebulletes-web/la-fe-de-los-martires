@@ -1385,6 +1385,153 @@
     "h": 38
    },
    "duration": 333
+  },
+  "pacbel_derrumbe_0": {
+   "frame": {
+    "x": 105,
+    "y": 273,
+    "w": 34,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 38
+   },
+   "duration": 250
+  },
+  "pacbel_derrumbe_1": {
+   "frame": {
+    "x": 140,
+    "y": 273,
+    "w": 34,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 38
+   },
+   "duration": 250
+  },
+  "pacbel_derrumbe_2": {
+   "frame": {
+    "x": 175,
+    "y": 273,
+    "w": 34,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 38
+   },
+   "duration": 250
+  },
+  "pacbel_derrumbe_3": {
+   "frame": {
+    "x": 210,
+    "y": 273,
+    "w": 34,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 38
+   },
+   "duration": 250
+  },
+  "pacbel_alzado_0": {
+   "frame": {
+    "x": 245,
+    "y": 273,
+    "w": 34,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 38
+   },
+   "duration": 200
+  },
+  "pacbel_alzado_1": {
+   "frame": {
+    "x": 280,
+    "y": 273,
+    "w": 34,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 38
+   },
+   "duration": 200
+  },
+  "pacbel_alzado_2": {
+   "frame": {
+    "x": 0,
+    "y": 312,
+    "w": 34,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 38
+   },
+   "duration": 200
   }
  },
  "meta": {
@@ -1393,7 +1540,7 @@
   "format": "RGBA8888",
   "size": {
    "w": 314,
-   "h": 311
+   "h": 350
   },
   "scale": "1",
   "frameTags": [
@@ -1503,6 +1650,18 @@
     "name": "pacbel_sentado",
     "from": 62,
     "to": 65,
+    "direction": "forward"
+   },
+   {
+    "name": "pacbel_derrumbe",
+    "from": 66,
+    "to": 69,
+    "direction": "forward"
+   },
+   {
+    "name": "pacbel_alzado",
+    "from": 70,
+    "to": 72,
     "direction": "forward"
    }
   ]

@@ -24,6 +24,7 @@
 import { ANCHO, ALTO } from '../../data/pantalla.js';
 import { AMBIENTE } from '../../data/ambiente.js';
 import { MOVIMIENTO } from '../../data/movimiento.js';
+import { SILENCIO } from '../../data/silencio.js';
 import { Escenario } from '../escenario.js';
 import { Fondo } from '../fondo.js';
 import { Pacbel } from '../pacbel.js';
@@ -33,13 +34,14 @@ import { Ambiente } from '../ambiente.js';
 import { Luces } from '../luces.js';
 import { Particulas } from '../particulas.js';
 import { Sonido } from '../sonido.js';
-import { Tigre } from '../tigre.js';
+import { crearAnimaciones, Tigre } from '../tigre.js';
 import { TIGRE } from '../../data/tigre.js';
-import { estado, conversacionTerminada, marcarConversacion, tieneObjeto, guardarObjeto } from '../estado.js';
+import { estado, conversacionTerminada, marcarConversacion, tieneObjeto, guardarObjeto, marcarEscenaVista } from '../estado.js';
 import { PROFUNDIDAD } from '../escenario.js';
 import { INTERACCIONES } from '../../data/interacciones.js';
 import { ZonaInteraccion } from '../interaccion.js';
 import { Vida } from '../vida.js';
+import { Silencio } from '../silencio.js';
 
 const M = MOVIMIENTO;
 
@@ -56,7 +58,11 @@ export class Bosque extends Phaser.Scene {
   }
 
   create() {
+    crearAnimaciones(this);
+    this.accesoPruebaColina = new URLSearchParams(location.search).has('colina');
+    if (this.accesoPruebaColina) estado.conversaciones.add('tigre');
     const E = new Escenario();
+    E.colinaAbierta = conversacionTerminada('tigre');
     this.escenario = E;
     this.prepararCamaras();
     this.camaraYMaxima = E.altoPx - ALTO;
@@ -64,7 +70,7 @@ export class Bosque extends Phaser.Scene {
     this.fondo = new Fondo(this, this.camaraYMaxima);
     E.dibujar(this);
 
-    const inicio = E.inicio ?? { x: 40, y: E.altoPx / 2 };
+    const inicio = this.accesoPruebaColina && E.inicioColina ? E.inicioColina : E.inicio ?? { x: 40, y: E.altoPx / 2 };
     this.pacbel = new Pacbel(this, E, inicio.x, E.superficieDebajo(inicio.x, inicio.y - 16));
     this.vida = new Vida(this, E, this.pacbel);
 
@@ -106,6 +112,19 @@ export class Bosque extends Phaser.Scene {
 
     // El tono de la noche, sobre la cámara del mundo
     this.ambiente = new Ambiente(this, this.cameras.main, AMBIENTE.noche);
+    this.silencio = new Silencio(this, {
+      escenario: E,
+      pacbel: this.pacbel,
+      ambiente: this.ambiente,
+      sonido: this.sonido,
+      particulas: this.particulas,
+      luces: this.luces,
+      cambiarAmbiente: (valores, duracion) => this.cambiarAmbiente(valores, duracion),
+    });
+    this.crearLuzBrasa();
+    this.cinematicaColina = null;
+    this.tigreRescate = null;
+    this.rescate = null;
 
     this.crearTextos();
   }
@@ -127,7 +146,7 @@ export class Bosque extends Phaser.Scene {
   }
 
   // Cambia poco a poco el tono de la noche (brillo, saturación, tinte; ver
-  // data/ambiente.js) en "duracion" milisegundos. Para el Silencio; aún no se usa.
+  // data/ambiente.js) en "duracion" milisegundos.
   cambiarAmbiente(valores, duracion) {
     this.ambiente.cambiar(valores, duracion);
   }
@@ -200,6 +219,7 @@ export class Bosque extends Phaser.Scene {
       },
       alTerminar: () => {
         marcarConversacion('tigre');
+        this.escenario.abrirColina();
         this.enConversacion = false;
         this.tigre.partir(() => {
           this.tigre = null;
@@ -256,6 +276,7 @@ export class Bosque extends Phaser.Scene {
     // Al tocarla: un destello cálido, la guarda y el narrador dice una línea
     this.brasa = null;
     guardarObjeto(OBJETO_BRASA);
+    this.crearLuzBrasa();
     this.destelloCalido(b.x, b.y - 8);
     this.tweens.add({ targets: b.figura, alpha: 0, y: b.y - 10, duration: 500, onComplete: () => b.figura.destroy() });
     this.tweens.add({ targets: b.halo, alpha: 0, duration: 900, onComplete: () => b.halo.destroy() });
@@ -273,6 +294,190 @@ export class Bosque extends Phaser.Scene {
     const luz = this.ponerEncima(this.add.image(x, y, 'luz_suave').setBlendMode(Phaser.BlendModes.ADD)
       .setTint(TIGRE.brasa.color).setDisplaySize(30, 30).setAlpha(0.9 * fuerza).setDepth(4));
     this.tweens.add({ targets: luz, scale: luz.scale * 5, alpha: 0, duration: 900, ease: 'Cubic.Out', onComplete: () => luz.destroy() });
+  }
+
+  crearLuzBrasa() {
+    if (!tieneObjeto(OBJETO_BRASA) || this.luzBrasa) return;
+    this.luzBrasa = this.ponerEncima(this.add.image(0, 0, 'luz_suave')
+      .setBlendMode(Phaser.BlendModes.ADD).setTint(TIGRE.brasa.color)
+      .setDisplaySize(42, 42).setAlpha(0.22).setDepth(4));
+  }
+
+  actualizarLuzBrasa() {
+    if (this.luzBrasa) this.luzBrasa.setPosition(this.pacbel.x, this.pacbel.y - 15);
+  }
+
+  iniciarCima() {
+    if (this.cinematicaColina || !this.escenario.cimaColina) return;
+    this.enConversacion = true;
+    this.yendoAHablar = null;
+    this.pacbel.vx = 0;
+    this.pacbel.vy = 0;
+    this.pacbel.figura.setRotation(0);
+    this.silencio.valor = 1;
+    estado.variables.silencio = 1;
+    this.silencio.aplicar(1);
+    this.cinematicaColina = { fase: 'caida', reloj: 0 };
+  }
+
+  iniciarRescate() {
+    if (this.tigreRescate) return;
+    const p = this.pacbel;
+    const x = p.x + 220;
+    const t = new Tigre(this, x, p.y, (objeto) => this.ponerEncima(objeto));
+    t.mira = -1;
+    t.estado = 'rescatando';
+    t.verEntero('tigre_caminar');
+    this.tigreRescate = t;
+    this.rescate = { fase: 'llegada', reloj: 0, inicioX: x, destinoX: p.x + 36 };
+    this.sonido.aplicarSilencio(0.44);
+    this.ambiente.cambiar({ brillo: 0.8, saturacion: -0.4 }, 2200);
+  }
+
+  levantarPacbel() {
+    if (!this.rescate) return;
+    if (this.rescate.fase === 'llegada') {
+      this.rescate.levantarPendiente = true;
+      return;
+    }
+    this.rescate.fase = 'alza';
+    this.rescate.reloj = 0;
+    this.silencio.liberar();
+    marcarEscenaVista('colina');
+  }
+
+  iniciarBajada() {
+    if (!this.rescate || !this.tigreRescate) return;
+    this.rescate.fase = 'bajada';
+    this.rescate.reloj = 0;
+    this.pacbel.figura.setFrame('pacbel_sentado_1');
+    this.colocarPacbelSobreTigre();
+    this.rescate.inicioX = this.tigreRescate.x;
+    this.rescate.finX = this.rescate.inicioX - ANCHO - 80;
+    this.rescate.inicioY = this.tigreRescate.suelo;
+    this.cinematicaColina.fase = 'bajada';
+    this.cinematicaColina.reloj = 0;
+  }
+
+  actualizarCinematicaColina(dt) {
+    const c = this.cinematicaColina;
+    if (!c) return;
+
+    if (c.fase === 'caida') {
+      c.reloj += dt;
+      const cuadro = Math.min(3, Math.floor((c.reloj / SILENCIO.cima.duracionCaida) * 4));
+      this.pacbel.figura.setFrame(`pacbel_derrumbe_${cuadro}`);
+      if (c.reloj >= SILENCIO.cima.duracionCaida) {
+        c.fase = 'dialogo';
+        c.reloj = 0;
+        this.scene.launch('Dialogo', {
+          dialogo: 'colina',
+          nudo: 'cima',
+          alEtiqueta: (marca) => {
+            if (marca === 'tigre_llega') this.iniciarRescate();
+            if (marca === 'tigre_lame') this.tigreRescate?.lamer();
+            if (marca === 'tigre_levanta') {
+              this.tigreRescate?.terminarLamido();
+              this.levantarPacbel();
+            }
+          },
+          alTerminar: () => this.iniciarBajada(),
+        });
+      }
+    }
+
+    if (this.rescate && this.tigreRescate && c.fase === 'dialogo') {
+      this.actualizarMovimientoRescate(dt);
+    }
+
+    if (c.fase === 'bajada') {
+      c.reloj += dt;
+      const t = this.tigreRescate;
+      const r = this.rescate;
+      const avance = Math.min(1, c.reloj / SILENCIO.cima.duracionBajada);
+      t.x = r.inicioX + (r.finX - r.inicioX) * avance;
+      t.suelo = this.escenario.superficieDebajo(t.x, t.suelo);
+      this.colocarPacbelSobreTigre();
+      t.actualizar(dt, this.pacbel, this.sonido, false);
+      if (avance >= 1) this.terminarBajada();
+    }
+
+    if (c.fase === 'fundido') {
+      c.reloj += dt;
+      if (c.reloj >= 1000) {
+        c.fase = 'dialogoFinal';
+        this.scene.launch('Dialogo', {
+          dialogo: 'colina',
+          nudo: 'final',
+          alTerminar: () => this.mostrarFinColina(),
+        });
+      }
+    }
+  }
+
+  actualizarMovimientoRescate(dt) {
+    const t = this.tigreRescate;
+    const r = this.rescate;
+    if (r.fase === 'llegada') {
+      r.reloj += dt;
+      const avance = Math.min(1, r.reloj / SILENCIO.cima.duracionLlegada);
+      t.x = r.inicioX + (r.destinoX - r.inicioX) * avance;
+      t.suelo = this.pacbel.y;
+      if (avance >= 1) {
+        r.fase = 'espera';
+        r.reloj = 0;
+        t.entero.play('tigre_de_pie');
+        if (r.levantarPendiente) this.levantarPacbel();
+      }
+    } else if (r.fase === 'alza') {
+      r.reloj += dt;
+      const cuadro = Math.min(2, Math.floor(r.reloj / 350));
+      this.pacbel.figura.setFrame(`pacbel_alzado_${cuadro}`);
+      this.colocarPacbelSobreTigre();
+      if (r.reloj >= 1050) {
+        r.fase = 'montado';
+        r.reloj = 0;
+        this.pacbel.figura.setFrame('pacbel_sentado_1');
+      }
+    } else if (r.fase === 'montado') {
+      this.colocarPacbelSobreTigre();
+    }
+    t.actualizar(dt, this.pacbel, this.sonido, false);
+  }
+
+  colocarPacbelSobreTigre() {
+    const t = this.tigreRescate;
+    this.pacbel.x = t.x + 9;
+    this.pacbel.y = t.suelo - 31;
+    this.pacbel.antes.x = this.pacbel.x;
+    this.pacbel.antes.y = this.pacbel.y;
+    this.pacbel.mira = -1;
+    this.pacbel.figura.setFlipX(true).setOrigin(17 / 34, 37 / 38).setPosition(this.pacbel.x, this.pacbel.y);
+  }
+
+  terminarBajada() {
+    marcarEscenaVista('colina');
+    this.cinematicaColina.fase = 'fundido';
+    this.cinematicaColina.reloj = 0;
+    this.fondoFinal = this.ponerEncima(this.add.rectangle(ANCHO / 2, ALTO / 2, ANCHO, ALTO, 0x000000)
+      .setScrollFactor(0).setDepth(PROFUNDIDAD_INTERFAZ - 1).setAlpha(0));
+    this.tweens.add({ targets: this.fondoFinal, alpha: 1, duration: 1000 });
+  }
+
+  mostrarFinColina() {
+    this.cinematicaColina.fase = 'fin';
+    this.finColina = true;
+    this.textoInterfaz(ANCHO / 2, ALTO / 2 - 12, 'La demo termina aquí.', 0xe8e6df, 0.5, 0.5, 1);
+    this.textoInterfaz(ANCHO / 2, ALTO / 2 + 12, 'Pulsa una tecla o toca para volver a empezar.', 0xd8d6cf, 0.5, 0.5, 0.9);
+    this.input.keyboard.once('keydown', () => this.reiniciarDemo());
+    this.input.once('pointerdown', () => this.reiniciarDemo());
+  }
+
+  reiniciarDemo() {
+    const url = new URL(location.href);
+    url.searchParams.delete('colina');
+    url.searchParams.set('nueva', '');
+    location.assign(url);
   }
 
   // ---------- Textos ----------
@@ -314,49 +519,62 @@ export class Bosque extends Phaser.Scene {
   update(tiempo, delta) {
     // Un tropiezo del navegador no debe convertirse en un salto enorme
     const dt = Math.min(delta, 50);
+    if (this.finColina) return;
     const c = this.controles.actualizar(dt);
     const recien = this.controles.recien;
 
-    if (this.enConversacion) {
-      // Durante la conversación el Pacbel no se mueve, pero sigue respirando
-      this.pacbel.actualizar(dt, { eje: 0, correr: false, saltar: false }, {});
-    } else if (this.yendoAHablar) {
-      const ruta = this.yendoAHablar;
-      const diferencia = ruta.objetivo - this.pacbel.x;
-      if (Math.abs(diferencia) > 3) {
-        const caminar = { eje: Math.sign(diferencia), correr: false, saltar: false };
-        this.pacbel.actualizar(dt, caminar, {});
-      } else {
-        this.pacbel.mirarHacia(this.tigre.x);
-        this.pacbel.actualizar(dt, { eje: 0, correr: false, saltar: false }, {});
-        const acercamiento = ruta.acercamiento;
-        this.yendoAHablar = null;
-        this.hablarConTigre(acercamiento);
-      }
+    if (this.cinematicaColina) {
+      this.actualizarCinematicaColina(dt);
     } else {
-      this.pacbel.actualizar(dt, c, recien);
-      if (recien.abajo && c.eje === 0) this.pacbel.sentarse();
-      if (recien.hablar) this.hablar();
-      if (c.eje !== 0) this.ocultarAyuda(dt);
+      if (this.enConversacion) {
+        // Durante la conversación el Pacbel no se mueve, pero sigue respirando
+        this.pacbel.actualizar(dt, { eje: 0, correr: false, saltar: false }, {});
+      } else if (this.yendoAHablar) {
+        const ruta = this.yendoAHablar;
+        const diferencia = ruta.objetivo - this.pacbel.x;
+        if (Math.abs(diferencia) > 3) {
+          const caminar = { eje: Math.sign(diferencia), correr: false, saltar: false };
+          this.pacbel.actualizar(dt, caminar, {});
+        } else {
+          this.pacbel.mirarHacia(this.tigre.x);
+          this.pacbel.actualizar(dt, { eje: 0, correr: false, saltar: false }, {});
+          const acercamiento = ruta.acercamiento;
+          this.yendoAHablar = null;
+          this.hablarConTigre(acercamiento);
+        }
+      } else {
+        this.pacbel.actualizar(dt, c, recien);
+        if (recien.abajo && c.eje === 0) this.pacbel.sentarse();
+        if (recien.hablar) this.hablar();
+        if (c.eje !== 0) this.ocultarAyuda(dt);
+      }
+
+      if (!this.escenario.colinaAbierta && this.escenario.puertaColina) {
+        this.pacbel.limitarX(0, this.escenario.puertaColina.x - 12);
+      }
+      this.actualizarTigre(dt);
+      this.actualizarBrasa();
+      this.silencio.actualizar(dt, tiempo);
+      if (this.escenario.colinaAbierta && this.escenario.cimaColina
+        && this.pacbel.x >= this.escenario.cimaColina.x - 10) this.iniciarCima();
     }
-    this.actualizarTigre(dt);
-    this.actualizarBrasa();
+    this.actualizarLuzBrasa();
 
     // Controles táctiles: ocultos durante un diálogo; el de sentarse, solo cerca del Tigre
     const tactil = this.controles.tactil;
     if (tactil) {
-      tactil.mostrar(!this.enConversacion);
+      tactil.mostrar(!this.enConversacion && !this.cinematicaColina);
       tactil.mostrarSentarse = !!this.tigre?.tranquilo && this.tigre.distanciaA(this.pacbel.pies) <= TIGRE.distanciaSentarse * 1.3 && !this.pacbel.sentado;
       tactil.dibujar();
     }
 
-    this.colocarCamara(dt);
+    if (!this.cinematicaColina || this.cinematicaColina.fase === 'bajada') this.colocarCamara(dt);
     const vista = new Phaser.Geom.Rectangle(this.camara.x, this.camara.y, ANCHO, ALTO);
     this.fondo.actualizar(Math.round(this.camara.x), Math.round(this.camara.y), dt);
     this.luces.actualizar(dt, vista);
     this.particulas.actualizar(tiempo, dt, vista);
     this.sonido.actualizar(dt, this.pacbel.pies);
-    this.vida.actualizar(dt);
+    if (!this.cinematicaColina && this.silencio.valor < SILENCIO.particulas.seDetienen) this.vida.actualizar(dt);
   }
 }
 

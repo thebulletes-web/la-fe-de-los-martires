@@ -167,6 +167,18 @@ for (let v = 0; v < 3; v++) {
   })
 }
 
+// La entrada al cerro queda cerrada por raíces entrelazadas hasta hablar con el Tigre.
+sprite("raices_barrera", { w: 72, h: 44, selout: "k" }, (c) => {
+  c.line(2, 39, 20, 7, "t", 4)
+  c.line(14, 43, 35, 3, "X", 3)
+  c.line(26, 42, 48, 5, "t", 4)
+  c.line(42, 42, 68, 11, "X", 3)
+  c.line(4, 25, 68, 29, "t", 3)
+  c.line(6, 32, 63, 17, "X", 3)
+  c.line(4, 37, 19, 34, "H", 2)
+  c.line(53, 8, 68, 13, "H", 2)
+}, grid(23, 30, "_"))
+
 // Arbustos nevados: hojas oscuras con nieve plateada encima
 function arbusto(c, w, h, semilla) {
   const r = c.rng(semilla)
@@ -279,4 +291,4 @@ sprite("ardilla", { w: 12, h: 9, selout: "k" },
   px(10, 2, "k"), px(11, 6, "D"), hline(2, 8, 7, "D"))
 
 // Hoja con todo, para el juego (assets/escenario/escenario.png y .json)
-sheet("escenario", ["roca_*", "tierra_*", "cima*", "lado_*", "abajo", "pendiente_*", "escalon", "plataforma", "agua*", "raiz_*", "mata_nevada_*", "flor_cielo", "hierba_*", "piedra_musgo", "roble_*", "hongos", "rana", "ave", "ardilla"], { pad: 1 })
+sheet("escenario", ["roca_*", "tierra_*", "cima*", "lado_*", "abajo", "pendiente_*", "escalon", "plataforma", "agua*", "raiz_*", "raices_barrera", "mata_nevada_*", "flor_cielo", "hierba_*", "piedra_musgo", "roble_*", "hongos", "rana", "ave", "ardilla"], { pad: 1 })

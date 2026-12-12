@@ -104,6 +104,7 @@ export class Tigre {
     this.desdeGrunido = Infinity;
     this.colaMoviendose = -1;
     this.cuadroFuego = 0;
+    this.hastaLamido = 0;
 
     this.crepitar = null;   // se crea cuando el sonido ya puede sonar (tras la primera tecla)
     this.colocarLuces();
@@ -133,6 +134,12 @@ export class Tigre {
     if (this.estado === 'ido') return;
     this.tiempo += dt;
     this.desdeGrunido += dt;
+    if (this.hastaLamido > 0) {
+      this.hastaLamido -= dt;
+      if (this.hastaLamido <= 0 && this.entero.anims.currentAnim?.key === 'tigre_lamer') {
+        this.entero.play('tigre_de_pie');
+      }
+    }
     const pies = pacbel.pies;
     const distancia = this.distanciaA(pies);
 
@@ -265,6 +272,19 @@ export class Tigre {
     if (this.estado === 'sentado') this.bostezo = 1400;
   }
 
+  lamer() {
+    if (!this.entero.visible) return;
+    this.hastaLamido = 1000;
+    this.entero.play('tigre_lamer');
+  }
+
+  terminarLamido() {
+    this.hastaLamido = 0;
+    if (this.entero.visible && this.entero.anims.currentAnim?.key === 'tigre_lamer') {
+      this.entero.play('tigre_de_pie');
+    }
+  }
+
   alertar(sonido) {
     if (!this.tranquilo) return;
     this.estado = 'levantandose';
@@ -330,7 +350,7 @@ export class Tigre {
 }
 
 // Animaciones de la hoja del Tigre (una sola vez por juego)
-function crearAnimaciones(escena) {
+export function crearAnimaciones(escena) {
   const anims = escena.anims;
   if (anims.exists('tigre_caminar')) return;
   const cuadros = (nombre, n) => Array.from({ length: n }, (_, i) => ({ key: 'tigre', frame: `tigre_${nombre}_${i}` }));
@@ -339,6 +359,7 @@ function crearAnimaciones(escena) {
   anims.create({ key: 'tigre_levantarse_rapido', frames: levantarse, frameRate: 10 });
   anims.create({ key: 'tigre_sentarse', frames: [...levantarse].reverse(), frameRate: 6 });
   anims.create({ key: 'tigre_de_pie', frames: cuadros('de_pie', 6), frameRate: 8, repeat: -1 });
+  anims.create({ key: 'tigre_lamer', frames: cuadros('lamer', 4), frameRate: 4 });
   anims.create({ key: 'tigre_alerta', frames: cuadros('alerta', 6), frameRate: 10, repeat: -1 });
   anims.create({ key: 'tigre_caminar', frames: cuadros('caminar', 8), frameRate: 7, repeat: -1 });
   anims.create({ key: 'brasa_tigre', frames: Array.from({ length: 4 }, (_, i) => ({ key: 'tigre', frame: `brasa_${i}` })), frameRate: 5, repeat: -1 });

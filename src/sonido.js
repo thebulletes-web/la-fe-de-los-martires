@@ -14,9 +14,12 @@
 import { AMBIENTE } from '../data/ambiente.js';
 import { MUSICA } from '../data/musica.js';
 import { BALDOSA } from '../data/pantalla.js';
+import { SILENCIO } from '../data/silencio.js';
 import { SonidoCercano } from './sonidoCercano.js';
 
 const S = AMBIENTE.sonido;
+const limitar = (valor) => Math.max(0, Math.min(1, valor));
+const atenuar = (valor, [inicio, fin]) => 1 - limitar((valor - inicio) / Math.max(0.01, fin - inicio));
 
 // Carga la música y los sonidos (se llama desde el preload de Arranque)
 export function cargarSonidos(escena) {
@@ -43,6 +46,8 @@ export class Sonido {
     this.escena = escena;
     this.nombreMusica = nombreMusica;
     this.activo = false;
+    this.silencioObjetivo = 0;
+    this.silencioActual = 0;
     this.pasoNumero = 0;
     this.aguas = aguas.map(({ x, y }) => ({ x: x * BALDOSA + BALDOSA / 2, y: (y + 1) * BALDOSA }));
 
@@ -141,7 +146,8 @@ export class Sonido {
     const clave = claves[material] ?? claves.hierba;
     if (!this.escena.cache.audio.exists(clave)) return;
     this.escena.sound.play(clave, {
-      volume: (volumenes[material] ?? S.pasosHierba) * fuerza * this.fundidoActual(),
+      volume: (volumenes[material] ?? S.pasosHierba) * fuerza * this.fundidoEntrada()
+        * atenuar(this.silencioActual, SILENCIO.sonido.pasos),
       detune: (material === 'roca' ? -300 : 0) + (Math.random() - 0.5) * 200,
       rate: material === 'roca' ? 1.1 : 1,
     });
@@ -151,21 +157,32 @@ export class Sonido {
     this.paso(material, S.aterrizaje / Math.max(0.01, S.pasosHierba));
   }
 
-  fundidoActual() {
+  fundidoEntrada() {
     return Math.min(1, this.fundido / S.fundidoEntrada);
+  }
+
+  fundidoActual() {
+    return this.fundidoEntrada() * atenuar(this.silencioActual, SILENCIO.sonido.tigre);
+  }
+
+  aplicarSilencio(valor) {
+    this.silencioObjetivo = limitar(valor);
   }
 
   // oyente: los pies del Pacbel
   actualizar(dt, oyente) {
     if (!this.activo) return;
     this.fundido += dt;
-    const f = this.fundidoActual();
-    if (this.musica) this.musica.setVolume(this.volumenMusica * f);
+    const pasoSuave = 1 - Math.exp(-dt / SILENCIO.sonido.suavizado);
+    this.silencioActual += (this.silencioObjetivo - this.silencioActual) * pasoSuave;
+    if (this.musica) this.musica.setVolume(this.volumenMusica * this.fundidoEntrada()
+      * atenuar(this.silencioActual, SILENCIO.sonido.musica));
     if (this.lago) {
       // La fuente es la casilla de agua más cercana al Pacbel
       const distancia = (a) => Math.hypot(a.x - oyente.x, a.y - oyente.y);
       const fuente = this.aguas.reduce((mejor, a) => (distancia(a) < distancia(mejor) ? a : mejor), this.aguas[0]);
-      this.lago.actualizar(dt, oyente, fuente, f);
+      this.lago.actualizar(dt, oyente, fuente, this.fundidoEntrada()
+        * atenuar(this.silencioActual, SILENCIO.sonido.lago));
     }
   }
 }

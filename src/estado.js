@@ -8,6 +8,7 @@
 // (por ejemplo .../la-fe-de-los-martires/?nueva).
 
 const CLAVE = 'la-fe-de-los-martires:partida';
+const VERSION_PARTIDA = 2;
 
 export const estado = {
   // Variables que se comparten con los archivos .ink (mismo nombre que su VAR):
@@ -26,6 +27,9 @@ export const estado = {
 
   // Objetos que el Pacbel lleva consigo (en P7 abrirán entradas de las Crónicas)
   objetos: new Set(),
+
+  // Escenas importantes que ya se vieron
+  escenas: new Set(),
 };
 
 export function conversacionTerminada(nombre) {
@@ -46,12 +50,19 @@ export function guardarObjeto(nombre) {
   guardarPartida();
 }
 
+export function marcarEscenaVista(nombre) {
+  estado.escenas.add(nombre);
+  guardarPartida();
+}
+
 export function guardarPartida() {
   try {
     localStorage.setItem(CLAVE, JSON.stringify({
+      version: VERSION_PARTIDA,
       variables: estado.variables,
       conversaciones: [...estado.conversaciones],
       objetos: [...estado.objetos],
+      escenas: [...estado.escenas],
     }));
   } catch {
     // Sin almacenamiento (modo privado estricto): la partida no se guarda, pero se juega igual
@@ -67,8 +78,13 @@ function cargarPartida() {
     const guardada = JSON.parse(localStorage.getItem(CLAVE) ?? 'null');
     if (!guardada) return;
     Object.assign(estado.variables, guardada.variables ?? {});
+    if ((guardada.version ?? 1) < VERSION_PARTIDA) {
+      estado.variables.silencio = guardada.variables?.silencio ? 0.1 : 0;
+    }
+    estado.variables.silencio = Math.max(0, Math.min(1, Number(estado.variables.silencio) || 0));
     estado.conversaciones = new Set(guardada.conversaciones ?? []);
     estado.objetos = new Set(guardada.objetos ?? []);
+    estado.escenas = new Set(guardada.escenas ?? []);
   } catch {
     // Datos dañados o sin almacenamiento: se empieza de cero
   }

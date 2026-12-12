@@ -347,5 +347,20 @@ animacion("pacbel_sentado", 3, [
   SENTADO(7, 3), SENTADO(7, 3), SENTADO(8, 3, { barba: 0, punta: { x: 0, y: 1 } }), SENTADO(8, 3, { ojo: "cerrado" }),
 ])
 
+// Se derrumba de rodillas y se recoge sobre la hierba, al llegar a la cima.
+const derrumbe = [
+  SENTADO(1, 0, { barba: -1 }),
+  SENTADO(4, 1, { barbaAlza: 1, punta: { x: -1, y: 1 } }),
+  SENTADO(6, 2, { ojo: "cerrado", barbaAlza: 1 }),
+  SENTADO(8, 3, { ojo: "cerrado", barbaAlza: 2 }),
+]
+anim("pacbel_derrumbe", dibujo(derrumbe, { fps: 4 }), (c) => pacbel(c, derrumbe[c.frame]),
+  frame(), frame(), frame(), frame())
+animacion("pacbel_alzado", 5, [
+  { bob: 5, piernasArriba: 2, recoge: 2, pies: [{ x: -4, y: 2 }, { x: 4, y: 3 }], vuelo: 3, brazos: { cerca: [95, 10], lejos: [-100, 10] }, punta: { x: 0, y: 1 } },
+  { bob: 3, piernasArriba: 2, recoge: 1, pies: [{ x: -4, y: 2 }, { x: 4, y: 3 }], vuelo: 2, brazos: { cerca: [80, 5], lejos: [-85, 5] }, punta: { x: 0, y: 0 } },
+  { bob: 1, piernasArriba: 1, pies: [{ x: -3, y: 1 }, { x: 3, y: 2 }], vuelo: 1, brazos: { cerca: [45, 0], lejos: [-50, 0] } },
+])
+
 // Hoja con todo, para el juego (assets/sprites/pacbel.png y .json)
 sheet("pacbel", ["pacbel_*"], { pad: 1 })

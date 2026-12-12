@@ -11,7 +11,7 @@ import { Dialogo } from './scenes/Dialogo.js';
 import { cuidarElFoco } from './foco.js';
 
 // Versión del juego que se muestra en pantalla
-export const VERSION = 'v0.4.4';
+export const VERSION = 'v0.5';
 
 // Ampliación entera más grande que cabe en la ventana (×1, ×2, ×3…).
 // Nunca se amplía por un número con decimales: los píxeles quedarían desiguales.

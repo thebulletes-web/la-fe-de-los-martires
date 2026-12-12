@@ -12,6 +12,7 @@
 // Solo se mueven las que están cerca de la cámara.
 
 import { AMBIENTE } from '../data/ambiente.js';
+import { SILENCIO } from '../data/silencio.js';
 import { ANCHO, ALTO, BALDOSA } from '../data/pantalla.js';
 import { PROFUNDIDAD } from './escenario.js';
 
@@ -33,6 +34,8 @@ export class Particulas {
     this.escenario = escenario;
     this.pacbel = pacbel;
     this.ponerEncima = ponerEncima;
+    this.silencioObjetivo = 0;
+    this.silencio = 0;
     this.crearLuciernagas();
     this.crearPolvoDeLuz(claros);
     this.crearNiebla();
@@ -135,6 +138,7 @@ export class Particulas {
   // tipo: 'polvo' (paso al correr, frenar) o 'aterrizaje'; dir: hacia dónde sale
 
   polvo(tipo, x, y, dir) {
+    if (this.silencio >= SILENCIO.particulas.seDetienen) return;
     let p = this.polvos.find((s) => !s.visible && s.tipo === tipo);
     if (!p) {
       p = this.escena.add.sprite(0, 0, tipo, `${tipo} 0`).setDepth(PROFUNDIDAD.pacbel + 1);
@@ -151,13 +155,23 @@ export class Particulas {
     if (tipo === 'onda') p.setDepth(PROFUNDIDAD.agua + 1);
   }
 
+  aplicarSilencio(valor) {
+    this.silencioObjetivo = Math.max(0, Math.min(1, valor));
+  }
+
   // ---------- Cada fotograma ----------
 
   actualizar(tiempo, dt, vista) {
+    this.silencio += (this.silencioObjetivo - this.silencio) * (1 - Math.exp(-dt / 700));
+    const movimiento = 1 - Math.max(0, Math.min(1,
+      (this.silencio - SILENCIO.particulas.seDetienen) / (1 - SILENCIO.particulas.seDetienen)));
+    const visibilidad = 1 - Math.max(0, Math.min(1,
+      (this.silencio - SILENCIO.particulas.seDetienen) / (SILENCIO.particulas.seApagan - SILENCIO.particulas.seDetienen)));
+    const tiempoQuieto = tiempo * movimiento;
     const margen = new Phaser.Geom.Rectangle(vista.x - 30, vista.y - 30, vista.width + 60, vista.height + 60);
 
     for (const l of this.luciernagas) {
-      const t = tiempo + l.fase * 1000;
+      const t = tiempoQuieto + l.fase * 1000;
       let x = l.x + Math.sin((t / l.lentitud[0]) * Math.PI * 2) * l.radio + Math.sin((t / l.lentitud[2]) * Math.PI * 2) * l.radio * 0.5;
       let y = l.y + Math.sin((t / l.lentitud[1]) * Math.PI * 2) * l.radio * 0.6 - Math.abs(Math.sin((t / l.lentitud[2]) * Math.PI)) * 4;
       const dx = x - this.pacbel.x;
@@ -167,31 +181,37 @@ export class Particulas {
         x += Math.sign(dx || 1) * fuerza * 12;
       }
       const dentro = margen.contains(x, y);
-      l.sprite.setVisible(dentro);
-      if (dentro) l.sprite.setPosition(Math.round(x), Math.round(y));
+      l.sprite.setVisible(dentro && visibilidad > 0.02);
+      if (dentro && visibilidad > 0.02) l.sprite.setPosition(Math.round(x), Math.round(y)).setAlpha(visibilidad);
     }
 
     for (const p of this.polvoLuz) {
-      const t = tiempo + p.fase * 1000;
+      const t = tiempoQuieto + p.fase * 1000;
       const x = p.x + Math.sin((t / p.lentitud) * Math.PI * 2) * 4;
       const y = p.y + Math.sin((t / (p.lentitud * 0.7)) * Math.PI * 2) * 6;
       const dentro = margen.contains(x, y);
-      p.mota.setVisible(dentro);
-      if (dentro) p.mota.setPosition(Math.round(x), Math.round(y)).setAlpha(0.25 + 0.35 * (0.5 + 0.5 * Math.sin((t / 1700) * Math.PI * 2)));
+      p.mota.setVisible(dentro && visibilidad > 0.02);
+      if (dentro && visibilidad > 0.02) p.mota.setPosition(Math.round(x), Math.round(y))
+        .setAlpha((0.25 + 0.35 * (0.5 + 0.5 * Math.sin((t / 1700) * Math.PI * 2))) * visibilidad);
     }
 
     // La niebla va y viene despacio
-    this.niebla.setPosition(Math.round(ANCHO / 2 + Math.sin(tiempo / 7300) * 12), Math.round(ALTO / 2 + Math.sin(tiempo / 9100) * 8));
-    for (const n of this.nieblasLago) n.imagen.x = Math.round(n.x + Math.sin(tiempo / 6100) * 10);
+    this.niebla.setPosition(Math.round(ANCHO / 2 + Math.sin(tiempoQuieto / 7300) * 12), Math.round(ALTO / 2 + Math.sin(tiempoQuieto / 9100) * 8));
+    this.niebla.setAlpha(P.niebla * (1 - this.silencio * 0.4));
+    for (const n of this.nieblasLago) n.imagen.x = Math.round(n.x + Math.sin(tiempoQuieto / 6100) * 10);
 
     // La hierba se mece, cada mata a su ritmo
     for (const h of this.escenario.hierbas) {
       if (!margen.contains(h.x, h.y)) continue;
-      h.rotation = Math.sin(tiempo / 1300 + h.x * 0.07) * P.mecerHierba + Math.sin(tiempo / 610 + h.x * 0.19) * P.mecerHierba * 0.3;
+      const balanceo = P.mecerHierba * movimiento;
+      h.rotation = Math.sin(tiempoQuieto / 1300 + h.x * 0.07) * balanceo + Math.sin(tiempoQuieto / 610 + h.x * 0.19) * balanceo * 0.3;
     }
 
+    for (const hoja of this.hojas) {
+      if (hoja.visible) hoja.setAlpha(0.9 * visibilidad);
+    }
     this.hastaHoja -= dt;
-    if (this.hastaHoja <= 0) {
+    if (this.silencio < SILENCIO.particulas.hojas && this.hastaHoja <= 0) {
       this.soltarHoja(vista);
       this.hastaHoja = entre(P.pausaHojas);
     }

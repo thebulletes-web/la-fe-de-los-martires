@@ -53,6 +53,9 @@ export class Escenario {
     // Cosas marcadas con letras
     this.inicio = null;
     this.tigre = null;
+    this.puertaColina = null;
+    this.inicioColina = null;
+    this.cimaColina = null;
     this.decorados = [];
     this.agua = [];
     for (let y = 0; y < this.alto; y++) {
@@ -61,12 +64,19 @@ export class Escenario {
         const pie = { x: x * BALDOSA + BALDOSA / 2, y: (y + 1) * BALDOSA };
         if (letra === 'P') this.inicio = pie;
         else if (letra === 'T') this.tigre = pie;
+        else if (letra === 'B') this.puertaColina = pie;
+        else if (letra === 'U') this.inicioColina = pie;
+        else if (letra === 'V') this.cimaColina = pie;
         else if (DECORADOS[letra]) this.decorados.push({ letra, ...pie, col: x, fila: y });
         else if (letra === '~') this.agua.push({ x, y });
       }
     }
     // Las cosas apoyan sobre la superficie real de la baldosa de abajo (pendientes, escalones)
     for (const d of this.decorados) d.y = this.superficieDebajo(d.x, d.y - BALDOSA);
+    for (const clave of ['puertaColina', 'inicioColina', 'cimaColina']) {
+      const punto = this[clave];
+      if (punto) punto.y = this.superficieDebajo(punto.x, punto.y - BALDOSA);
+    }
   }
 
   letra(x, y) {
@@ -200,6 +210,11 @@ export class Escenario {
     this.raices = this.raices.map(({ x, y, v, orilla }) => escena.add.image(x, y, 'escenario', `raiz_${v}`).setOrigin(0, 0)
       .setDepth(orilla ? PROFUNDIDAD.decorados : PROFUNDIDAD.raices));
 
+    if (this.puertaColina && !this.colinaAbierta) {
+      this.barreraColina = escena.add.image(this.puertaColina.x, this.puertaColina.y, 'escenario', 'raices_barrera')
+        .setOrigin(0.5, 1).setDepth(PROFUNDIDAD.pacbel + 1);
+    }
+
     // Agua del lago, por delante del Pacbel
     this.aguas = this.agua.map(({ x, y }) => escena.add.image(x * BALDOSA, y * BALDOSA + (BALDOSA - ALTO_AGUA) - 2, 'escenario', 'agua_sup')
       .setOrigin(0, 0).setCrop(0, 0, BALDOSA, ALTO_AGUA + 2).setAlpha(0.72).setDepth(PROFUNDIDAD.agua));
@@ -225,7 +240,13 @@ export class Escenario {
             .setOrigin(0.5, 1).setDepth(PROFUNDIDAD.decorados));
         }
       }
+
     }
+  }
+
+  abrirColina() {
+    this.colinaAbierta = true;
+    this.barreraColina?.setVisible(false);
   }
 }
 

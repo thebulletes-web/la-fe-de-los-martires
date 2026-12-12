@@ -11,6 +11,7 @@
 // Los valores están en data/ambiente.js.
 
 import { AMBIENTE } from '../data/ambiente.js';
+import { SILENCIO } from '../data/silencio.js';
 import { BALDOSA } from '../data/pantalla.js';
 
 const L = AMBIENTE.luces;
@@ -29,6 +30,7 @@ export class Luces {
   constructor(escena, escenario, ponerEncima) {
     this.escena = escena;
     this.escenario = escenario;
+    this.silencio = 0;
     this.crearRayos(ponerEncima);
     this.crearFlores(ponerEncima);
     this.prepararAgua(ponerEncima);
@@ -58,7 +60,7 @@ export class Luces {
         .setDisplaySize(ancho * 2.2, ancho * 0.6);
       ponerEncima(rayo);
       ponerEncima(charco);
-      return { x, suelo, ancho };
+      return { x, suelo, ancho, rayo, charco };
     });
   }
 
@@ -72,7 +74,7 @@ export class Luces {
         .setAlpha(L.brilloFlores)
         .setDepth(PROFUNDIDAD_HALOS);
       ponerEncima(halo);
-      return { x: flor.x, y: flor.y, halo };
+      return { x: flor.x, y: flor.y, halo, comida: false };
     });
     this.destellos = [0, 1, 2].map(() => {
       const d = this.escena.add.sprite(0, 0, 'destello', 'destello 0').setVisible(false).setDepth(PROFUNDIDAD_DESTELLOS);
@@ -82,7 +84,25 @@ export class Luces {
     });
   }
 
+  aplicarSilencio(valor) {
+    this.silencio = Math.max(0, Math.min(1, valor));
+    const presencia = 1 - Math.max(0, Math.min(1, this.silencio / 0.62));
+    for (const flor of this.flores) flor.halo.setAlpha(L.brilloFlores * presencia * (flor.comida ? 0.25 : 1));
+    for (const claro of this.claros) {
+      const intensidad = L.intensidadClaros * presencia;
+      claro.rayo.setAlpha(intensidad);
+      claro.charco.setAlpha(intensidad * 1.4);
+    }
+    if (this.silencio >= 0.94) for (const destello of this.destellos) destello.setVisible(false);
+  }
+
+  consumirFlor(x, y) {
+    const flor = this.flores.find((actual) => actual.x === x && actual.y === y);
+    if (flor) flor.comida = true;
+  }
+
   destellarFlor(vista) {
+    if (this.silencio >= 0.94) return;
     const cerca = this.flores.filter((f) => vista.contains(f.x, f.y - 8));
     const libre = this.destellos.find((d) => !d.visible);
     if (!cerca.length || !libre) return;
@@ -107,6 +127,7 @@ export class Luces {
   }
 
   brillarAgua(vista) {
+    if (this.silencio >= 0.45) return;
     const cerca = this.aguas.filter((a) => vista.contains(a.x + 8, a.y));
     const libre = this.brillosAgua.find((b) => !b.visible);
     if (!cerca.length || !libre) return;

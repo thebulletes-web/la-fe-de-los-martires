@@ -42,6 +42,8 @@ export const CAPAS = [
       { imagen: 'pieza_roble_anciano', en: 150, y: -46 },
       { imagen: 'pieza_ruina_1', en: 168, y: 68 },
       { imagen: 'pieza_roble_caido', en: 184, y: -28 },
+      { imagen: 'pieza_roble_hueco', en: 198, y: -34 },
+      { imagen: 'pieza_roble_anciano', en: 210, y: -46 },
     ],
   },
   // 6. (el plano jugable)
@@ -56,6 +58,7 @@ export const CAPAS = [
       { imagen: 'pieza_hierba_alta', en: 120, y: 178 },
       { imagen: 'pieza_rama', en: 140, y: -2 },
       { imagen: 'pieza_hierba_alta', en: 172, y: 180 },
+      { imagen: 'pieza_hierba_alta', en: 197, y: 180 },
     ],
   },
 ];

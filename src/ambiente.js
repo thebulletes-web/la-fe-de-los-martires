@@ -36,7 +36,7 @@ export class Ambiente {
 
   // Cambia poco a poco a otros valores (brillo, saturación, tinte) en "duracion"
   // milisegundos. Se pueden dar solo algunos: los demás se quedan como están.
-  // Pensado para el Silencio, más adelante; por ahora no se usa.
+  // El Silencio de la colina también modifica estos valores poco a poco.
   cambiar(nuevos, duracion = 4000) {
     this.transicion?.remove();
     const desde = copiar(this.valores);

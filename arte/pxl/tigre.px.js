@@ -380,6 +380,16 @@ anim("tigre_de_pie", conContorno({ frames: 6, fps: 8 }), (c) => {
   tigre(c, respira(DE_PIE, b), { cuadroFuego: c.frame, faseCola: c.frame / 12, cabeza: { vista: "perfil" } })
 })
 
+// Un lametón breve antes de alzar al Pacbel.
+anim("tigre_lamer", conContorno({ frames: 4, fps: 4, loop: false }), (c) => {
+  const b = [0, 1, 0, 0][c.frame]
+  const P = respira(DE_PIE, b)
+  tigre(c, P, { cuadroFuego: c.frame, faseCola: c.frame / 12, cabeza: { vista: "perfil", boca: 1 } })
+  const largo = [1, 5, 7, 3][c.frame]
+  c.poly([113, 28, 116, 28, 117, 28 + largo, 114, 30 + largo], "r")
+  c.px(115, 29 + largo, "R")
+})
+
 // Alerta: de pie, gruñendo, con la melena avivada
 anim("tigre_alerta", conContorno({ frames: 6, fps: 10 }), (c) => {
   const b = [0, 1, 1, 0, 0, 1][c.frame]

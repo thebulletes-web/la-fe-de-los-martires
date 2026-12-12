@@ -2,7 +2,7 @@
 
 Videojuego de aventura 2D visto de lado, basado en la novela *La fe de los Mártires* de Lukas Gutiérrez Montoya. Es una aventura de exploración tranquila: sin marcadores, sin números en pantalla y sin menús de más.
 
-**Versión actual: v0.4.4, «Un robledal vivo».** El Bosque de la Frontera Este reúne seis formas de roble, tres robles con rostro casi imperceptible, hongos, hierbas, ramas y criaturas que reaccionan al paso. `La fe de los Mártires`, de Lukas Gutiérrez Montoya, sigue siendo la novela que inspira el juego.
+**Versión actual: v0.5, «La colina y el Silencio».** Tras el encuentro con el Tigre, el Pacbel puede subir una colina: el Silencio apaga poco a poco el mundo, que se deshace en letras de la novela. En la cima, el Tigre vuelve y lo lleva hacia el Norte. `La fe de los Mártires`, de Lukas Gutiérrez Montoya, sigue siendo la novela que inspira el juego.
 
 Lo que trajo la v0.4.1, «El Tigre majestuoso»: El Pacbel, el más viejo y sabio de los suyos, recorre de Oeste a Este el Bosque de la Frontera Este, de noche, visto de lado: un camino bajo junto a dos lagos hundidos, uno alto sobre raíces y rocas, saltos entre rocas y raíces y una subida opcional a un rincón alto con flores del cielo. Detrás, siete capas de fondo con la luna, la cordillera Déin Nártex y la copa del Colosal Roble. En el claro del Este espera el **Tigre**: grande, oscuro, con una melena de fuego que es la única luz cálida del bosque. No se le vence: se le encuentra. Si el Pacbel corre cerca, el Tigre se incorpora y gruñe; hay que alejarse y volver caminando. Sentarse frente a él (flecha abajo) o guardar la distancia y hablarle (E) son las dos maneras de empezar la conversación. Al terminar se levanta, se va hacia el Este entre los árboles y deja una brasa de su melena. En celulares y tabletas hay controles táctiles.
 
@@ -38,6 +38,10 @@ Partida guardada: el juego recuerda en el navegador si ya hablaste con el Tigre 
 **Comparar el movimiento anterior.** Añade `?mov=antes` a la dirección para cargar el perfil de movimiento de la v0.4.2. Los valores nuevos de P4d están en `data/movimiento.js`; la zona reutilizable para hablar está en `data/interacciones.js` y `src/interaccion.js`.
 
 **Robledal vivo.** La variedad y las posiciones nuevas se leen en `data/bosque.js` y `data/vida.js`. Las letras `j`, `J`, `O`, `o`, `H`, `C` representan robles; `Q` un roble con rostro; `g` hongos; `r` una rana; `A` un ave; y `S` una ardilla. Las piezas nuevas se generan con `node herramientas/arte.mjs escenario` y `node herramientas/arte.mjs capas`.
+
+**La colina y el Silencio.** El camino aparece al terminar la conversación con el Tigre; las raíces que lo cierran no llevan rótulos ni flechas. Al ascender, el valor oculto `estado.variables.silencio` (0–1) atenúa el color, la música, los sonidos y las partículas, y revela fragmentos de texto. Tocar las flores del cielo reduce ese valor y devuelve por un momento algo de color y música. Si llevas la brasa, su halo cálido sigue al Pacbel sin apagarse.
+
+Los valores ajustables están comentados en `data/silencio.js`: ritmo e intensidad del ascenso, aspecto final, límites de audio y partículas, efecto de los pétalos y tiempos de la secuencia de la cima. Las cuatro frases que se deshacen en letras se editan en `data/textos/silencio.js`; el narrador y el Tigre, en `data/dialogos/colina.ink`. `?colina` permite probar desde el pie del cerro con el encuentro ya visto; `?nueva` borra la partida guardada.
 
 Las luces cocidas de `pixelcore` no se incorporaron en esta versión porque la skill no estaba disponible en este entorno. El tono e iluminación se conservan con las capas pxl y la luz dinámica de Phaser existentes.
 

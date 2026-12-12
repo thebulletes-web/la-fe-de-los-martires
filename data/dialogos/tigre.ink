@@ -39,7 +39,7 @@ Su melena no ondea como el fuego. Es fuego.
 * [Sentarse frente a él y mirarlo a los ojos] -> sentarse
 
 === distancia ===
-~ silencio = silencio + 1
+~ silencio = silencio + 0.08
 ~ acercamiento = "distancia"
 El Pacbel actúa con prudencia y mantiene su distancia.
 El Tigre se muestra amigable. Tras un largo bostezo, se sienta, mostrando toda su magnificencia. # tigre_bostezo

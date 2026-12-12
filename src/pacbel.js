@@ -77,6 +77,8 @@ export class Pacbel {
     this.distancia = 0;
     this.caidaMaxima = 0;
     this.factorPendiente = 1;    // 1 en llano; menos cuesta arriba, más cuesta abajo
+    this.factorSilencio = 1;
+    this.nivelSilencio = 0;
 
     // Animación
     this.agachado = 0;           // ms del cuadro en que se agacha al saltar
@@ -196,7 +198,8 @@ export class Pacbel {
       const cuesta = this.enSuelo ? this.pendienteBajoLosPies() * Math.sign(this.vx || c.eje) : 0;
       const factor = cuesta > 0 ? M.pendienteSubida : cuesta < 0 ? M.pendienteBajada : 1;
       this.factorPendiente += (factor - this.factorPendiente) * Math.min(1, ms / M.suavizarPendiente);
-      const maxima = (c.correr ? M.velocidadCorrer : M.velocidadCaminar) * (agua ? M.enElAgua : 1) * this.factorPendiente;
+      const maxima = (c.correr ? M.velocidadCorrer : M.velocidadCaminar) * (agua ? M.enElAgua : 1)
+        * this.factorPendiente * this.factorSilencio;
       const objetivo = c.eje * maxima;
       const frenando = objetivo === 0 || Math.sign(objetivo) !== Math.sign(this.vx);
       let ritmo;
@@ -542,7 +545,7 @@ export class Pacbel {
     this.escalon = Math.abs(this.escalon) <= resta ? 0 : this.escalon - Math.sign(this.escalon) * resta;
     this.figura.setFlipX(this.mira < 0);
     this.figura.setOrigin((this.mira < 0 ? 17 : 16) / CUADRO_ANCHO, ORIGEN_Y);
-    this.figura.setPosition(Math.round(x), Math.round(y + this.escalon));
+    this.figura.setPosition(Math.round(x), Math.round(y + this.escalon)).setRotation(this.nivelSilencio * 0.06);
   }
 
   // Posición dibujada (para la cámara)

@@ -18,6 +18,7 @@ Recursos de terceros usados en *La fe de los Mártires*. Todo lo que no aparece 
 | Phaser 4.2.1 (`lib/phaser.min.js`) | Phaser Studio Inc. | MIT (texto en `lib/LICENCIA-phaser.md`) | https://github.com/phaserjs/phaser |
 | pixelfx (núcleo de dibujo y herramienta de hojas de sprites), usado para generar los efectos de `assets/efectos/` | Patch y Hugo Duprez | MIT (texto y avisos en `assets/efectos/LICENCIA-pixelfx.txt`) | https://github.com/patch-gg/pixelfx |
 | inkjs 2.4.0, con compilador (`lib/ink-full.js`) | inkle Ltd. y colaboradores de inkjs | MIT (texto en `lib/LICENCIA-inkjs.md`) | https://github.com/y-lohse/inkjs |
+| Pixelcore, usado solo para un estudio visual externo en `arte/luz/`; su motor no forma parte del juego | Shikhar | MIT | https://github.com/xikhar/pixelcore |
 
 ## Música y sonidos (Ninja Adventure)
 

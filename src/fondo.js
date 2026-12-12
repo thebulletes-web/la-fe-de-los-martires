@@ -7,6 +7,8 @@
 
 import { CAPAS } from '../data/capas.js';
 import { ANCHO, ALTO, BALDOSA } from '../data/pantalla.js';
+import { AMBIENTE } from '../data/ambiente.js';
+import { SILENCIO } from '../data/silencio.js';
 
 // Profundidades: el fondo por detrás del escenario, el primer plano por delante de todo
 const PROFUNDIDAD_FONDO = 0;
@@ -33,7 +35,7 @@ export class Fondo {
       if (typeof datos !== 'object') continue;     // 'escenario' marca dónde va el plano jugable
       const base = datos.delante ? PROFUNDIDAD_DELANTE : profundidad;
       profundidad += 0.01;
-      const capa = { datos, objetos: [], deriva: 0 };
+      const capa = { datos, objetos: [], deriva: 0, transicionLuz: null };
       const alfa = datos.alfa ?? 1;
       if (datos.imagen) {
         const clave = `capa_${datos.imagen}`;
@@ -89,6 +91,27 @@ export class Fondo {
         imagen.y = Math.round(pieza.y + bajada);
         imagen.setVisible(x + imagen.width / 2 > 0 && x - imagen.width / 2 < ANCHO);
       }
+    }
+  }
+
+  cambiarAmbiente(valores, duracion = 4000) {
+    const brilloNoche = AMBIENTE.noche.brillo;
+    const brilloSilencio = SILENCIO.ambiente.brillo;
+    const brillo = valores.brillo ?? brilloNoche;
+    const presencia = Math.max(0, Math.min(1, (brillo - brilloSilencio) / (brilloNoche - brilloSilencio)));
+    for (const capa of this.capas) {
+      if (!capa.datos.luzAmbiente || !capa.imagen) continue;
+      capa.transicionLuz?.remove();
+      const desde = capa.imagen.alpha;
+      const hasta = (capa.datos.alfa ?? 1) * presencia;
+      capa.transicionLuz = this.escena.tweens.addCounter({
+        from: desde,
+        to: hasta,
+        duration: duracion,
+        ease: 'Sine.easeInOut',
+        onUpdate: (tween) => capa.imagen.setAlpha(tween.getValue()),
+        onComplete: () => { capa.transicionLuz = null; },
+      });
     }
   }
 }

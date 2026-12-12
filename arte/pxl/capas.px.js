@@ -29,9 +29,9 @@ scene("cielo", { w: 384, h: 216, bg: "1" },
     }
     // luna
     c.circ(300, 42, 13, "u")
-    c.circ(298, 40, 12, "U")
+    c.circ(298, 40, 12, "F")
     c.circ(304, 47, 3, "u"); c.circ(293, 36, 2, "u"); c.px(301, 34, "u"); c.px(296, 49, "u")
-  })
+  }, glow("F", { r: 22, strength: 0.2 }))
 
 // ---------- 2. Cordillera Déin Nártex, con nieve plateada ----------
 // Perfil de una cordillera: la altura más alta de todos los picos en cada columna,
@@ -94,6 +94,8 @@ function abeto(c, x, base, alto, col, luz) {
 }
 scene("bosque_lejano", { w: 512, h: 96 }, (c) => {
   const r = c.rng(3)
+  c.rect(0, 73, 512, 3, "a")
+  c.hline(0, 76, 512, "j")
   envolver(c, (dx) => {
     const r2 = c.rng(3)
     for (let x = 0; x < 512; x += 9) {
@@ -159,12 +161,16 @@ scene("bosque_medio", { w: 512, h: 128 }, (c) => {
 function arbolGrande(c, cx, w, h, semilla) {
   const r = c.rng(semilla)
   const base = h - 1
+  c.ellipse(cx, base - 1, 21, 3, "X")
   // tronco con raíces que se abren
   c.poly([cx - 9, base, cx - 5, base - 30, cx - 6, 90, cx + 6, 90, cx + 5, base - 30, cx + 10, base], "t")
   c.poly([cx - 18, base, cx - 8, base - 8, cx - 6, base], "t")
   c.poly([cx + 6, base, cx + 9, base - 9, cx + 20, base], "t")
   c.poly([cx - 6, 90, cx - 5, base - 30, cx - 9, base, cx - 4, base], "T")
   c.line(cx + 4, 100, cx + 4, base - 6, "X")
+  c.vline(cx - 3, 106, Math.max(1, base - 114), "T")
+  c.line(cx - 13, base - 2, cx - 7, base - 8, "T")
+  c.line(cx + 10, base - 2, cx + 16, base - 8, "T")
   // ramas
   c.line(cx - 2, 110, cx - 40, 80, "t", 3); c.line(cx + 2, 104, cx + 46, 74, "t", 3)
   // masa de la copa, en sombra
@@ -209,6 +215,7 @@ sprite("pieza_roble_hueco", { w: 175, h: 188, selout: "k" }, (c) => {
   c.ellipse(88, 140, 8, 12, "k")
 })
 sprite("pieza_roble_caido", { w: 180, h: 54, selout: "k" }, (c) => {
+  c.ellipse(90, 51, 88, 2, "X")
   c.ellipse(90, 28, 86, 19, "t")
   c.hline(8, 38, 164, "X")
   c.ellipse(28, 20, 18, 10, "v")
@@ -231,6 +238,8 @@ sprite("pieza_ruina_0", { w: 96, h: 110, selout: "k" }, (c) => {
   for (const [x, y] of [[8, 20], [20, 12], [34, 7], [48, 8]]) bloque(c, x, y, 14, 10)
   bloque(c, 70, 40, 18, 10)
   musgo(c, 6, 30, 16, 2); musgo(c, 8, 20, 50, 3); musgo(c, 70, 40, 18, 4)
+  c.hline(26, 13, 9, "E")
+  c.vline(8, 40, 12, "E")
 })
 sprite("pieza_ruina_1", { w: 34, h: 90, selout: "k" }, (c) => {
   bloque(c, 2, 0, 30, 8)
@@ -238,6 +247,8 @@ sprite("pieza_ruina_1", { w: 34, h: 90, selout: "k" }, (c) => {
   bloque(c, 0, 82, 34, 8)
   musgo(c, 2, 0, 30, 5); musgo(c, 6, 44, 22, 6)
   c.line(14, 20, 18, 34, "A"); c.line(18, 34, 16, 40, "A")   // grieta
+  c.hline(9, 9, 15, "E")
+  c.vline(7, 18, 8, "E")
 })
 
 // ---------- 7. Primer plano (el juego lo dibuja semitransparente) ----------
@@ -261,4 +272,17 @@ sprite("pieza_rama", { w: 110, h: 48 }, (c) => {
       if (r() < 0.2) x += r() < 0.5 ? -1 : 1
     }
   }
+})
+
+scene("luz_bosque", { w: 384, h: 216 }, (c) => {
+  const rayo = (x, ancho, apertura) => {
+    c.poly([x, 38, x + ancho, 38, x + apertura + ancho, 168, x + apertura, 168], "a")
+    c.poly([x + 2, 38, x + ancho - 2, 38, x + apertura + ancho - 8, 162, x + apertura + 8, 162], "n")
+    c.poly([x + 4, 38, x + ancho - 4, 38, x + apertura + ancho - 15, 150, x + apertura + 15, 150], "u")
+  }
+  rayo(36, 7, 42)
+  rayo(158, 6, 32)
+  rayo(298, 8, 48)
+  c.poly([0, 145, 384, 140, 384, 164, 0, 170], "a")
+  c.poly([0, 151, 384, 147, 384, 155, 0, 161], "n")
 })

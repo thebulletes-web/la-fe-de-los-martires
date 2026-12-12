@@ -148,6 +148,7 @@ export class Bosque extends Phaser.Scene {
   // Cambia poco a poco el tono de la noche (brillo, saturación, tinte; ver
   // data/ambiente.js) en "duracion" milisegundos.
   cambiarAmbiente(valores, duracion) {
+    this.fondo.cambiarAmbiente(valores, duracion);
     this.ambiente.cambiar(valores, duracion);
   }
 
@@ -331,7 +332,7 @@ export class Bosque extends Phaser.Scene {
     this.tigreRescate = t;
     this.rescate = { fase: 'llegada', reloj: 0, inicioX: x, destinoX: p.x + 36 };
     this.sonido.aplicarSilencio(0.44);
-    this.ambiente.cambiar({ brillo: 0.8, saturacion: -0.4 }, 2200);
+    this.cambiarAmbiente({ brillo: 0.8, saturacion: -0.4 }, 2200);
   }
 
   levantarPacbel() {

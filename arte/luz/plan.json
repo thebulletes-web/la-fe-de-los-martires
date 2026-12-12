@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "size": [384, 216],
+  "scene": [384, 216],
+  "seed": 14,
+  "tones": "local",
+  "source": {"kind": "brief"},
+  "palette": {
+    "colors": [1054765, 1714498, 2505556, 3560543, 5404015, 8231318, 11123399, 14476781, 11972560],
+    "ramps": {
+      "night": [1054765, 1714498, 2505556, 3560543],
+      "foliage": [1714498, 2505556, 3560543, 5404015, 8231318],
+      "silver": [2505556, 8231318, 11123399, 14476781],
+      "lilac": [2505556, 7303567, 11972560]
+    }
+  },
+  "planes": [
+    {"name": "play", "depth": 0, "value": [48, 70]},
+    {"name": "bg1", "depth": 0.33, "value": [28, 58]},
+    {"name": "bg2", "depth": 0.67, "value": [22, 52]},
+    {"name": "bg3", "depth": 0.84, "value": [18, 46]},
+    {"name": "sky", "depth": 1, "value": [20, 64]}
+  ],
+  "shapes": [
+    {
+      "id": "mountains",
+      "plane": "bg3",
+      "role": "mass",
+      "shape": {"outline": [[0, 0.53], [0.12, 0.31], [0.22, 0.46], [0.39, 0.21], [0.52, 0.47], [0.68, 0.28], [0.82, 0.49], [0.93, 0.34], [1, 0.48], [1, 0.8], [0, 0.8]]},
+      "form": {"kind": "relief"},
+      "pattern": "none",
+      "tone": 2505556,
+      "material": {"ramp": "lilac", "body": 1, "cast": "none"}
+    },
+    {
+      "id": "moon",
+      "plane": "sky",
+      "role": "light",
+      "shape": {"kind": "ellipse", "box": [0.75, 0.09, 0.07, 0.13]},
+      "form": {"kind": "round", "of": "sphere"},
+      "pattern": "none",
+      "tone": 14476781,
+      "material": {"ramp": "silver", "body": 3, "emis": 110, "cast": "none"}
+    },
+    {
+      "id": "distant-trees",
+      "plane": "bg2",
+      "role": "mass",
+      "shape": {"outline": [[0, 0.55], [0.05, 0.38], [0.12, 0.55], [0.17, 0.32], [0.23, 0.58], [0.29, 0.4], [0.35, 0.62], [0.42, 0.33], [0.49, 0.58], [0.57, 0.37], [0.64, 0.6], [0.72, 0.34], [0.79, 0.59], [0.86, 0.4], [0.93, 0.61], [1, 0.38], [1, 0.84], [0, 0.84]]},
+      "form": {"kind": "relief"},
+      "pattern": "clumps",
+      "tone": 1714498,
+      "material": {"ramp": "night", "body": 2, "cast": "none"}
+    },
+    {
+      "id": "mid-crown-left",
+      "plane": "bg1",
+      "role": "mass",
+      "shape": {"kind": "ellipse", "box": [0.05, 0.39, 0.47, 0.32]},
+      "form": {"kind": "round", "of": "dome"},
+      "pattern": "clumps",
+      "tone": 2505556,
+      "material": {"ramp": "foliage", "body": 2, "cast": "form"}
+    },
+    {
+      "id": "mid-trunk-left",
+      "plane": "bg1",
+      "role": "mass",
+      "shape": {"box": [0.25, 0.61, 0.045, 0.2]},
+      "form": {"kind": "relief"},
+      "pattern": "streaks",
+      "tone": 1714498,
+      "material": {"ramp": "night", "body": 2, "cast": "form"}
+    },
+    {
+      "id": "near-crown",
+      "plane": "play",
+      "role": "mass",
+      "shape": {"kind": "ellipse", "box": [0.54, 0.3, 0.56, 0.39]},
+      "form": {"kind": "round", "of": "dome"},
+      "pattern": "clumps",
+      "tone": 3560543,
+      "material": {"ramp": "foliage", "body": 2, "cast": "form"}
+    },
+    {
+      "id": "near-trunk",
+      "plane": "play",
+      "role": "mass",
+      "shape": {"box": [0.78, 0.58, 0.06, 0.3]},
+      "form": {"kind": "relief"},
+      "pattern": "streaks",
+      "tone": 2505556,
+      "material": {"ramp": "night", "body": 2, "cast": "form"}
+    },
+    {
+      "id": "ground",
+      "plane": "play",
+      "role": "mass",
+      "shape": {"outline": [[0, 0.84], [0.2, 0.8], [0.5, 0.83], [0.74, 0.78], [1, 0.82], [1, 1], [0, 1]]},
+      "form": {"kind": "relief"},
+      "pattern": "grain",
+      "tone": 1714498,
+      "material": {"ramp": "night", "body": 2, "cast": "slab"}
+    },
+    {
+      "id": "pacbel",
+      "plane": "play",
+      "role": "mass",
+      "shape": {"box": [0.44, 0.69, 0.025, 0.13]},
+      "form": {"kind": "relief"},
+      "pattern": "none",
+      "tone": 14476781,
+      "figure": true,
+      "material": {"ramp": "silver", "body": 2, "cast": "none"}
+    }
+  ],
+  "light": {
+    "key": {"azimuth": 315, "elevation": 48, "behind": false, "color": 12177902, "intensity": 1.25},
+    "fill": {"near": 0.38, "far": 0.28},
+    "haze": {"color": 6387600, "from": 0.18, "to": 0.72},
+    "lamps": [{"x": 0.78, "y": 0.16, "radius": 0.42, "color": 12177902, "plane": "sky"}],
+    "mirrors": []
+  },
+  "motion": [],
+  "regions": [
+    {"name": "moon and sky", "box": [0.68, 0.04, 0.25, 0.28], "shape": "moon"},
+    {"name": "lilac mountain edge", "box": [0.1, 0.2, 0.8, 0.35], "shape": "mountains"},
+    {"name": "layered canopy", "box": [0.05, 0.3, 0.9, 0.45], "shape": "near-crown"},
+    {"name": "rooted trunk", "box": [0.73, 0.56, 0.14, 0.34], "shape": "near-trunk"},
+    {"name": "small Pacbel contrast", "box": [0.41, 0.66, 0.09, 0.2], "shape": "pacbel"}
+  ]
+}

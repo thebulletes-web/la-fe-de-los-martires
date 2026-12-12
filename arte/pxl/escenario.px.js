@@ -233,13 +233,13 @@ function roble(c, w, h, variante) {
   c.poly([cx - 12, h - 1, cx - 5, h - 7, cx - 1, h - 1], "t")
   c.poly([cx + 1, h - 1, cx + 6, h - 8, cx + 13, h - 1], "t")
   const copay = variante === 5 ? 9 : 20 + variante * 2
+  c.line(cx, Math.round(h * 0.48), cx - w * 0.28, copay + 8, "t", 3)
+  c.line(cx, Math.round(h * 0.42), cx + w * 0.31, copay + 8, "t", 3)
   for (let i = 0; i < 12; i++) {
     const x = cx - w / 3 + Math.floor(r() * (w * 2 / 3))
     const y = copay + Math.floor(r() * Math.max(12, h * 0.22))
     c.ellipse(x, y, 8 + Math.floor(r() * 8), 5 + Math.floor(r() * 5), i % 3 ? "v" : "z")
   }
-  c.line(cx, Math.round(h * 0.48), cx - w * 0.28, Math.round(h * 0.22), "t", 3)
-  c.line(cx, Math.round(h * 0.42), cx + w * 0.31, Math.round(h * 0.18), "t", 3)
   c.hline(cx - 5, h - 1, 11, "X")
 }
 sprite("roble_joven", { w: 34, h: 70, selout: "k" }, (c) => roble(c, 34, 70, 0))

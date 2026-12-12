@@ -33,6 +33,7 @@ export class Luces {
     this.silencio = 0;
     this.crearRayos(ponerEncima);
     this.crearFlores(ponerEncima);
+    this.crearHongos(ponerEncima);
     this.prepararAgua(ponerEncima);
     this.hastaDestello = entre(L.pausaDestelloFlores);
     this.hastaBrilloAgua = entre(L.pausaBrilloAgua);
@@ -84,10 +85,23 @@ export class Luces {
     });
   }
 
+  crearHongos(ponerEncima) {
+    this.hongos = this.escenario.decorados.filter(({ letra }) => letra === 'g').map((hongo) => {
+      const halo = this.escena.add.image(hongo.x, hongo.y - 5, 'halo_hongo')
+        .setBlendMode(Phaser.BlendModes.ADD)
+        .setTint(L.colorHongos)
+        .setAlpha(L.brilloHongos)
+        .setDepth(PROFUNDIDAD_HALOS);
+      ponerEncima(halo);
+      return halo;
+    });
+  }
+
   aplicarSilencio(valor) {
     this.silencio = Math.max(0, Math.min(1, valor));
     const presencia = 1 - Math.max(0, Math.min(1, this.silencio / 0.62));
     for (const flor of this.flores) flor.halo.setAlpha(L.brilloFlores * presencia * (flor.comida ? 0.25 : 1));
+    for (const hongo of this.hongos) hongo.setAlpha(L.brilloHongos * presencia);
     for (const claro of this.claros) {
       const intensidad = L.intensidadClaros * presencia;
       claro.rayo.setAlpha(intensidad);

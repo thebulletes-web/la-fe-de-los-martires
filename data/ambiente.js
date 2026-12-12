@@ -27,6 +27,8 @@ export const AMBIENTE = {
     colorLuna: 0x9cbde6,
     brilloFlores: 0.3,         // halo plateado de las flores del cielo
     colorFlores: 0xc8d8e8,
+    brilloHongos: 0.2,         // halo tenue en los hongos del suelo
+    colorHongos: 0xa9d0dc,
     pausaDestelloFlores: [700, 1800],
     pausaBrilloAgua: [500, 1400],   // brillos que se deslizan sobre el agua
   },

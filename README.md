@@ -2,7 +2,7 @@
 
 Videojuego de aventura 2D visto de lado, basado en la novela *La fe de los Mártires* de Lukas Gutiérrez Montoya. Es una aventura de exploración tranquila: sin marcadores, sin números en pantalla y sin menús de más.
 
-**Versión actual: v0.5, «La colina y el Silencio».** Tras el encuentro con el Tigre, el Pacbel puede subir una colina: el Silencio apaga poco a poco el mundo, que se deshace en letras de la novela. En la cima, el Tigre vuelve y lo lleva hacia el Norte. `La fe de los Mártires`, de Lukas Gutiérrez Montoya, sigue siendo la novela que inspira el juego.
+**Versión actual: v0.5.1, «Luz y raíces firmes».** Conserva P5, «La colina y el Silencio»: tras el encuentro con el Tigre, el Pacbel puede subir una colina; el Silencio apaga poco a poco el mundo, que se deshace en letras de la novela. Esta revisión corrige los apoyos de los robles y añade luz lunar tenue que también se atenúa con el Silencio.
 
 Lo que trajo la v0.4.1, «El Tigre majestuoso»: El Pacbel, el más viejo y sabio de los suyos, recorre de Oeste a Este el Bosque de la Frontera Este, de noche, visto de lado: un camino bajo junto a dos lagos hundidos, uno alto sobre raíces y rocas, saltos entre rocas y raíces y una subida opcional a un rincón alto con flores del cielo. Detrás, siete capas de fondo con la luna, la cordillera Déin Nártex y la copa del Colosal Roble. En el claro del Este espera el **Tigre**: grande, oscuro, con una melena de fuego que es la única luz cálida del bosque. No se le vence: se le encuentra. Si el Pacbel corre cerca, el Tigre se incorpora y gruñe; hay que alejarse y volver caminando. Sentarse frente a él (flecha abajo) o guardar la distancia y hablarle (E) son las dos maneras de empezar la conversación. Al terminar se levanta, se va hacia el Este entre los árboles y deja una brasa de su melena. En celulares y tabletas hay controles táctiles.
 
@@ -43,7 +43,22 @@ Partida guardada: el juego recuerda en el navegador si ya hablaste con el Tigre 
 
 Los valores ajustables están comentados en `data/silencio.js`: ritmo e intensidad del ascenso, aspecto final, límites de audio y partículas, efecto de los pétalos y tiempos de la secuencia de la cima. Las cuatro frases que se deshacen en letras se editan en `data/textos/silencio.js`; el narrador y el Tigre, en `data/dialogos/colina.ink`. `?colina` permite probar desde el pie del cerro con el encuentro ya visto; `?nueva` borra la partida guardada.
 
-Las luces cocidas de `pixelcore` no se incorporaron en esta versión porque la skill no estaba disponible en este entorno. El tono e iluminación se conservan con las capas pxl y la luz dinámica de Phaser existentes.
+Se evaluó **Pixelcore** como herramienta externa en `arte/luz/`, sin sustituir Phaser ni incluir su motor en el juego. Su render de prueba quedó más liso y con menos relieve y contraste que el pixel art propio, así que no se usó para producir las capas finales. Estas se regeneran con pxl; `luz_bosque.png` aporta un resplandor lunar estático y tenue, que `cambiarAmbiente` apaga gradualmente durante el Silencio.
+
+Para repetir el estudio Pixelcore, instala localmente su skill MIT en `.claude/skills/pixelcore/` (no se sube al repositorio). Desde la raíz, sirve el proyecto en una terminal:
+
+```
+python -m http.server 8765
+```
+
+En otra terminal, desde la misma carpeta, ejecuta el render. Si usas Edge en Windows y no tienes Chrome instalado, primero configura la ruta:
+
+```
+$env:CHROME = Join-Path ${env:ProgramFiles(x86)} 'Microsoft\Edge\Application\msedge.exe'
+node .claude\skills\pixelcore\scripts\shot.mjs http://127.0.0.1:8765/arte/luz/index.html --out arte/luz/pixelcore-formas.png --view final,light --scale 1 --gpu swiftshader --strict
+```
+
+El comando escribe el render `final` y la vista `_light.png` en `arte/luz/`; `plan.json`, `main.js` y `DECISIONS.md` contienen el estudio y su decisión de estilo.
 
 El sonido empieza con el primer toque, clic o tecla (los navegadores no dejan sonar una página antes) y entra poco a poco. En celulares, si el aparato lo sigue bloqueando, arriba aparece «Toca para activar el sonido». Al volver al juego después de cambiar de aplicación o bloquear la pantalla, el sonido se reanuda.
 
@@ -141,6 +156,9 @@ Para volver a dibujar después de un cambio, con [Node.js](https://nodejs.org) i
 node herramientas/arte.mjs            (todo)
 node herramientas/arte.mjs pacbel     (solo el Pacbel)
 node herramientas/arte.mjs tigre      (solo el Tigre)
+node herramientas/arte.mjs escenario  (baldosas y decorados)
+node herramientas/arte.mjs capas      (capas y piezas del fondo)
+node herramientas/validar-arboles.mjs (auditoría de apoyos)
 ```
 
 Luego recarga el juego. La herramienta copia la paleta de `data/paleta.js` al dibujo, construye las imágenes y las deja en su sitio. También funde los píxeles sueltos que no aportan nada y, al final, repasa la hoja ya terminada (con el contorno puesto) para quitar los píxeles sueltos y las esquinas dobles que quedan, como los del borde del manto del Pacbel; dice cuántos retocó.
@@ -299,8 +317,8 @@ Para añadir otra pieza (por ejemplo, para otra zona), añade una entrada en `da
 | `src/scenes/Arranque.js` | Carga imágenes, sonidos y diálogos, y crea las texturas hechas con código |
 | `src/scenes/Bosque.js` | El bosque: escenario, capas, el Pacbel, la cámara y las conversaciones |
 | `src/scenes/Dialogo.js` | La caja de diálogo, reutilizable por todos los personajes |
-| `src/escenario.js` | Lee `data/bosque.js`: qué es sólido, pendientes, raíces, agua, y dibuja el suelo eligiendo cada baldosa según sus vecinas |
-| `src/fondo.js` | Las capas del fondo y del primer plano, con su desplazamiento (parallax) |
+| `src/escenario.js` | Lee `data/bosque.js`, dibuja el suelo y avisa si los árboles del mapa no apoyan en suelo sólido |
+| `src/fondo.js` | Las capas del fondo y del primer plano, con su desplazamiento (parallax) y luz ambiental |
 | `src/pacbel.js` | Movimiento, salto, impulso, sentarse y animación del Pacbel |
 | `src/tigre.js` | El Tigre: capas, miradas, luz, sonido, la prueba y su partida |
 | `src/tactil.js` | Controles táctiles, pantalla completa y aviso de girar el aparato |
@@ -331,6 +349,7 @@ Para añadir otra pieza (por ejemplo, para otra zona), añade una entrada en `da
 | `data/personajes.js` | Personajes que hablan: nombre, colores y retrato |
 | `data/dialogos/` | Diálogos en Ink y su lista |
 | `arte/pxl/` | El arte dibujado con pxl (`.px.js`); `out/` es temporal y no se sube |
+| `arte/luz/` | Estudio visual aislado de Pixelcore; no se carga en el juego |
 | `arte/efectos/` | Los efectos de polvo, aterrizaje y ondas del agua, para pixelfx |
 | `assets/sprites/` | El Pacbel y el Tigre (hojas PNG y JSON) |
 | `assets/escenario/` | Baldosas y decorados (hoja PNG y JSON) |
@@ -343,6 +362,7 @@ Para añadir otra pieza (por ejemplo, para otra zona), añade una entrada en `da
 | `assets/ninja-adventure/` | Licencia del paquete Ninja Adventure |
 | `lib/` | Phaser e inkjs |
 | `herramientas/arte.mjs` | Vuelve a dibujar el arte de `arte/pxl/` (`node herramientas/arte.mjs`) |
+| `herramientas/validar-arboles.mjs` | Comprueba los apoyos de los árboles del mapa y de las piezas del fondo |
 | `recursos/` | Tus paquetes de recursos (Ninja Adventure, pixelfx, música propia). No se sube a GitHub (está en `.gitignore`) y el juego no carga nada de aquí: lo que usa se copia a `assets/` |
 | `herramientas/efectos.mjs` | Vuelve a generar los efectos de polvo con pixelfx (necesita pixelfx en `recursos/pixelfx/pixelfx-main`, que no se sube) |
 | `herramientas/crepitar.mjs` | Genera el sonido del fuego (`node herramientas/crepitar.mjs`) |
@@ -403,13 +423,14 @@ Las raíces que cuelgan bajo los salientes, la hierba de las cimas, los bordes d
 
 ### Las capas del fondo: `data/capas.js`
 
-Siete capas, de lejos a cerca. Cada una es una imagen de `assets/capas/` que se puede reemplazar por otra con el mismo nombre (por ejemplo, un fondo pintado a mano), o volver a dibujar con `arte/pxl/capas.px.js`.
+Siete capas de escena y una capa de luz ambiental, de lejos a cerca. Cada imagen de `assets/capas/` se puede reemplazar por otra con el mismo nombre (por ejemplo, un fondo pintado a mano), o volver a dibujar con `arte/pxl/capas.px.js`.
 
 | Capa | Imágenes | Velocidad |
 | --- | --- | --- |
 | 1. Cielo con degradado, luna y estrellas | `cielo.png` | 0 (quieto) |
 | 2. Cordillera Déin Nártex con nieve plateada, y nubes | `montanas.png`, `nubes.png` | 0,05 y 0,08 |
 | 3. Bosque lejano y copa del Colosal Roble | `bosque_lejano.png`, `pieza_roble.png` | 0,2 y 0,16 |
+| Luz ambiental lunar (se atenúa con el Silencio) | `luz_bosque.png` | 0,38 |
 | 4. Bosque medio | `bosque_medio.png` | 0,38 |
 | 5. Árboles grandes y ruinas con musgo | `pieza_arbol_*.png`, `pieza_ruina_*.png` | 0,7 |
 | 6. Plano del juego | el suelo de `data/bosque.js` | 1 |

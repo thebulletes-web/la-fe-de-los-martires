@@ -68,6 +68,7 @@ export function crearTexturasNoche(escena) {
   });
   // Halo pequeño de una flor del cielo
   mancha(escena, 'halo_flor', 14, [255, 255, 255], 1, (d) => suave(d) ** 1.6);
+  mancha(escena, 'halo_hongo', 24, [180, 211, 221], 0.6, (d) => suave(d) ** 2);
 
   // Brillo que se desliza sobre el agua: una raya de 7×1, más clara en el centro
   crearTextura(escena, 'brillo_agua', 7, 1, (ctx) => {

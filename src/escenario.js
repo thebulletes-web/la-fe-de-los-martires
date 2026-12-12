@@ -24,6 +24,7 @@ const SUPERFICIE = {
 };
 const ALTO_ESCALON = 8;      // el escalón ocupa la mitad de abajo
 const ALTO_AGUA = 8;         // el agua ocupa la mitad de abajo
+export const MARCADORES_ARBOLES = new Set(['j', 'J', 'O', 'o', 'H', 'C', 'Q']);
 const DECORADOS = {
   m: 'mata_nevada_0', n: 'mata_nevada_1', f: 'flor_cielo', h: 'hierba', p: 'piedra_musgo',
   j: 'roble_joven', J: 'roble_adulto', O: 'roble_anciano',
@@ -38,7 +39,7 @@ export const PROFUNDIDAD = { suelo: 10, raices: 11, decorados: 12, pacbel: 20, a
 const elegir = (x, y, n) => (((x * 73856093) ^ (y * 19349663)) >>> 0) % n;
 
 export class Escenario {
-  constructor() {
+  constructor(avisarArboles = (mensaje) => console.warn(mensaje)) {
     // Une las pantallas en filas completas
     const filas = PANTALLAS[0].map((_, y) => PANTALLAS.map((pantalla) => pantalla[y]).join(''));
     this.filas = filas;
@@ -77,6 +78,7 @@ export class Escenario {
       const punto = this[clave];
       if (punto) punto.y = this.superficieDebajo(punto.x, punto.y - BALDOSA);
     }
+    validarArboles(this, avisarArboles);
   }
 
   letra(x, y) {
@@ -248,5 +250,22 @@ export class Escenario {
     this.colinaAbierta = true;
     this.barreraColina?.setVisible(false);
   }
+}
+
+export function validarArboles(escenario, avisar = (mensaje) => console.warn(mensaje)) {
+  let validos = true;
+  for (const arbol of escenario.decorados) {
+    if (!MARCADORES_ARBOLES.has(arbol.letra)) continue;
+    const filaApoyo = Math.floor(arbol.y / BALDOSA);
+    const colApoyo = Math.floor(arbol.x / BALDOSA);
+    const desplazamiento = arbol.y - (arbol.fila + 1) * BALDOSA;
+    const apoya = escenario.solido(arbol.x, arbol.y, true)
+      && !escenario.solido(arbol.x, arbol.y - 1, true);
+    if (desplazamiento > BALDOSA / 2 || !apoya) {
+      validos = false;
+      avisar(`data/bosque.js: árbol ${arbol.letra} en (${arbol.col}, ${arbol.fila}) no apoya sobre suelo/plataforma; base calculada en (${colApoyo}, ${filaApoyo}), desplazamiento ${Math.round(desplazamiento)} px.`);
+    }
+  }
+  return validos;
 }
 

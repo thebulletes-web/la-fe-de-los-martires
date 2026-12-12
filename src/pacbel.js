@@ -81,6 +81,9 @@ export class Pacbel {
     // Animación
     this.agachado = 0;           // ms del cuadro en que se agacha al saltar
     this.aterrizaje = -1;        // ms desde que aterrizó (-1 = no)
+    this.aterrizajePesado = false;
+    this.arrancando = -1;
+    this.arranqueHacia = 0;
     this.giro = -1;              // ms desde que empezó a girar
     this.frenar = -1;            // ms desde que empezó a frenar
     this.tiempoQuieto = 0;
@@ -196,11 +199,24 @@ export class Pacbel {
       const maxima = (c.correr ? M.velocidadCorrer : M.velocidadCaminar) * (agua ? M.enElAgua : 1) * this.factorPendiente;
       const objetivo = c.eje * maxima;
       const frenando = objetivo === 0 || Math.sign(objetivo) !== Math.sign(this.vx);
-      let ritmo = frenando ? M.velocidadCaminar / (M.tiempoFrenar / 1000) : maxima / (M.tiempoAcelerar / 1000);
-      if (!this.enSuelo) ritmo *= M.controlEnElAire;
+      let ritmo;
+      if (!this.enSuelo) {
+        ritmo = maxima / (M.tiempoAcelerar / 1000);
+      } else if (frenando) {
+        const tiempo = c.correr ? M.tiempoFrenarCorrer : M.tiempoFrenarCaminar;
+        ritmo = M.velocidadCaminar / (tiempo / 1000);
+      } else {
+        const tiempo = c.correr ? M.tiempoArrancarCorrer : M.tiempoArrancarCaminar;
+        ritmo = maxima / (tiempo / 1000);
+      }
+      if (!this.enSuelo) ritmo *= M.controlEnElAire ?? M.correccionEnElAire;
       const cambio = ritmo * s;
-      if (Math.abs(objetivo - this.vx) <= cambio) this.vx = objetivo;
-      else this.vx += Math.sign(objetivo - this.vx) * cambio;
+      // En el aire no se puede dar la vuelta en seco: primero pierde velocidad hacia
+      // el lado original y solo después empieza a ganar velocidad hacia el otro lado.
+      let objetivoReal = objetivo;
+      if (!this.enSuelo && c.eje !== 0 && this.vx !== 0 && Math.sign(c.eje) !== Math.sign(this.vx)) objetivoReal = 0;
+      if (Math.abs(objetivoReal - this.vx) <= cambio) this.vx = objetivoReal;
+      else this.vx += Math.sign(objetivoReal - this.vx) * cambio;
 
       // Saltar
       if (this.margenSalto > 0 && (this.enSuelo || this.margenBorde > 0)) {
@@ -327,6 +343,7 @@ export class Pacbel {
   aterrizar() {
     const fuerte = this.caidaMaxima > M.caidaConPolvo;
     this.aterrizaje = 0;
+    this.aterrizajePesado = this.caidaMaxima > (M.umbralCaidaAlta ?? M.caidaConPolvo);
     this.giro = -1;
     this.alAterrizar?.(this.escenario.material(this.x, this.y), this.x, this.y, fuerte);
     if (fuerte) this.alPolvo?.('aterrizaje', this.x, this.y, this.mira);
@@ -388,6 +405,12 @@ export class Pacbel {
 
     // Disparadores en el suelo: girar y frenar
     if (this.enSuelo && this.impulso <= 0) {
+      if (moviendo && rapidez < 30 && this.arrancando < 0) {
+        this.arrancando = 0;
+        this.arranqueHacia = c.eje;
+      } else if (!moviendo || rapidez > 30) {
+        this.arrancando = -1;
+      }
       if (moviendo && c.eje !== this.mira && this.giro < 0) {
         this.giro = 0;
         this.giroHacia = c.eje;
@@ -433,6 +456,11 @@ export class Pacbel {
     if (this.impulso > 0) {
       nombre = 'impulso';
       cuadro = Math.min(2, Math.floor((1 - this.impulso / M.duracionImpulso) * 3));
+    } else if (this.arrancando >= 0 && rapidez < M.velocidadCorrer * 0.72) {
+      this.arrancando += dt;
+      cuadro = Math.min(2, Math.floor(this.arrancando / 60));
+      if (this.arrancando >= 180) this.arrancando = -1;
+      nombre = 'arrancar';
     } else if (!this.enSuelo) {
       if (this.agachado > 0) { this.agachado -= dt; nombre = 'salto_impulso'; }
       else if (this.vy < -110) { nombre = 'salto_subida'; cuadro = 0; }
@@ -447,9 +475,12 @@ export class Pacbel {
       nombre = 'girar';
     } else if (this.aterrizaje >= 0 && (this.aterrizaje < M.cuadrosAterrizaje[0] || !moviendo)) {
       this.aterrizaje = avanzar(this.aterrizaje);
-      cuadro = this.aterrizaje < M.cuadrosAterrizaje[0] ? 0 : 1;
-      if (this.aterrizaje >= M.cuadrosAterrizaje[0] + M.cuadrosAterrizaje[1]) this.aterrizaje = -1;
-      nombre = 'salto_aterrizaje';
+      const tiempos = this.aterrizajePesado
+        ? M.cuadrosAterrizajePesado
+        : M.cuadrosAterrizajeLigero;
+      cuadro = this.aterrizaje < tiempos[0] ? 0 : 1;
+      if (this.aterrizaje >= tiempos[0] + tiempos[1]) this.aterrizaje = -1;
+      nombre = this.aterrizajePesado ? 'salto_aterrizaje_pesado' : 'salto_aterrizaje_ligero';
     } else if (this.frenar >= 0) {
       this.frenar = avanzar(this.frenar);
       let t = this.frenar;

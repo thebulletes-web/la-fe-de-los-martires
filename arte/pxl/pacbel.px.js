@@ -296,6 +296,21 @@ animacion("pacbel_salto_aterrizaje", 12, [
   { bob: 3, pies: [{ x: -4, y: 0 }, { x: 4, y: 0 }], vuelo: 3, alza: 1, ola: 2, punta: { x: 0, y: 2 }, brazos: { cerca: [45, 15], lejos: [-40, 5] } },
   { bob: 1, pies: [{ x: -3, y: 0 }, { x: 3, y: 0 }], vuelo: 1, alza: 0, ola: 0, punta: { x: 0, y: 1 }, brazos: { cerca: [12, 10], lejos: [-10, 5] } },
 ])
+// Arranque de P4d: 2 o 3 cuadros de impulso antes de ganar velocidad.
+animacion("pacbel_arrancar", 12, [
+  { bob: 1, inclina: 1, pies: [{ x: -3, y: 0 }, { x: 3, y: 0 }], vuelo: 1, punta: { x: 0, y: 1 }, brazos: { cerca: [-20, 5], lejos: [15, 5] } },
+  { bob: 0, inclina: 2, pies: [{ x: -5, y: 1 }, { x: 4, y: 0 }], vuelo: 2, alza: 1, punta: { x: -1, y: 1 }, brazos: { cerca: [-45, 10], lejos: [35, 10] } },
+  { bob: 0, inclina: 3, pies: [{ x: -6, y: 1 }, { x: 5, y: 1 }], vuelo: 3, alza: 1, punta: { x: -1, y: 0 }, brazos: { cerca: [-55, 10], lejos: [45, 10] } },
+])
+// Aterrizaje ligero y pesado, con distinta duración de flexión.
+animacion("pacbel_salto_aterrizaje_ligero", 12, [
+  { bob: 2, pies: [{ x: -3, y: 0 }, { x: 3, y: 0 }], vuelo: 2, punta: { x: 0, y: 1 }, brazos: { cerca: [35, 10], lejos: [-30, 5] } },
+  { bob: 1, pies: [{ x: -2, y: 0 }, { x: 2, y: 0 }], vuelo: 1, punta: { x: 0, y: 0 }, brazos: { cerca: [10, 8], lejos: [-10, 5] } },
+])
+animacion("pacbel_salto_aterrizaje_pesado", 12, [
+  { bob: 4, piernasArriba: 1, recoge: 2, pies: [{ x: -5, y: 0 }, { x: 5, y: 0 }], vuelo: 4, alza: 2, punta: { x: 0, y: 2 }, brazos: { cerca: [55, 15], lejos: [-50, 10] } },
+  { bob: 3, piernasArriba: 1, recoge: 1, pies: [{ x: -4, y: 0 }, { x: 4, y: 0 }], vuelo: 3, punta: { x: 0, y: 1 }, brazos: { cerca: [35, 12], lejos: [-35, 8] } },
+])
 
 // Impulso: 3 cuadros, el manto estirado hacia atrás (las siluetas las pone el juego)
 // Brazos hacia atrás y el cuerpo estirado hacia delante

@@ -30,7 +30,7 @@ export const TIGRE = {
   desvanecer: 3200,            // ms del fundido entre los árboles (empieza a mitad de camino)
 
   // ---------- Encuentro y prueba ----------
-  distanciaHablar: 80,         // con E (o el botón de hablar) a esta distancia o menos, se habla
+  distanciaHablar: 64,         // zona generosa por cualquiera de los lados
   distanciaSentarse: 80,       // sentado (flecha abajo) a esta distancia o menos, empieza el diálogo
   distanciaMinima: 50,         // el Pacbel no puede acercarse más (no lo atraviesa)
   esperaTrasSentarse: 900,     // ms sentado antes de que empiece el diálogo

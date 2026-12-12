@@ -37,6 +37,8 @@ import { Tigre } from '../tigre.js';
 import { TIGRE } from '../../data/tigre.js';
 import { estado, conversacionTerminada, marcarConversacion, tieneObjeto, guardarObjeto } from '../estado.js';
 import { PROFUNDIDAD } from '../escenario.js';
+import { INTERACCIONES } from '../../data/interacciones.js';
+import { ZonaInteraccion } from '../interaccion.js';
 
 const M = MOVIMIENTO;
 
@@ -80,6 +82,8 @@ export class Bosque extends Phaser.Scene {
     this.controles = new Controles(this);
 
     this.enConversacion = false;
+    this.zonaTigre = new ZonaInteraccion(INTERACCIONES.tigre);
+    this.yendoAHablar = null;
 
     // El Tigre, sentado en la casilla T, si el Pacbel aún no habló con él
     this.tigre = null;
@@ -161,13 +165,21 @@ export class Bosque extends Phaser.Scene {
   // ¿Se le puede hablar ahora? Tranquilo, cerca y con el Pacbel en el suelo
   puedeHablarConTigre() {
     const t = this.tigre;
-    return !!t && t.tranquilo && !this.enConversacion && this.pacbel.enSuelo && t.distanciaA(this.pacbel.pies) <= TIGRE.distanciaHablar;
+    return !!t && t.tranquilo && !this.enConversacion && this.pacbel.enSuelo
+      && this.zonaTigre.dentro(this.pacbel.pies, { x: t.x, y: t.suelo });
   }
 
-  // E (o el botón de hablar): de pie, guardando la distancia; sentado, en calma
+  // E (o el botón de hablar): el Pacbel se acerca solo hasta una distancia cómoda.
+  // La zona es reutilizable y no exige alinearse en un punto exacto.
   hablar() {
     if (!this.puedeHablarConTigre()) return;
-    this.hablarConTigre(this.pacbel.sentado ? 'sentarse' : 'distancia');
+    const acercamiento = this.pacbel.sentado ? 'sentarse' : 'distancia';
+    this.yendoAHablar = {
+      objetivo: this.zonaTigre.posicionComoda(this.pacbel, { x: this.tigre.x }),
+      acercamiento,
+    };
+    this.pacbel.levantarse();
+    this.retirarAyuda();
   }
 
   hablarConTigre(acercamiento) {
@@ -306,6 +318,19 @@ export class Bosque extends Phaser.Scene {
     if (this.enConversacion) {
       // Durante la conversación el Pacbel no se mueve, pero sigue respirando
       this.pacbel.actualizar(dt, { eje: 0, correr: false, saltar: false }, {});
+    } else if (this.yendoAHablar) {
+      const ruta = this.yendoAHablar;
+      const diferencia = ruta.objetivo - this.pacbel.x;
+      if (Math.abs(diferencia) > 3) {
+        const caminar = { eje: Math.sign(diferencia), correr: false, saltar: false };
+        this.pacbel.actualizar(dt, caminar, {});
+      } else {
+        this.pacbel.mirarHacia(this.tigre.x);
+        this.pacbel.actualizar(dt, { eje: 0, correr: false, saltar: false }, {});
+        const acercamiento = ruta.acercamiento;
+        this.yendoAHablar = null;
+        this.hablarConTigre(acercamiento);
+      }
     } else {
       this.pacbel.actualizar(dt, c, recien);
       if (recien.abajo && c.eje === 0) this.pacbel.sentarse();

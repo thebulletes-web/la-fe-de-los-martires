@@ -170,8 +170,8 @@
   },
   "pacbel_mirar_2": {
    "frame": {
-    "x": 0,
-    "y": 39,
+    "x": 280,
+    "y": 0,
     "w": 34,
     "h": 38
    },
@@ -191,7 +191,7 @@
   },
   "pacbel_mirar_3": {
    "frame": {
-    "x": 35,
+    "x": 0,
     "y": 39,
     "w": 34,
     "h": 38
@@ -212,7 +212,7 @@
   },
   "pacbel_mirar_4": {
    "frame": {
-    "x": 70,
+    "x": 35,
     "y": 39,
     "w": 34,
     "h": 38
@@ -233,7 +233,7 @@
   },
   "pacbel_mirar_5": {
    "frame": {
-    "x": 105,
+    "x": 70,
     "y": 39,
     "w": 34,
     "h": 38
@@ -254,7 +254,7 @@
   },
   "pacbel_acomodar_0": {
    "frame": {
-    "x": 140,
+    "x": 105,
     "y": 39,
     "w": 34,
     "h": 38
@@ -275,7 +275,7 @@
   },
   "pacbel_acomodar_1": {
    "frame": {
-    "x": 175,
+    "x": 140,
     "y": 39,
     "w": 34,
     "h": 38
@@ -296,7 +296,7 @@
   },
   "pacbel_acomodar_2": {
    "frame": {
-    "x": 210,
+    "x": 175,
     "y": 39,
     "w": 34,
     "h": 38
@@ -317,7 +317,7 @@
   },
   "pacbel_acomodar_3": {
    "frame": {
-    "x": 245,
+    "x": 210,
     "y": 39,
     "w": 34,
     "h": 38
@@ -338,8 +338,8 @@
   },
   "pacbel_acomodar_4": {
    "frame": {
-    "x": 0,
-    "y": 78,
+    "x": 245,
+    "y": 39,
     "w": 34,
     "h": 38
    },
@@ -359,8 +359,8 @@
   },
   "pacbel_acomodar_5": {
    "frame": {
-    "x": 35,
-    "y": 78,
+    "x": 280,
+    "y": 39,
     "w": 34,
     "h": 38
    },
@@ -380,7 +380,7 @@
   },
   "pacbel_caminar_0": {
    "frame": {
-    "x": 70,
+    "x": 0,
     "y": 78,
     "w": 34,
     "h": 38
@@ -401,7 +401,7 @@
   },
   "pacbel_caminar_1": {
    "frame": {
-    "x": 105,
+    "x": 35,
     "y": 78,
     "w": 34,
     "h": 38
@@ -422,7 +422,7 @@
   },
   "pacbel_caminar_2": {
    "frame": {
-    "x": 140,
+    "x": 70,
     "y": 78,
     "w": 34,
     "h": 38
@@ -443,7 +443,7 @@
   },
   "pacbel_caminar_3": {
    "frame": {
-    "x": 175,
+    "x": 105,
     "y": 78,
     "w": 34,
     "h": 38
@@ -464,7 +464,7 @@
   },
   "pacbel_caminar_4": {
    "frame": {
-    "x": 210,
+    "x": 140,
     "y": 78,
     "w": 34,
     "h": 38
@@ -485,7 +485,7 @@
   },
   "pacbel_caminar_5": {
    "frame": {
-    "x": 245,
+    "x": 175,
     "y": 78,
     "w": 34,
     "h": 38
@@ -506,8 +506,8 @@
   },
   "pacbel_caminar_6": {
    "frame": {
-    "x": 0,
-    "y": 117,
+    "x": 210,
+    "y": 78,
     "w": 34,
     "h": 38
    },
@@ -527,8 +527,8 @@
   },
   "pacbel_caminar_7": {
    "frame": {
-    "x": 35,
-    "y": 117,
+    "x": 245,
+    "y": 78,
     "w": 34,
     "h": 38
    },
@@ -548,8 +548,8 @@
   },
   "pacbel_correr_0": {
    "frame": {
-    "x": 70,
-    "y": 117,
+    "x": 280,
+    "y": 78,
     "w": 34,
     "h": 38
    },
@@ -569,7 +569,7 @@
   },
   "pacbel_correr_1": {
    "frame": {
-    "x": 105,
+    "x": 0,
     "y": 117,
     "w": 34,
     "h": 38
@@ -590,7 +590,7 @@
   },
   "pacbel_correr_2": {
    "frame": {
-    "x": 140,
+    "x": 35,
     "y": 117,
     "w": 34,
     "h": 38
@@ -611,7 +611,7 @@
   },
   "pacbel_correr_3": {
    "frame": {
-    "x": 175,
+    "x": 70,
     "y": 117,
     "w": 34,
     "h": 38
@@ -632,7 +632,7 @@
   },
   "pacbel_correr_4": {
    "frame": {
-    "x": 210,
+    "x": 105,
     "y": 117,
     "w": 34,
     "h": 38
@@ -653,7 +653,7 @@
   },
   "pacbel_correr_5": {
    "frame": {
-    "x": 245,
+    "x": 140,
     "y": 117,
     "w": 34,
     "h": 38
@@ -674,8 +674,8 @@
   },
   "pacbel_correr_6": {
    "frame": {
-    "x": 0,
-    "y": 156,
+    "x": 175,
+    "y": 117,
     "w": 34,
     "h": 38
    },
@@ -695,8 +695,8 @@
   },
   "pacbel_correr_7": {
    "frame": {
-    "x": 35,
-    "y": 156,
+    "x": 210,
+    "y": 117,
     "w": 34,
     "h": 38
    },
@@ -716,8 +716,8 @@
   },
   "pacbel_salto_impulso_0": {
    "frame": {
-    "x": 70,
-    "y": 156,
+    "x": 245,
+    "y": 117,
     "w": 34,
     "h": 38
    },
@@ -737,8 +737,8 @@
   },
   "pacbel_salto_subida_0": {
    "frame": {
-    "x": 105,
-    "y": 156,
+    "x": 280,
+    "y": 117,
     "w": 34,
     "h": 38
    },
@@ -758,7 +758,7 @@
   },
   "pacbel_salto_subida_1": {
    "frame": {
-    "x": 140,
+    "x": 0,
     "y": 156,
     "w": 34,
     "h": 38
@@ -779,7 +779,7 @@
   },
   "pacbel_salto_alto_0": {
    "frame": {
-    "x": 175,
+    "x": 35,
     "y": 156,
     "w": 34,
     "h": 38
@@ -800,7 +800,7 @@
   },
   "pacbel_salto_caida_0": {
    "frame": {
-    "x": 210,
+    "x": 70,
     "y": 156,
     "w": 34,
     "h": 38
@@ -821,7 +821,7 @@
   },
   "pacbel_salto_caida_1": {
    "frame": {
-    "x": 245,
+    "x": 105,
     "y": 156,
     "w": 34,
     "h": 38
@@ -842,8 +842,8 @@
   },
   "pacbel_salto_aterrizaje_0": {
    "frame": {
-    "x": 0,
-    "y": 195,
+    "x": 140,
+    "y": 156,
     "w": 34,
     "h": 38
    },
@@ -863,7 +863,154 @@
   },
   "pacbel_salto_aterrizaje_1": {
    "frame": {
+    "x": 175,
+    "y": 156,
+    "w": 34,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 38
+   },
+   "duration": 83
+  },
+  "pacbel_arrancar_0": {
+   "frame": {
+    "x": 210,
+    "y": 156,
+    "w": 34,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 38
+   },
+   "duration": 83
+  },
+  "pacbel_arrancar_1": {
+   "frame": {
+    "x": 245,
+    "y": 156,
+    "w": 34,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 38
+   },
+   "duration": 83
+  },
+  "pacbel_arrancar_2": {
+   "frame": {
+    "x": 280,
+    "y": 156,
+    "w": 34,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 38
+   },
+   "duration": 83
+  },
+  "pacbel_salto_aterrizaje_ligero_0": {
+   "frame": {
+    "x": 0,
+    "y": 195,
+    "w": 34,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 38
+   },
+   "duration": 83
+  },
+  "pacbel_salto_aterrizaje_ligero_1": {
+   "frame": {
     "x": 35,
+    "y": 195,
+    "w": 34,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 38
+   },
+   "duration": 83
+  },
+  "pacbel_salto_aterrizaje_pesado_0": {
+   "frame": {
+    "x": 70,
+    "y": 195,
+    "w": 34,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 38
+   },
+   "duration": 83
+  },
+  "pacbel_salto_aterrizaje_pesado_1": {
+   "frame": {
+    "x": 105,
     "y": 195,
     "w": 34,
     "h": 38
@@ -884,7 +1031,7 @@
   },
   "pacbel_impulso_0": {
    "frame": {
-    "x": 70,
+    "x": 140,
     "y": 195,
     "w": 34,
     "h": 38
@@ -905,7 +1052,7 @@
   },
   "pacbel_impulso_1": {
    "frame": {
-    "x": 105,
+    "x": 175,
     "y": 195,
     "w": 34,
     "h": 38
@@ -926,7 +1073,7 @@
   },
   "pacbel_impulso_2": {
    "frame": {
-    "x": 140,
+    "x": 210,
     "y": 195,
     "w": 34,
     "h": 38
@@ -947,7 +1094,7 @@
   },
   "pacbel_girar_0": {
    "frame": {
-    "x": 175,
+    "x": 245,
     "y": 195,
     "w": 34,
     "h": 38
@@ -968,7 +1115,7 @@
   },
   "pacbel_girar_1": {
    "frame": {
-    "x": 210,
+    "x": 280,
     "y": 195,
     "w": 34,
     "h": 38
@@ -989,8 +1136,8 @@
   },
   "pacbel_girar_2": {
    "frame": {
-    "x": 245,
-    "y": 195,
+    "x": 0,
+    "y": 234,
     "w": 34,
     "h": 38
    },
@@ -1009,27 +1156,6 @@
    "duration": 71
   },
   "pacbel_frenar_0": {
-   "frame": {
-    "x": 0,
-    "y": 234,
-    "w": 34,
-    "h": 38
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 34,
-    "h": 38
-   },
-   "sourceSize": {
-    "w": 34,
-    "h": 38
-   },
-   "duration": 83
-  },
-  "pacbel_frenar_1": {
    "frame": {
     "x": 35,
     "y": 234,
@@ -1050,7 +1176,7 @@
    },
    "duration": 83
   },
-  "pacbel_frenar_2": {
+  "pacbel_frenar_1": {
    "frame": {
     "x": 70,
     "y": 234,
@@ -1071,7 +1197,7 @@
    },
    "duration": 83
   },
-  "pacbel_frenar_3": {
+  "pacbel_frenar_2": {
    "frame": {
     "x": 105,
     "y": 234,
@@ -1092,7 +1218,7 @@
    },
    "duration": 83
   },
-  "pacbel_sentarse_0": {
+  "pacbel_frenar_3": {
    "frame": {
     "x": 140,
     "y": 234,
@@ -1111,9 +1237,9 @@
     "w": 34,
     "h": 38
    },
-   "duration": 125
+   "duration": 83
   },
-  "pacbel_sentarse_1": {
+  "pacbel_sentarse_0": {
    "frame": {
     "x": 175,
     "y": 234,
@@ -1134,7 +1260,7 @@
    },
    "duration": 125
   },
-  "pacbel_sentarse_2": {
+  "pacbel_sentarse_1": {
    "frame": {
     "x": 210,
     "y": 234,
@@ -1155,9 +1281,30 @@
    },
    "duration": 125
   },
-  "pacbel_sentado_0": {
+  "pacbel_sentarse_2": {
    "frame": {
     "x": 245,
+    "y": 234,
+    "w": 34,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 38
+   },
+   "duration": 125
+  },
+  "pacbel_sentado_0": {
+   "frame": {
+    "x": 280,
     "y": 234,
     "w": 34,
     "h": 38
@@ -1245,7 +1392,7 @@
   "image": "pacbel.png",
   "format": "RGBA8888",
   "size": {
-   "w": 279,
+   "w": 314,
    "h": 311
   },
   "scale": "1",
@@ -1311,33 +1458,51 @@
     "direction": "forward"
    },
    {
-    "name": "pacbel_impulso",
+    "name": "pacbel_arrancar",
     "from": 42,
     "to": 44,
     "direction": "forward"
    },
    {
-    "name": "pacbel_girar",
+    "name": "pacbel_salto_aterrizaje_ligero",
     "from": 45,
-    "to": 47,
+    "to": 46,
     "direction": "forward"
    },
    {
-    "name": "pacbel_frenar",
-    "from": 48,
+    "name": "pacbel_salto_aterrizaje_pesado",
+    "from": 47,
+    "to": 48,
+    "direction": "forward"
+   },
+   {
+    "name": "pacbel_impulso",
+    "from": 49,
     "to": 51,
     "direction": "forward"
    },
    {
-    "name": "pacbel_sentarse",
+    "name": "pacbel_girar",
     "from": 52,
     "to": 54,
     "direction": "forward"
    },
    {
-    "name": "pacbel_sentado",
+    "name": "pacbel_frenar",
     "from": 55,
     "to": 58,
+    "direction": "forward"
+   },
+   {
+    "name": "pacbel_sentarse",
+    "from": 59,
+    "to": 61,
+    "direction": "forward"
+   },
+   {
+    "name": "pacbel_sentado",
+    "from": 62,
+    "to": 65,
     "direction": "forward"
    }
   ]

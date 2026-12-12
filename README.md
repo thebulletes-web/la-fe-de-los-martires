@@ -1,8 +1,8 @@
-# La fe de los Mártires
+# Vadenér
 
 Videojuego de aventura 2D visto de lado, basado en la novela *La fe de los Mártires* de Lukas Gutiérrez Montoya. Es una aventura de exploración tranquila: sin marcadores, sin números en pantalla y sin menús de más.
 
-**Versión actual: v0.4.2, «Retratos de la novela y pendientes suaves».** La caja de diálogo muestra los retratos pintados de la novela (el Pacbel y el Tigre), nítidos a cualquier tamaño. Las pendientes se recorren pegado al suelo, el Pacbel corre y salta con brazos y piernas visibles, el sonido funciona en celulares y una tecla equivocada ya no saca del juego.
+**Versión actual: v0.4.3, «Movimiento con peso».** Vadenér usa arranques y frenados con peso, saltos más rápidos y pesados al caer, impulso corto y una zona amplia para hablar con personajes. `La fe de los Mártires`, de Lukas Gutiérrez Montoya, sigue siendo la novela que inspira el juego.
 
 Lo que trajo la v0.4.1, «El Tigre majestuoso»: El Pacbel, el más viejo y sabio de los suyos, recorre de Oeste a Este el Bosque de la Frontera Este, de noche, visto de lado: un camino bajo junto a dos lagos hundidos, uno alto sobre raíces y rocas, saltos entre rocas y raíces y una subida opcional a un rincón alto con flores del cielo. Detrás, siete capas de fondo con la luna, la cordillera Déin Nártex y la copa del Colosal Roble. En el claro del Este espera el **Tigre**: grande, oscuro, con una melena de fuego que es la única luz cálida del bosque. No se le vence: se le encuentra. Si el Pacbel corre cerca, el Tigre se incorpora y gruñe; hay que alejarse y volver caminando. Sentarse frente a él (flecha abajo) o guardar la distancia y hablarle (E) son las dos maneras de empezar la conversación. Al terminar se levanta, se va hacia el Este entre los árboles y deja una brasa de su melena. En celulares y tabletas hay controles táctiles.
 
@@ -34,6 +34,8 @@ En celular o tableta (se ven solo en aparatos con pantalla táctil):
 - Con el primer toque el juego pasa a pantalla completa. Si el aparato está en vertical, pide girarlo.
 
 Partida guardada: el juego recuerda en el navegador si ya hablaste con el Tigre y si recogiste la brasa, y el Tigre no vuelve a aparecer. Para empezar de cero, abre el juego con `?nueva` al final de la dirección (por ejemplo https://thebulletes-web.github.io/la-fe-de-los-martires/?nueva).
+
+**Comparar el movimiento anterior.** Añade `?mov=antes` a la dirección para cargar el perfil de movimiento de la v0.4.2. Los valores nuevos de P4d están en `data/movimiento.js`; la zona reutilizable para hablar está en `data/interacciones.js` y `src/interaccion.js`.
 
 El sonido empieza con el primer toque, clic o tecla (los navegadores no dejan sonar una página antes) y entra poco a poco. En celulares, si el aparato lo sigue bloqueando, arriba aparece «Toca para activar el sonido». Al volver al juego después de cambiar de aplicación o bloquear la pantalla, el sonido se reanuda.
 
